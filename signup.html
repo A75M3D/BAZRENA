@@ -580,6 +580,28 @@ input,textarea,select{outline:none}
     display: none !important;
   }
 }
+
+/* ═══════ Contact routing choices ═══════ */
+.contact-mode-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:4px 0 16px}
+@media(min-width:560px){.contact-mode-grid{grid-template-columns:1fr 1fr}}
+.contact-mode-option{position:relative;display:flex;align-items:flex-start;gap:12px;padding:17px 16px;border:1.5px solid var(--c-border);border-radius:16px;background:#fff;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s,transform .2s}
+.contact-mode-option:hover{border-color:rgba(255,122,0,.55);transform:translateY(-1px)}
+.contact-mode-option.selected{border-color:var(--c-primary);background:linear-gradient(145deg,#fffaf4,#fff);box-shadow:0 0 0 3px rgba(255,122,0,.1)}
+.contact-mode-option input{position:absolute;opacity:0;inset-inline-start:14px;top:16px;width:20px;height:20px;accent-color:var(--c-primary);cursor:pointer}
+.contact-mode-radio{width:20px;height:20px;border:2px solid #CBD5E1;border-radius:50%;flex:0 0 20px;margin-top:2px;display:grid;place-items:center}
+.contact-mode-option.selected .contact-mode-radio{border-color:var(--c-primary)}
+.contact-mode-option.selected .contact-mode-radio::after{content:'';width:10px;height:10px;background:var(--c-primary);border-radius:50%}
+.contact-mode-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.contact-mode-copy b{font-size:.88rem;font-weight:900;color:var(--c-text);line-height:1.5}
+.contact-mode-copy span{font-size:.75rem;font-weight:600;color:var(--c-text-soft);line-height:1.65}
+.contact-mode-copy .mode-tag{align-self:flex-start;margin-top:3px;padding:3px 9px;border-radius:999px;background:#F1F5F9;color:#475569;font-size:.67rem;font-weight:800}
+.contact-mode-option.selected .mode-tag{background:var(--c-primary-soft);color:var(--c-primary-dark)}
+.contact-mode-note{display:flex;align-items:flex-start;gap:10px;padding:14px 15px;margin:0 0 18px;border:1px solid #BBF7D0;border-radius:13px;background:linear-gradient(135deg,#F0FDF4,#F7FEFA);color:#166534;font-size:.78rem;font-weight:650;line-height:1.75}
+.contact-mode-note i{font-size:1rem;margin-top:3px;flex-shrink:0;color:#16A34A}
+.contact-mode-note strong{font-weight:900;color:#14532D}
+.contact-privacy-hint{font-size:.74rem;color:var(--c-text-soft);font-weight:600;line-height:1.65;margin-top:7px}
+@media(prefers-reduced-motion:reduce){.contact-mode-option{transition:none}}
+
 </style>
 </head>
 <body>
@@ -777,42 +799,46 @@ input,textarea,select{outline:none}
         <div class="sec-footer"><i class="fas fa-heart"></i><span><b>BranZar</b> — نهتم بأمانك ونساعدك على إدارة متجرك بثقة</span></div>
       </div>
 
-      <!-- 3. التواصل -->
+      <!-- 3. التواصل مع العملاء -->
       <div class="bzr-card">
-        <div class="bzr-card-head"><div class="bzr-card-head-icon"><i class="fas fa-address-book"></i></div><h2>بيانات التواصل</h2><span class="bzr-card-step">3 / 5</span></div>
+        <div class="bzr-card-head"><div class="bzr-card-head-icon"><i class="fas fa-address-book"></i></div><h2>طريقة التواصل مع العملاء</h2><span class="bzr-card-step">3 / 5</span></div>
+        <p class="contact-privacy-hint" style="margin:0 0 12px;">اختر كيف تريد استقبال استفسارات العملاء. رقم واتساب التاجر مطلوب للتحقق والتواصل في كلا الخيارين.</p>
+        <div class="contact-mode-grid" role="radiogroup" aria-label="طريقة التواصل مع العملاء">
+          <label class="contact-mode-option selected" data-contact-card="direct">
+            <input type="radio" name="contactMode" value="direct" checked aria-label="إظهار بيانات التواصل الخاصة بي">
+            <span class="contact-mode-radio" aria-hidden="true"></span>
+            <span class="contact-mode-copy"><b><i class="fab fa-whatsapp" style="color:#16A34A;"></i> تواصل مباشر</b><span>يظهر رقم واتساب الذي تدخله لزوار متجرك، ويتواصل العميل معك مباشرة.</span><span class="mode-tag">رقمك ظاهر للعملاء</span></span>
+          </label>
+          <label class="contact-mode-option" data-contact-card="platform">
+            <input type="radio" name="contactMode" value="platform" aria-label="استخدام واتساب المنصة وسيطًا">
+            <span class="contact-mode-radio" aria-hidden="true"></span>
+            <span class="contact-mode-copy"><b><i class="fas fa-shield-halved" style="color:var(--c-primary);"></i> واتساب المنصة وسيطًا</b><span>يظهر واتساب المنصة الثابت للعميل، بينما يبقى رقمك خاصًا ومحفوظًا لدى فريق BranZar.</span><span class="mode-tag">رقمك غير ظاهر للعميل</span></span>
+          </label>
+        </div>
+        <div class="contact-mode-note hidden" id="platformContactInfo" role="status" aria-live="polite">
+          <i class="fas fa-lock"></i><span><strong>خصوصيتك محفوظة:</strong> يجب إدخال رقم واتسابك ليتمكن فريق BranZar من تحويل استفسار العميل إليك باسم متجرك. لن يُحفظ رقمك في بيانات المتجر العامة ولن يظهر للزوار. يتطلب توجيه المحادثات تشغيل فريق استقبال أو تكامل واتساب للمنصة.</span>
+        </div>
         <div class="form-row">
-          <!-- WhatsApp -->
           <div class="form-field">
-            <label class="form-label" for="whatsapp"><span class="label-icon" style="color:#25D366;"><i class="fab fa-whatsapp"></i></span><span>رقم الواتساب</span><span class="required">*</span></label>
+            <label class="form-label" for="whatsapp"><span class="label-icon" style="color:#25D366;"><i class="fab fa-whatsapp"></i></span><span id="whatsappLabel">رقم واتساب متجرك</span><span class="required">*</span></label>
             <div class="input-wrap phone-input" id="waWrap">
               <button type="button" class="country-btn" id="countryBtn" aria-label="اختر الدولة">
-                <span class="cf" id="countryFlag">🇸🇩</span>
-                <span class="cc" id="countryCodeLabel">+249</span>
-                <i class="fas fa-chevron-down"></i>
+                <span class="cf" id="countryFlag">🇸🇩</span><span class="cc" id="countryCodeLabel">+249</span><i class="fas fa-chevron-down"></i>
               </button>
-              <input class="input" type="tel" id="whatsapp" placeholder="9xxxxxxxx" inputmode="numeric" maxlength="12" dir="ltr" style="text-align:left;">
+              <input class="input" type="tel" id="whatsapp" placeholder="9xxxxxxxx" inputmode="numeric" maxlength="12" dir="ltr" style="text-align:left;" autocomplete="tel-national" required aria-describedby="whatsappHelp">
             </div>
-            <div class="error-msg" id="waError"><i class="fas fa-exclamation-circle"></i><span>رقم واتساب غير صحيح</span></div>
-            <div class="phone-example-note">
-              <i class="fas fa-info-circle"></i>
-              <span>بدون <b>0</b> وبدون <b>+</b> — مثال: <code>912345678</code></span>
-            </div>
+            <div class="error-msg" id="waError"><i class="fas fa-exclamation-circle"></i><span>يرجى إدخال رقم واتساب صحيح</span></div>
+            <div class="phone-example-note"><i class="fas fa-info-circle"></i><span id="whatsappHelp">بدون <b>0</b> وبدون <b>+</b> — مثال: <code>912345678</code></span></div>
           </div>
-          <!-- Phone -->
           <div class="form-field">
-            <label class="form-label" for="phone"><span class="label-icon" style="color:#3B82F6;"><i class="fas fa-phone"></i></span><span>رقم الهاتف</span><span class="hint">اختياري</span></label>
+            <label class="form-label" for="phone"><span class="label-icon" style="color:#3B82F6;"><i class="fas fa-phone"></i></span><span>رقم هاتف إضافي</span><span class="hint">اختياري</span></label>
             <div class="input-wrap phone-input" id="phoneWrap">
               <button type="button" class="country-btn synced" id="phoneCountryBtn" aria-label="اختر الدولة">
-                <span class="cf" id="phoneCountryFlag">🇸🇩</span>
-                <span class="cc" id="phoneCountryCodeLabel">+249</span>
-                <i class="fas fa-chevron-down"></i>
+                <span class="cf" id="phoneCountryFlag">🇸🇩</span><span class="cc" id="phoneCountryCodeLabel">+249</span><i class="fas fa-chevron-down"></i>
               </button>
-              <input class="input" type="tel" id="phone" placeholder="9xxxxxxxx" inputmode="numeric" maxlength="12" dir="ltr" style="text-align:left;">
+              <input class="input" type="tel" id="phone" placeholder="9xxxxxxxx" inputmode="numeric" maxlength="12" dir="ltr" style="text-align:left;" autocomplete="tel-national">
             </div>
-            <div class="phone-example-note">
-              <i class="fas fa-info-circle"></i>
-              <span>بدون <b>0</b> وبدون <b>+</b> — مثال: <code>912345678</code></span>
-            </div>
+            <div class="phone-example-note"><i class="fas fa-info-circle"></i><span id="phoneHelp">اختياري. بدون <b>0</b> وبدون <b>+</b> — مثال: <code>912345678</code></span></div>
           </div>
         </div>
       </div>
@@ -914,6 +940,9 @@ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
 
 const STORES = 'stores';
 const DEVICES = 'device_registry';
+const PRIVATE_CONTACTS = 'store_private_contacts'; // Admin-only Firestore collection; never expose in public store queries.
+// Fixed BranZar platform support WhatsApp (digits only; search for PLATFORM_WHATSAPP_E164 to find this setting).
+const PLATFORM_WHATSAPP_E164 = '249908280115';
 const CATEGORIES = 'categories';
 const CLOUDINARY_CLOUD_NAME = 'n4qu1xfh';
 const CLOUDINARY_UPLOAD_PRESET = 'branzar_unsigned';
@@ -1007,7 +1036,7 @@ const DEFAULT_CATEGORIES = [
 // 🌐 State
 // ═══════════════════════════════════════════════════════════
 const state = {
-  persistentId:null, deviceFingerprint:null, selectedCategory:null,
+  persistentId:null, deviceFingerprint:null, selectedCategory:null, contactMode:'direct',
   coverUrl:null, logoUrl:null, submitting:false, alreadyRegistered:false,
   pendingUser:null, pendingEmail:null, pendingStoreId:null,
   pollTimer:null, lastResendAt:0,
@@ -1728,6 +1757,49 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && $('countryModal').classList.contains('open')) closeCountryModal();
 });
 
+
+// ═══════════════════════════════════════════════════════════
+// ☎️ Store contact privacy mode
+// ═══════════════════════════════════════════════════════════
+function applyContactMode(mode) {
+  state.contactMode = mode === 'platform' ? 'platform' : 'direct';
+  document.querySelectorAll('input[name="contactMode"]').forEach((radio) => {
+    radio.checked = radio.value === state.contactMode;
+  });
+  document.querySelectorAll('[data-contact-card]').forEach((card) => {
+    const selected = card.dataset.contactCard === state.contactMode;
+    card.classList.toggle('selected', selected);
+    card.setAttribute('aria-checked', selected ? 'true' : 'false');
+  });
+  const platformInfo = $('platformContactInfo');
+  if (platformInfo) platformInfo.classList.toggle('hidden', state.contactMode !== 'platform');
+  const label = $('whatsappLabel');
+  if (label) label.textContent = state.contactMode === 'platform' ? 'رقم واتسابك الخاص' : 'رقم واتساب متجرك';
+  const help = $('whatsappHelp');
+  if (help) {
+    help.innerHTML = state.contactMode === 'platform'
+      ? 'هذا الرقم مطلوب للتحويل إليك، وسيُحفظ داخليًا فقط — بدون <b>0</b> وبدون <b>+</b>.'
+      : 'بدون <b>0</b> وبدون <b>+</b> — مثال: <code>912345678</code>';
+  }
+  const phoneHelp = $('phoneHelp');
+  if (phoneHelp) phoneHelp.innerHTML = state.contactMode === 'platform'
+    ? 'اختياري، وسيُحفظ داخليًا مع رقم واتسابك — بدون <b>0</b> وبدون <b>+</b>.'
+    : 'اختياري. بدون <b>0</b> وبدون <b>+</b> — مثال: <code>912345678</code>';
+  haptic('light');
+}
+
+document.querySelectorAll('input[name="contactMode"]').forEach((radio) => {
+  radio.addEventListener('change', () => { if (radio.checked) applyContactMode(radio.value); });
+});
+document.querySelectorAll('[data-contact-card]').forEach((card) => {
+  card.addEventListener('click', (event) => {
+    if (event.target.closest('input')) return;
+    const radio = card.querySelector('input[name="contactMode"]');
+    if (radio) { radio.checked = true; applyContactMode(radio.value); }
+  });
+});
+applyContactMode('direct');
+
 // ═══════════════════════════════════════════════════════════
 // ✅ Validation
 // ═══════════════════════════════════════════════════════════
@@ -1819,10 +1891,15 @@ $('submitBtn').addEventListener('click', async()=>{
         try{ await createdUser.delete(); }catch(e){}
         throw new Error('store_name_exists');
       }
-      const wChk = await db.collection(STORES).where('whatsapp_number','==',whatsappFull).limit(1).get();
-      if(!wChk.empty){
-        try{ await createdUser.delete(); }catch(e){}
-        throw new Error('whatsapp_exists');
+      // Public/direct numbers are checked against public store records. Private mediation
+      // contacts are intentionally not queried from the browser; use a trusted backend
+      // callable function if global uniqueness checking is required for private numbers.
+      if (state.contactMode === 'direct') {
+        const wChk = await db.collection(STORES).where('whatsapp_number','==',whatsappFull).limit(1).get();
+        if(!wChk.empty){
+          try{ await createdUser.delete(); }catch(e){}
+          throw new Error('whatsapp_exists');
+        }
       }
 
       // ── Step 4: Write store + device ──
@@ -1830,15 +1907,18 @@ $('submitBtn').addEventListener('click', async()=>{
       const storeRef = db.collection(STORES).doc();
       const deviceRef = db.collection(DEVICES).doc(state.persistentId);
 
+      const isPlatformMode = state.contactMode === 'platform';
       const storeData = {
         name: storeName, category: category, categories: [],
         description: description, location: location,
-        whatsapp_number: whatsappFull,
-        whatsapp_country_code: waCode,
-        whatsapp_local: waLocal,
-        phone_number: phoneFull,
-        phone_country_code: phoneLocal ? phCode : '',
-        phone_local: phoneLocal,
+        // In platform mode the seller's number must NEVER enter the public store document.
+        contact_mode: state.contactMode,
+        whatsapp_number: isPlatformMode ? '' : whatsappFull,
+        whatsapp_country_code: isPlatformMode ? '' : waCode,
+        whatsapp_local: isPlatformMode ? '' : waLocal,
+        phone_number: isPlatformMode ? '' : phoneFull,
+        phone_country_code: (!isPlatformMode && phoneLocal) ? phCode : '',
+        phone_local: isPlatformMode ? '' : phoneLocal,
         logo_url: state.logoUrl || '', cover_url: state.coverUrl || '',
         owner_uid: createdUser.uid, owner_email: email,
         followers: 0, products_count: 0,
@@ -1847,6 +1927,19 @@ $('submitBtn').addEventListener('click', async()=>{
         device_id: state.persistentId,
         created_at: now, updated_at: now
       };
+      const privateContactData = isPlatformMode ? {
+        store_id: storeRef.id,
+        store_name: storeName,
+        owner_uid: createdUser.uid,
+        whatsapp_number: whatsappFull,
+        whatsapp_country_code: waCode,
+        whatsapp_local: waLocal,
+        phone_number: phoneFull,
+        phone_country_code: phoneLocal ? phCode : '',
+        phone_local: phoneLocal,
+        created_at: now,
+        updated_at: now
+      } : null;
       const deviceData = {
         storeId: storeRef.id, deviceId: state.persistentId,
         owner_uid: createdUser.uid, owner_email: email,
@@ -1858,6 +1951,10 @@ $('submitBtn').addEventListener('click', async()=>{
       const batch = db.batch();
       batch.set(deviceRef, deviceData);
       batch.set(storeRef, storeData);
+      if (privateContactData) {
+        // This separate collection must be protected by admin-only read rules.
+        batch.set(db.collection(PRIVATE_CONTACTS).doc(storeRef.id), privateContactData);
+      }
       try { await batch.commit(); }
       catch(bErr){
         try{ await createdUser.delete(); }catch(e){}
@@ -2064,7 +2161,7 @@ async function bootstrap(){
 }
 
 document.addEventListener('DOMContentLoaded',bootstrap);
-console.log('[BZR] signup v11.1 — Cinematic 5s ignition on submit ✅');
+console.log('[BZR] signup v11.2 — private platform contact routing enabled ✅');
 </script>
 </body>
 </html>
