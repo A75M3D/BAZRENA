@@ -4,17 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
 <meta name="theme-color" content="#FF7A00">
-
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://wa.me; img-src 'self' data: https://branzar.vercel.app; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; script-src 'self' 'unsafe-inline'; connect-src 'self'; upgrade-insecure-requests;">
-<meta http-equiv="X-Content-Type-Options" content="nosniff">
-<meta http-equiv="X-Frame-Options" content="DENY">
-<meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
-<meta name="description" content="باقات BranZar لأصحاب البراندات والمتاجر — متجر احترافي، توثيق رسمي، وحضور قوي على كل المنصات.">
+<meta name="description" content="BranZar — متجر احترافي لبراندك يبدأ من $1. التوثيق مجاني فقط مع باقات $3+ (ربع سنوي، نصف سنوي، سنوي).">
 <title>الباقات والأسعار | BranZar برانزار</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://branzar.vercel.app">
-<link rel="dns-prefetch" href="https://wa.me">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 
@@ -24,22 +19,20 @@
   --orange-glow:rgba(255,122,0,.45);
   --orange-gradient:linear-gradient(135deg,#FF7A00 0%,#FFA64D 100%);
   --gold:#F5B301;--gold-gradient:linear-gradient(135deg,#F5B301 0%,#FFD966 100%);
-  --blue:#0A84FF;--blue-gradient:linear-gradient(135deg,#0A84FF 0%,#5AC8FA 100%);
   --green:#10B981;--green-gradient:linear-gradient(135deg,#10B981 0%,#34D399 100%);
   --red:#EF4444;
   --dark:#0A0E1A;--text:#0F172A;--text-2:#475569;--text-3:#94A3B8;
-  --bg:#FBFBFD;--bg-2:#F4F5F8;--card:#FFFFFF;
+  --bg:#FBFBFD;--bg-2:#F4F5F8;
   --border:#EDEFF3;--border-2:#E2E5EC;
   --whatsapp:#25D366;
-  --shadow-xs:0 1px 2px rgba(15,23,42,.04);
   --shadow-sm:0 2px 8px rgba(15,23,42,.05);
-  --shadow-md:0 8px 24px -6px rgba(15,23,42,.08);
   --shadow-lg:0 24px 48px -16px rgba(15,23,42,.12);
-  --r-sm:12px;--r-md:18px;--r-lg:26px;--r-xl:34px;
+  --r-md:18px;--r-lg:26px;--r-xl:34px;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:'Cairo',system-ui,-apple-system,sans-serif}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;direction:rtl;line-height:1.7;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+img{max-width:100%;height:auto;display:block}
 
 /* NAV */
 .nav{position:sticky;top:0;z-index:1000;background:rgba(251,251,253,.82);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-bottom:1px solid rgba(15,23,42,.04);padding:10px 16px}
@@ -47,341 +40,307 @@ body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;d
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 .brand-logo{width:42px;height:42px;border-radius:50%;background:#fff;padding:2px;flex-shrink:0;box-shadow:0 6px 18px -4px var(--orange-glow),0 0 0 1.5px rgba(255,122,0,.15);overflow:hidden;position:relative}
 .brand-logo::before{content:'';position:absolute;inset:2px;border-radius:50%;background:var(--orange-gradient);z-index:0}
-.brand-logo img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.brand-logo img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:50%}
 .brand-txt{display:flex;flex-direction:column;line-height:1.15}
 .brand-txt b{font-size:1.05rem;font-weight:900;color:var(--text);letter-spacing:-.3px}
 .brand-txt span{font-size:.66rem;font-weight:800;color:var(--orange);letter-spacing:.3px}
 .nav-cta{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:100px;background:var(--orange-gradient);color:#fff;font-weight:800;font-size:.82rem;text-decoration:none;box-shadow:0 8px 20px -6px var(--orange-glow);transition:all .25s;white-space:nowrap;position:relative;overflow:hidden}
-.nav-cta::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.25),transparent 60%)}
-.nav-cta:hover{transform:translateY(-2px);box-shadow:0 14px 28px -6px var(--orange-glow)}
+.nav-cta:hover{transform:translateY(-2px)}
 .nav-cta i,.nav-cta span{position:relative;z-index:1}
 .nav-cta i{font-size:1rem}
 @media(max-width:420px){.nav-cta span{display:none}.nav-cta{padding:10px 12px}}
 
 /* HERO */
-.hero{position:relative;padding:40px 20px 60px;text-align:center;overflow:hidden;background:radial-gradient(circle at 20% 0%,rgba(255,122,0,.09) 0%,transparent 50%),radial-gradient(circle at 80% 100%,rgba(255,166,77,.08) 0%,transparent 50%),linear-gradient(180deg,#FFFFFF 0%,#FFFBF5 60%,#FBFBFD 100%)}
-.hero::before{content:'';position:absolute;top:-140px;right:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(255,122,0,.18) 0%,transparent 70%);pointer-events:none;animation:blob1 14s ease-in-out infinite}
-.hero::after{content:'';position:absolute;bottom:-160px;left:-140px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(255,166,77,.14) 0%,transparent 70%);pointer-events:none;animation:blob2 16s ease-in-out infinite}
+.hero{position:relative;padding:48px 20px 64px;text-align:center;overflow:hidden;background:radial-gradient(circle at 20% 0%,rgba(255,122,0,.1) 0%,transparent 50%),radial-gradient(circle at 80% 100%,rgba(255,166,77,.09) 0%,transparent 50%),linear-gradient(180deg,#FFFFFF 0%,#FFFBF5 60%,#FBFBFD 100%)}
+.hero::before,.hero::after{content:'';position:absolute;border-radius:50%;pointer-events:none}
+.hero::before{top:-140px;right:-120px;width:420px;height:420px;background:radial-gradient(circle,rgba(255,122,0,.18) 0%,transparent 70%);animation:blob1 14s ease-in-out infinite}
+.hero::after{bottom:-160px;left:-140px;width:460px;height:460px;background:radial-gradient(circle,rgba(255,166,77,.14) 0%,transparent 70%);animation:blob2 16s ease-in-out infinite}
 @keyframes blob1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-40px,50px) scale(1.08)}}
 @keyframes blob2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(50px,-40px) scale(1.06)}}
-.hero-in{position:relative;z-index:2;max-width:760px;margin:0 auto}
-.hero-logo-wrap{position:relative;width:160px;height:160px;margin:0 auto 26px}
-@media(min-width:640px){.hero-logo-wrap{width:190px;height:190px;margin-bottom:32px}}
-.hero-logo-wrap::before{content:'';position:absolute;inset:-24px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0%,rgba(255,122,0,.25) 25%,transparent 50%,rgba(255,166,77,.25) 75%,transparent 100%);animation:rotate 8s linear infinite;filter:blur(20px)}
 @keyframes rotate{to{transform:rotate(360deg)}}
-.hero-logo{position:relative;width:100%;height:100%;border-radius:50%;background:#fff;padding:8px;box-shadow:0 30px 60px -20px var(--orange-glow),0 0 0 6px rgba(255,255,255,.9),0 0 0 8px rgba(255,122,0,.14),0 0 0 16px rgba(255,122,0,.06);overflow:hidden;animation:logoFloat 5s ease-in-out infinite}
-@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.hero-logo img{width:100%;height:100%;object-fit:contain;border-radius:50%;display:block}
-.hero-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.9);border:1.5px solid rgba(255,122,0,.2);color:var(--orange);padding:7px 16px;border-radius:100px;font-size:.75rem;font-weight:800;margin-bottom:22px;box-shadow:0 6px 18px -6px rgba(255,122,0,.25);backdrop-filter:blur(10px)}
-.hero-badge i{color:var(--gold);font-size:.75rem;animation:spin 4s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.hero h1{font-size:1.9rem;font-weight:900;line-height:1.18;letter-spacing:-.6px;margin-bottom:16px;color:var(--text)}
+@keyframes floatBadge{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-12px) rotate(-3deg)}}
+@keyframes sparkFloat{0%,100%{transform:translateY(0) scale(1);opacity:.8}50%{transform:translateY(-14px) scale(1.2);opacity:1}}
+@keyframes pulseGold{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.15);opacity:1}}
+@keyframes badgeFloat{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-3px)}}
+@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+.hero-in{position:relative;z-index:2;max-width:760px;margin:0 auto}
+.hero-logo-wrap{position:relative;width:140px;height:140px;margin:0 auto 24px}
+@media(min-width:640px){.hero-logo-wrap{width:170px;height:170px;margin-bottom:28px}}
+.hero-logo-wrap::before{content:'';position:absolute;inset:-24px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0%,rgba(255,122,0,.25) 25%,transparent 50%,rgba(255,166,77,.25) 75%,transparent 100%);animation:rotate 8s linear infinite;filter:blur(20px)}
+.hero-logo{position:relative;width:100%;height:100%;border-radius:50%;background:#fff;padding:8px;box-shadow:0 30px 60px -20px var(--orange-glow),0 0 0 6px rgba(255,255,255,.9),0 0 0 8px rgba(255,122,0,.14),0 0 0 16px rgba(255,122,0,.06);overflow:hidden;animation:logoFloat 5s ease-in-out infinite}
+.hero-logo img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+
+.hero-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.9);border:1.5px solid rgba(255,122,0,.2);color:var(--orange);padding:7px 16px;border-radius:100px;font-size:.75rem;font-weight:800;margin-bottom:20px;box-shadow:0 6px 18px -6px rgba(255,122,0,.25);backdrop-filter:blur(10px)}
+.hero-badge i{color:var(--gold);font-size:.75rem;animation:spin 4s linear infinite}
+.hero h1{font-size:1.9rem;font-weight:900;line-height:1.2;letter-spacing:-.7px;margin-bottom:18px}
 @media(min-width:640px){.hero h1{font-size:2.9rem}}
 @media(min-width:1024px){.hero h1{font-size:3.3rem}}
 .hero h1 .grad{background:var(--orange-gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;display:inline-block}
-.hero-sub{font-size:.95rem;color:var(--text-2);line-height:1.85;max-width:600px;margin:0 auto 30px;font-weight:500}
+.hero-sub{font-size:.95rem;color:var(--text-2);line-height:1.85;max-width:600px;margin:0 auto 28px;font-weight:500}
 @media(min-width:640px){.hero-sub{font-size:1.05rem}}
 .hero-sub strong{color:var(--orange);font-weight:900}
-.hero-feats{display:flex;justify-content:center;gap:8px;margin-top:24px;flex-wrap:wrap}
-.hero-feat{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.85);border:1px solid var(--border);padding:8px 14px;border-radius:100px;font-size:.76rem;font-weight:800;color:var(--text-2);box-shadow:var(--shadow-sm);backdrop-filter:blur(10px)}
-.hero-feat i{color:var(--orange);font-size:.85rem}
+
+.hero-ctas{display:flex;flex-direction:column;gap:10px;max-width:440px;margin:0 auto 22px;align-items:stretch}
+@media(min-width:640px){.hero-ctas{flex-direction:row;justify-content:center;max-width:none}}
+.hero-cta{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:15px 26px;border-radius:16px;font-weight:900;font-size:.95rem;text-decoration:none;transition:all .28s;position:relative;overflow:hidden}
+.hero-cta.primary{background:var(--whatsapp);color:#fff;box-shadow:0 16px 36px -10px rgba(37,211,102,.7)}
+.hero-cta.primary::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.25),transparent 55%);pointer-events:none}
+.hero-cta.primary:hover{transform:translateY(-3px);box-shadow:0 22px 44px -10px rgba(37,211,102,.85)}
+.hero-cta.secondary{background:#fff;color:var(--text);border:1.5px solid var(--border-2)}
+.hero-cta.secondary:hover{border-color:var(--orange);color:var(--orange);transform:translateY(-2px)}
+.hero-cta i,.hero-cta span{position:relative;z-index:2}
+.hero-cta i{font-size:1.15rem}
+
+.hero-micro{font-size:.78rem;color:var(--text-3);font-weight:700;margin-bottom:22px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.hero-micro span{display:inline-flex;align-items:center;gap:5px}
+.hero-micro i{color:var(--orange)}
+
+.hero-feats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.hero-feat{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.85);border:1px solid var(--border);padding:7px 13px;border-radius:100px;font-size:.74rem;font-weight:800;color:var(--text-2);box-shadow:var(--shadow-sm);backdrop-filter:blur(10px)}
+.hero-feat i{color:var(--orange);font-size:.8rem}
+
+/* TRUST STRIP */
+.trust-strip{background:var(--dark);color:#fff;padding:18px 16px;position:relative;overflow:hidden}
+.ts-in{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:14px;position:relative;z-index:2}
+@media(min-width:768px){.ts-in{grid-template-columns:repeat(4,1fr);gap:20px}}
+.ts-item{display:flex;align-items:center;gap:10px;justify-content:center;text-align:center}
+@media(min-width:768px){.ts-item{justify-content:flex-start;text-align:right}}
+.ts-icon{flex-shrink:0;width:36px;height:36px;border-radius:10px;background:rgba(255,122,0,.12);border:1px solid rgba(255,122,0,.25);color:var(--orange-2);display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.ts-txt{font-size:.72rem;font-weight:800;color:#CBD5E1;line-height:1.3}
+.ts-txt b{display:block;color:#fff;font-size:.82rem;font-weight:900;margin-bottom:1px}
+@media(min-width:768px){.ts-txt{font-size:.75rem}.ts-txt b{font-size:.85rem}}
 
 /* SECTIONS */
-.section{padding:50px 16px;max-width:1240px;margin:0 auto}
-.sec-head{text-align:center;padding:0 20px 32px;max-width:720px;margin:0 auto}
-.sec-head h2{font-size:1.5rem;font-weight:900;letter-spacing:-.5px;margin-bottom:10px;line-height:1.3}
-@media(min-width:640px){.sec-head h2{font-size:2rem}}
-.sec-head p{font-size:.9rem;color:var(--text-2);font-weight:600}
-@media(min-width:640px){.sec-head p{font-size:.98rem}}
+.section{padding:60px 16px;max-width:1240px;margin:0 auto}
+.sec-head{text-align:center;padding:0 20px 36px;max-width:720px;margin:0 auto}
+.sec-head h2{font-size:1.5rem;font-weight:900;letter-spacing:-.5px;margin-bottom:12px;line-height:1.3}
+@media(min-width:640px){.sec-head h2{font-size:2.1rem}}
+.sec-head p{font-size:.9rem;color:var(--text-2);font-weight:600;line-height:1.7}
+@media(min-width:640px){.sec-head p{font-size:1rem}}
 .sec-kicker{display:inline-flex;align-items:center;gap:6px;background:var(--orange-soft);color:var(--orange);padding:5px 14px;border-radius:100px;font-size:.72rem;font-weight:900;margin-bottom:14px;border:1px solid var(--orange-3)}
 
-/* VISITOR STRIP */
-.visitor-strip{padding:14px 16px;background:var(--bg);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
-.vs-in{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
-.vs-in span{font-size:.82rem;color:var(--text-2);font-weight:700}
-.vs-in a{display:inline-flex;align-items:center;gap:6px;color:var(--orange);font-size:.82rem;font-weight:900;text-decoration:none;padding:4px 10px;border-radius:100px;background:var(--orange-soft);border:1px solid var(--orange-3);transition:all .2s}
-.vs-in a:hover{background:var(--orange-gradient);color:#fff;border-color:transparent}
-.vs-in i{font-size:.72rem}
-
-/* PAIN / PLEASURE */
-.pain-pleasure{background:linear-gradient(180deg,#FFFFFF 0%,#FFFBF5 100%);border-top:1px solid var(--border);border-bottom:1px solid var(--border);position:relative;overflow:hidden}
-.pain-pleasure::before{content:'';position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(255,122,0,.06) 0%,transparent 70%);pointer-events:none}
-.pp-grid{display:grid;grid-template-columns:1fr;gap:16px;max-width:1080px;margin:0 auto;position:relative;z-index:2}
+/* PAIN/GAIN */
+.pain-pleasure{background:linear-gradient(180deg,#FFFFFF 0%,#FFFBF5 100%);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.pp-grid{display:grid;grid-template-columns:1fr;gap:16px;max-width:1000px;margin:0 auto}
 @media(min-width:768px){.pp-grid{grid-template-columns:1fr 1fr;gap:20px}}
-.pp-card{background:#fff;border-radius:var(--r-lg);padding:26px 22px;border:1.5px solid var(--border);position:relative;overflow:hidden;box-shadow:var(--shadow-sm)}
+.pp-card{background:#fff;border-radius:var(--r-lg);padding:26px 22px;border:1.5px solid var(--border);box-shadow:var(--shadow-sm)}
 .pp-card.pain{border-color:rgba(239,68,68,.18);background:linear-gradient(180deg,#FFFFFF 0%,#FFF5F5 100%)}
 .pp-card.gain{border-color:rgba(16,185,129,.22);background:linear-gradient(180deg,#FFFFFF 0%,#F0FDF4 100%)}
 .pp-tag{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:100px;font-size:.7rem;font-weight:900;margin-bottom:14px}
 .pp-card.pain .pp-tag{background:#FEE2E2;color:#B91C1C}
 .pp-card.gain .pp-tag{background:#DCFCE7;color:#047857}
-.pp-card h3{font-size:1.08rem;font-weight:900;margin-bottom:14px;color:var(--text);letter-spacing:-.2px;line-height:1.4}
-.pp-list{list-style:none;display:flex;flex-direction:column;gap:10px}
-.pp-list li{display:flex;gap:10px;align-items:flex-start;font-size:.86rem;font-weight:600;color:var(--text-2);line-height:1.7}
-.pp-list li i{flex-shrink:0;margin-top:5px;font-size:.78rem}
+.pp-card h3{font-size:1.08rem;font-weight:900;margin-bottom:16px;letter-spacing:-.2px;line-height:1.4}
+.pp-list{list-style:none;display:flex;flex-direction:column;gap:11px}
+.pp-list li{display:flex;gap:10px;align-items:flex-start;font-size:.86rem;font-weight:600;color:var(--text-2);line-height:1.65}
+.pp-list li i{flex-shrink:0;margin-top:5px;font-size:.72rem}
 .pp-card.pain .pp-list li i{color:#DC2626}
 .pp-card.gain .pp-list li i{color:#059669}
 .pp-list li strong{color:var(--text);font-weight:900}
-.pp-foot{margin-top:16px;padding-top:14px;border-top:1px dashed var(--border-2);font-size:.78rem;font-weight:800}
+.pp-foot{margin-top:18px;padding-top:14px;border-top:1px dashed var(--border-2);font-size:.78rem;font-weight:800;display:flex;align-items:center;gap:6px}
 .pp-card.pain .pp-foot{color:#B91C1C}
 .pp-card.gain .pp-foot{color:#047857}
 
+/* HOW IT WORKS */
+.how-sec{padding:64px 16px;background:linear-gradient(180deg,#FFFBF5 0%,#FFFFFF 100%);border-bottom:1px solid var(--border)}
+.how-grid{max-width:960px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:768px){.how-grid{grid-template-columns:repeat(3,1fr);gap:22px}}
+.how-step{position:relative;background:#fff;border-radius:var(--r-lg);padding:28px 22px;border:1.5px solid var(--border);text-align:center;box-shadow:var(--shadow-sm);transition:all .3s}
+.how-step:hover{border-color:var(--orange-3);transform:translateY(-4px);box-shadow:0 20px 40px -12px rgba(255,122,0,.18)}
+.how-num{width:56px;height:56px;border-radius:50%;background:var(--orange-gradient);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:900;margin:0 auto 16px;box-shadow:0 14px 32px -8px var(--orange-glow),0 0 0 6px rgba(255,122,0,.08)}
+.how-icon{position:absolute;top:20px;left:20px;font-size:1.5rem;color:var(--orange-3);opacity:.6}
+.how-step h3{font-size:1.05rem;font-weight:900;margin-bottom:8px;letter-spacing:-.2px}
+.how-step p{font-size:.85rem;color:var(--text-2);font-weight:600;line-height:1.7}
+
 /* BENEFITS */
-.benefits{display:grid;grid-template-columns:1fr;gap:16px}
+.benefits{display:grid;grid-template-columns:1fr;gap:16px;max-width:1120px;margin:0 auto}
 @media(min-width:640px){.benefits{grid-template-columns:repeat(2,1fr);gap:18px}}
 @media(min-width:1024px){.benefits{grid-template-columns:repeat(3,1fr)}}
-.benefit{background:#fff;border-radius:var(--r-lg);padding:24px 20px;border:1.5px solid var(--border);transition:all .35s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:12px}
-.benefit::before{content:'';position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 90px 90px 0;border-color:transparent rgba(255,122,0,.05) transparent transparent;transition:border-width .35s}
+.benefit{background:#fff;border-radius:var(--r-lg);padding:24px 20px;border:1.5px solid var(--border);transition:all .35s;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:12px}
 .benefit:hover{transform:translateY(-5px);border-color:var(--orange-3);box-shadow:0 24px 48px -16px rgba(255,122,0,.18)}
-.benefit:hover::before{border-width:0 120px 120px 0}
-.benefit-icon{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;color:#fff;flex-shrink:0;position:relative;z-index:2}
+.benefit-icon{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#fff}
 .benefit-icon.i1{background:linear-gradient(135deg,#3B82F6 0%,#60A5FA 100%);box-shadow:0 12px 24px -8px rgba(59,130,246,.5)}
 .benefit-icon.i2{background:var(--orange-gradient);box-shadow:0 12px 24px -8px var(--orange-glow)}
 .benefit-icon.i3{background:var(--green-gradient);box-shadow:0 12px 24px -8px rgba(16,185,129,.5)}
 .benefit-icon.i4{background:var(--gold-gradient);box-shadow:0 12px 24px -8px rgba(245,179,1,.5)}
 .benefit-icon.i5{background:linear-gradient(135deg,#8B5CF6 0%,#A78BFA 100%);box-shadow:0 12px 24px -8px rgba(139,92,246,.5)}
 .benefit-icon.i6{background:linear-gradient(135deg,#EC4899 0%,#F472B6 100%);box-shadow:0 12px 24px -8px rgba(236,72,153,.5)}
-.benefit h3{font-size:1rem;font-weight:900;color:var(--text);letter-spacing:-.2px;line-height:1.4;position:relative;z-index:2}
-.benefit p{font-size:.85rem;color:var(--text-2);font-weight:600;line-height:1.75;position:relative;z-index:2}
+.benefit h3{font-size:1rem;font-weight:900;letter-spacing:-.2px;line-height:1.4}
+.benefit p{font-size:.85rem;color:var(--text-2);font-weight:600;line-height:1.75}
 .benefit p strong{color:var(--orange);font-weight:900}
 .benefit-note{margin-top:auto;padding-top:12px;border-top:1px dashed var(--border-2);display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:900;color:var(--orange)}
 .benefit-note i{font-size:.85rem}
 
 /* VERIFICATION */
-.verify-sec{position:relative;padding:60px 16px;background:linear-gradient(135deg,#0A0E1A 0%,#111827 100%);color:#fff;overflow:hidden}
-.verify-sec::before{content:'';position:absolute;top:-150px;right:-100px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(10,132,255,.25) 0%,transparent 70%);pointer-events:none;animation:blob1 12s ease-in-out infinite}
-.verify-sec::after{content:'';position:absolute;bottom:-180px;left:-120px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(255,122,0,.18) 0%,transparent 70%);pointer-events:none;animation:blob2 15s ease-in-out infinite}
+.verify-sec{position:relative;padding:70px 16px;background:linear-gradient(135deg,#0A0E1A 0%,#111827 100%);color:#fff;overflow:hidden}
+.verify-sec::before,.verify-sec::after{content:'';position:absolute;border-radius:50%;pointer-events:none}
+.verify-sec::before{top:-150px;right:-100px;width:500px;height:500px;background:radial-gradient(circle,rgba(245,179,1,.22) 0%,transparent 70%)}
+.verify-sec::after{bottom:-180px;left:-120px;width:520px;height:520px;background:radial-gradient(circle,rgba(255,122,0,.18) 0%,transparent 70%)}
 .verify-in{max-width:1080px;margin:0 auto;position:relative;z-index:2}
 .verify-head{text-align:center;margin-bottom:40px}
-.verify-kicker{display:inline-flex;align-items:center;gap:7px;background:rgba(10,132,255,.15);border:1.5px solid rgba(10,132,255,.4);color:#5AC8FA;padding:7px 16px;border-radius:100px;font-size:.72rem;font-weight:900;margin-bottom:16px}
+.verify-kicker{display:inline-flex;align-items:center;gap:7px;background:rgba(245,179,1,.15);border:1.5px solid rgba(245,179,1,.45);color:#FFD966;padding:7px 16px;border-radius:100px;font-size:.74rem;font-weight:900;margin-bottom:16px}
 .verify-head h2{font-size:1.6rem;font-weight:900;line-height:1.25;letter-spacing:-.5px;margin-bottom:14px;color:#fff}
 @media(min-width:640px){.verify-head h2{font-size:2.4rem}}
-.verify-head h2 .grad-blue{background:linear-gradient(135deg,#5AC8FA 0%,#0A84FF 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;display:inline-block}
-.verify-head p{font-size:.92rem;color:#94A3B8;font-weight:600;max-width:600px;margin:0 auto;line-height:1.85}
+.verify-head h2 .grad-gold{background:var(--gold-gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;display:inline-block}
+.verify-head p{font-size:.92rem;color:#94A3B8;font-weight:600;max-width:620px;margin:0 auto;line-height:1.85}
 @media(min-width:640px){.verify-head p{font-size:1.02rem}}
-.verify-head p strong{color:#5AC8FA;font-weight:900}
+.verify-head p strong{color:#FFD966;font-weight:900}
 .verify-card{display:grid;grid-template-columns:1fr;gap:24px;align-items:center;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.08);border-radius:var(--r-xl);padding:32px 24px;backdrop-filter:blur(20px);box-shadow:0 40px 80px -20px rgba(0,0,0,.4)}
-@media(min-width:900px){.verify-card{grid-template-columns:1.15fr 1fr;gap:36px;padding:44px 40px}}
+@media(min-width:900px){.verify-card{grid-template-columns:1fr 1.15fr;gap:36px;padding:44px 40px}}
 .verify-badge-visual{position:relative;display:flex;justify-content:center;align-items:center;min-height:280px}
 .verify-badge-3d{position:relative;width:200px;height:200px;display:flex;align-items:center;justify-content:center}
 @media(min-width:640px){.verify-badge-3d{width:240px;height:240px}}
-.verify-badge-3d::before{content:'';position:absolute;inset:-40px;border-radius:50%;background:radial-gradient(circle,rgba(10,132,255,.35) 0%,transparent 70%);animation:pulseBlue 2.5s ease-in-out infinite}
-@keyframes pulseBlue{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.15);opacity:1}}
-.verify-badge-3d::after{content:'';position:absolute;inset:-20px;border-radius:50%;border:2px dashed rgba(10,132,255,.3);animation:rotate 20s linear infinite}
-.vb-inner{position:relative;width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#0A84FF 0%,#5AC8FA 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 30px 80px -20px rgba(10,132,255,.8),0 0 0 8px rgba(10,132,255,.15),0 0 0 20px rgba(10,132,255,.06);animation:floatBadge 4s ease-in-out infinite}
-@keyframes floatBadge{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-12px) rotate(-3deg)}}
-.vb-inner i{font-size:5.5rem;color:#fff;filter:drop-shadow(0 8px 16px rgba(0,0,0,.3))}
+.verify-badge-3d::before{content:'';position:absolute;inset:-40px;border-radius:50%;background:radial-gradient(circle,rgba(245,179,1,.35) 0%,transparent 70%);animation:pulseGold 2.5s ease-in-out infinite}
+.verify-badge-3d::after{content:'';position:absolute;inset:-20px;border-radius:50%;border:2px dashed rgba(245,179,1,.35);animation:rotate 20s linear infinite}
+.vb-inner{position:relative;width:100%;height:100%;border-radius:50%;background:var(--gold-gradient);display:flex;align-items:center;justify-content:center;box-shadow:0 30px 80px -20px rgba(245,179,1,.8),0 0 0 8px rgba(245,179,1,.15),0 0 0 20px rgba(245,179,1,.06);animation:floatBadge 4s ease-in-out infinite}
+.vb-inner i{font-size:5.5rem;color:#7C4A00}
 @media(min-width:640px){.vb-inner i{font-size:6.5rem}}
 .vb-spark{position:absolute;width:18px;height:18px;border-radius:50%;background:#FFD966;box-shadow:0 0 20px #FFD966}
 .vb-spark.s1{top:5%;right:8%;animation:sparkFloat 3s ease-in-out infinite}
 .vb-spark.s2{bottom:10%;left:5%;animation:sparkFloat 3s ease-in-out infinite .8s;background:#FF7A00;box-shadow:0 0 20px #FF7A00}
-.vb-spark.s3{top:40%;right:-5%;width:10px;height:10px;animation:sparkFloat 3s ease-in-out infinite 1.5s;background:#5AC8FA;box-shadow:0 0 20px #5AC8FA}
-@keyframes sparkFloat{0%,100%{transform:translateY(0) scale(1);opacity:.8}50%{transform:translateY(-14px) scale(1.2);opacity:1}}
+.vb-spark.s3{top:40%;right:-5%;width:10px;height:10px;animation:sparkFloat 3s ease-in-out infinite 1.5s;background:#FFD966;box-shadow:0 0 20px #FFD966}
 .verify-content h3{font-size:1.3rem;font-weight:900;margin-bottom:16px;color:#fff;line-height:1.35;letter-spacing:-.3px}
 @media(min-width:640px){.verify-content h3{font-size:1.55rem}}
-.verify-content h3 .usd{background:linear-gradient(135deg,#5AC8FA 0%,#0A84FF 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:900}
+.verify-content h3 .free-tag{display:inline-flex;align-items:center;gap:6px;background:var(--gold-gradient);color:#7C4A00;padding:3px 12px;border-radius:100px;font-size:.85rem;font-weight:900;vertical-align:middle;margin:0 4px}
 .verify-benefits{list-style:none;display:flex;flex-direction:column;gap:14px;margin-bottom:26px}
 .verify-benefits li{display:flex;gap:12px;align-items:flex-start;font-size:.88rem;color:#CBD5E1;font-weight:600;line-height:1.7}
-.verify-benefits li .vck{flex-shrink:0;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#0A84FF,#5AC8FA);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;margin-top:2px;box-shadow:0 6px 16px -4px rgba(10,132,255,.6)}
+.verify-benefits li .vck{flex-shrink:0;width:24px;height:24px;border-radius:50%;background:var(--gold-gradient);color:#7C4A00;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;margin-top:2px;box-shadow:0 6px 16px -4px rgba(245,179,1,.6)}
 .verify-benefits li strong{color:#fff;font-weight:900}
-.verify-benefits li b{color:#5AC8FA;font-weight:900}
-.verify-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:16px 28px;background:var(--blue-gradient);color:#fff;border:none;border-radius:16px;font-family:'Cairo',sans-serif;font-weight:900;font-size:.95rem;text-decoration:none;cursor:pointer;box-shadow:0 20px 40px -10px rgba(10,132,255,.7);transition:all .28s;position:relative;overflow:hidden;width:100%}
+.verify-benefits li b{color:#FFD966;font-weight:900}
+.verify-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:16px 28px;background:var(--gold-gradient);color:#7C4A00;border:none;border-radius:16px;font-weight:900;font-size:.95rem;text-decoration:none;cursor:pointer;box-shadow:0 20px 40px -10px rgba(245,179,1,.6);transition:all .28s;position:relative;overflow:hidden;width:100%}
 @media(min-width:640px){.verify-cta{width:auto}}
-.verify-cta::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.25),transparent 55%);pointer-events:none}
-.verify-cta:hover{transform:translateY(-3px);box-shadow:0 28px 52px -10px rgba(10,132,255,.9)}
+.verify-cta:hover{transform:translateY(-3px);box-shadow:0 28px 52px -10px rgba(245,179,1,.85)}
 .verify-cta i,.verify-cta span{position:relative;z-index:2}
 .verify-cta i{font-size:1.15rem}
-.verify-note{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:.78rem;color:#94A3B8;font-weight:700}
-.verify-note i{color:#5AC8FA}
+.verify-note{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:.78rem;color:#FFD966;font-weight:800;line-height:1.5}
+.verify-note i{color:#FFD966;flex-shrink:0}
 
 /* PRICING */
-.pricing{padding:70px 16px 20px;max-width:1280px;margin:0 auto}
+.pricing{padding:70px 16px 40px;max-width:1280px;margin:0 auto}
 .plans{display:grid;grid-template-columns:1fr;gap:22px}
 @media(min-width:640px){.plans{grid-template-columns:repeat(2,1fr);gap:22px}}
 @media(min-width:1024px){.plans{grid-template-columns:repeat(4,1fr);gap:18px;align-items:start}}
-
-.plan{position:relative;background:#fff;border:1.5px solid var(--border);border-radius:var(--r-lg);padding:26px 20px 22px;display:flex;flex-direction:column;transition:all .35s cubic-bezier(.4,0,.2,1);box-shadow:var(--shadow-sm);overflow:visible}
+.plan{position:relative;background:#fff;border:1.5px solid var(--border);border-radius:var(--r-lg);padding:26px 20px 22px;display:flex;flex-direction:column;transition:all .35s;box-shadow:var(--shadow-sm)}
 .plan:hover{border-color:var(--orange-3);transform:translateY(-4px);box-shadow:0 20px 40px -12px rgba(15,23,42,.15)}
-
-.plan.featured{
-  background:linear-gradient(180deg,#FFFFFF 0%,#FFFCF7 100%);
-  border:2px solid var(--orange);
-  box-shadow:0 24px 56px -18px var(--orange-glow),0 0 0 5px rgba(255,122,0,.08);
-  transform:scale(1.02);
-  z-index:3;
-  margin-top:20px;
-}
-@media(min-width:1024px){
-  .plan.featured{
-    transform:scale(1.04);
-    margin-top:28px;
-    padding:34px 22px 26px;
-  }
-}
-.plan.featured:hover{transform:scale(1.02) translateY(-4px)}
+.plan.featured{background:linear-gradient(180deg,#FFFFFF 0%,#FFFCF7 100%);border:2px solid var(--orange);box-shadow:0 24px 56px -18px var(--orange-glow),0 0 0 5px rgba(255,122,0,.08);z-index:3}
+@media(min-width:1024px){.plan.featured{transform:scale(1.04);margin-top:14px;padding:34px 22px 26px}}
 @media(min-width:1024px){.plan.featured:hover{transform:scale(1.04) translateY(-6px)}}
 
-.plan-badge{
-  position:absolute;
-  top:-16px;
-  left:50%;
-  transform:translateX(-50%);
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  padding:8px 18px;
-  border-radius:100px;
-  background:linear-gradient(135deg,#F5B301 0%,#FFD966 50%,#F5B301 100%);
-  background-size:200% 100%;
-  color:#7C4A00;
-  font-size:.78rem;
-  font-weight:900;
-  letter-spacing:.2px;
-  white-space:nowrap;
-  box-shadow:
-    0 10px 24px -6px rgba(245,179,1,.7),
-    0 0 0 3px #fff,
-    0 0 0 5px rgba(245,179,1,.35);
-  animation:badgeShine 3s ease-in-out infinite, badgeFloat 2.5s ease-in-out infinite;
-  z-index:10;
-}
-@keyframes badgeShine{
-  0%,100%{background-position:0% 50%}
-  50%{background-position:100% 50%}
-}
-@keyframes badgeFloat{
-  0%,100%{transform:translateX(-50%) translateY(0)}
-  50%{transform:translateX(-50%) translateY(-3px)}
-}
-.plan-badge i{font-size:.75rem;color:#B45309}
-.plan-badge::before{
-  content:'';
-  position:absolute;
-  inset:-8px;
-  border-radius:100px;
-  background:radial-gradient(circle,rgba(245,179,1,.3) 0%,transparent 70%);
-  z-index:-1;
-  animation:badgePulse 2s ease-in-out infinite;
-}
-@keyframes badgePulse{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
+.plan-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:100px;background:var(--gold-gradient);color:#7C4A00;font-size:.72rem;font-weight:900;letter-spacing:.2px;white-space:nowrap;box-shadow:0 10px 24px -6px rgba(245,179,1,.7),0 0 0 3px #fff,0 0 0 5px rgba(245,179,1,.35);animation:badgeFloat 2.5s ease-in-out infinite;z-index:10}
+.plan-badge.orange{background:var(--orange-gradient);color:#fff;box-shadow:0 10px 24px -6px var(--orange-glow),0 0 0 3px #fff,0 0 0 5px rgba(255,122,0,.35)}
+.plan-badge.green{background:var(--green-gradient);color:#fff;box-shadow:0 10px 24px -6px rgba(16,185,129,.7),0 0 0 3px #fff,0 0 0 5px rgba(16,185,129,.35)}
+.plan-badge i{font-size:.72rem}
+
+/* FREE VERIFY BANNER inside plan */
+.plan-verify-banner{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:10px;background:linear-gradient(135deg,#FEF3C7,#FDE68A);border:1.5px dashed #F5B301;color:#7C4A00;font-size:.74rem;font-weight:900;margin-bottom:12px;line-height:1.4}
+.plan-verify-banner i{font-size:.85rem;color:#B45309;flex-shrink:0}
+
+/* NO VERIFY BANNER (for monthly) */
+.plan-no-verify{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:10px;background:#F8FAFC;border:1.5px dashed #CBD5E1;color:#64748B;font-size:.72rem;font-weight:800;margin-bottom:12px;line-height:1.4}
+.plan-no-verify i{font-size:.85rem;color:#94A3B8;flex-shrink:0}
+.plan-no-verify a{color:var(--orange);text-decoration:none;font-weight:900}
+.plan-no-verify a:hover{text-decoration:underline}
 
 .plan-icon{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#fff;margin-bottom:14px;box-shadow:0 10px 22px -8px rgba(15,23,42,.25)}
 .plan-icon.monthly{background:linear-gradient(135deg,#3B82F6 0%,#60A5FA 100%);box-shadow:0 10px 22px -8px rgba(59,130,246,.5)}
-.plan-icon.quarterly{background:linear-gradient(135deg,#8B5CF6 0%,#A78BFA 100%);box-shadow:0 10px 22px -8px rgba(139,92,246,.5)}
-.plan-icon.half{background:var(--gold-gradient);box-shadow:0 10px 22px -8px rgba(245,179,1,.6)}
+.plan-icon.quarterly{background:var(--gold-gradient);box-shadow:0 10px 22px -8px rgba(245,179,1,.6)}
+.plan-icon.half{background:var(--orange-gradient);box-shadow:0 10px 22px -8px var(--orange-glow)}
 .plan-icon.yearly{background:var(--green-gradient);box-shadow:0 10px 22px -8px rgba(16,185,129,.5)}
-.plan-head{margin-bottom:16px}
+.plan-head{margin-bottom:14px}
 .plan-name{font-size:1.08rem;font-weight:900;color:var(--text);margin-bottom:3px;letter-spacing:-.2px}
-.plan-duration{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:700;color:var(--text-2);background:var(--bg-2);padding:3px 9px;border-radius:100px}
-.plan-duration i{color:var(--orange);font-size:.65rem}
-.plan-price{display:flex;align-items:flex-end;gap:5px;margin:16px 0 4px;padding-bottom:16px;border-bottom:1px dashed var(--border-2)}
-.plan-price .num{font-size:2.75rem;font-weight:900;line-height:.95;letter-spacing:-2px;background:var(--orange-gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;display:inline-block}
+.plan-hook{font-size:.74rem;font-weight:800;color:var(--orange);margin-bottom:6px}
+.plan-duration{display:inline-flex;align-items:center;gap:5px;font-size:.7rem;font-weight:700;color:var(--text-2);background:var(--bg-2);padding:3px 9px;border-radius:100px}
+.plan-duration i{color:var(--orange);font-size:.6rem}
+.plan-price{display:flex;align-items:flex-end;gap:5px;margin:14px 0 4px;padding-bottom:16px;border-bottom:1px dashed var(--border-2)}
+.plan-price .num{font-size:2.9rem;font-weight:900;line-height:.95;letter-spacing:-2px;background:var(--orange-gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;display:inline-block}
 .plan-price .cur{font-size:.95rem;font-weight:900;color:var(--text-2);padding-bottom:6px}
 .plan-price .per{font-size:.7rem;font-weight:700;color:var(--text-3);padding-bottom:8px;margin-inline-start:auto}
 .plan-save{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:100px;background:linear-gradient(135deg,#DCFCE7 0%,#BBF7D0 100%);color:#047857;font-size:.67rem;font-weight:900;border:1px solid #86EFAC;margin-bottom:14px;align-self:flex-start}
+.plan-save.gold{background:linear-gradient(135deg,#FEF3C7 0%,#FDE68A 100%);color:#92400E;border-color:#FCD34D}
 .plan-save i{font-size:.6rem}
-.plan-feats{list-style:none;padding:0;margin:0 0 20px;flex:1;display:flex;flex-direction:column;gap:2px}
-.plan-feats li{display:flex;align-items:flex-start;gap:10px;padding:7px 0;font-size:.84rem;font-weight:600;color:var(--text);line-height:1.55}
-.plan-feats li .ck{flex-shrink:0;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.58rem;margin-top:2px}
+.plan-feats{list-style:none;padding:0;margin:0 0 18px;flex:1;display:flex;flex-direction:column;gap:2px}
+.plan-feats li{display:flex;align-items:flex-start;gap:10px;padding:6px 0;font-size:.84rem;font-weight:600;color:var(--text);line-height:1.55}
+.plan-feats li .ck{flex-shrink:0;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.56rem;margin-top:2px}
 .plan-feats li .ck.g{background:linear-gradient(135deg,#DCFCE7,#BBF7D0);color:#059669;border:1px solid #86EFAC}
+.plan-feats li .ck.gold{background:var(--gold-gradient);color:#7C4A00;box-shadow:0 4px 10px -3px rgba(245,179,1,.5)}
 .plan-feats li .ck.o{background:var(--orange-gradient);color:#fff;box-shadow:0 4px 10px -3px var(--orange-glow)}
 .plan-feats li strong{color:var(--orange);font-weight:900}
-.plan-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 16px;border-radius:14px;background:var(--whatsapp);color:#fff;font-weight:900;font-size:.9rem;text-decoration:none;cursor:pointer;font-family:'Cairo',sans-serif;position:relative;overflow:hidden;transition:all .28s;box-shadow:0 10px 24px -8px rgba(37,211,102,.55);border:none}
+.plan-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 16px;border-radius:14px;background:var(--whatsapp);color:#fff;font-weight:900;font-size:.9rem;text-decoration:none;cursor:pointer;position:relative;overflow:hidden;transition:all .28s;box-shadow:0 10px 24px -8px rgba(37,211,102,.55);border:none}
 .plan-cta::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.25),transparent 55%);pointer-events:none}
 .plan-cta:hover{transform:translateY(-2px);box-shadow:0 18px 36px -8px rgba(37,211,102,.75)}
 .plan-cta i,.plan-cta span{position:relative;z-index:2}
 .plan-cta i{font-size:1.15rem}
 .plan.featured .plan-cta{background:var(--orange-gradient);box-shadow:0 14px 32px -8px var(--orange-glow)}
 .plan.featured .plan-cta:hover{box-shadow:0 22px 44px -8px var(--orange-glow)}
+.plan-micro{margin-top:10px;font-size:.72rem;color:var(--text-3);font-weight:700;text-align:center;line-height:1.5;display:flex;align-items:center;justify-content:center;gap:5px}
+.plan-micro i{font-size:.7rem}
 
 /* COMPARISON */
 .compare{background:linear-gradient(180deg,#FBFBFD 0%,#F4F5F8 100%);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
 .compare-wrap{max-width:880px;margin:0 auto;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-lg);border:1.5px solid var(--border)}
 .compare-head{display:grid;grid-template-columns:1fr 1fr;background:#fff}
-.compare-head div{padding:18px 12px;text-align:center;font-weight:900;font-size:.82rem;letter-spacing:-.2px;display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.3}
+.compare-head div{padding:18px 12px;text-align:center;font-weight:900;font-size:.82rem;display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.3}
 @media(min-width:640px){.compare-head div{padding:20px;font-size:.98rem}}
 .compare-head .ch-bad{color:#991B1B;background:linear-gradient(180deg,#FFF5F5,#FFFFFF);border-inline-end:1px solid var(--border)}
 .compare-head .ch-good{color:#047857;background:linear-gradient(180deg,#F0FDF4,#FFFFFF)}
 .compare-head i{font-size:.9rem;flex-shrink:0}
 .compare-row{display:grid;grid-template-columns:1fr 1fr;background:#fff;border-top:1px solid var(--border)}
-.compare-row .cr-cell{padding:16px 12px;font-size:.78rem;font-weight:700;line-height:1.6;display:flex;align-items:center;gap:9px;color:var(--text)}
-@media(min-width:640px){.compare-row .cr-cell{padding:18px 20px;font-size:.86rem}}
+.compare-row .cr-cell{padding:15px 12px;font-size:.78rem;font-weight:700;line-height:1.6;display:flex;align-items:center;gap:9px;color:var(--text)}
+@media(min-width:640px){.compare-row .cr-cell{padding:17px 20px;font-size:.86rem}}
 .compare-row .cr-bad{border-inline-end:1px solid var(--border);color:#64748B;background:rgba(254,226,226,.15)}
 .compare-row .cr-bad i{color:#EF4444;font-size:.85rem;flex-shrink:0}
 .compare-row .cr-good{color:var(--text);background:rgba(220,252,231,.25)}
 .compare-row .cr-good i{color:#10B981;font-size:.9rem;flex-shrink:0}
 .compare-row .cr-good strong{color:var(--orange);font-weight:900}
 
-/* TRUST */
-.trust{padding:50px 16px;background:#fff}
-.trust-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:14px}
-@media(min-width:640px){.trust-grid{grid-template-columns:repeat(3,1fr);gap:18px}}
-.trust-item{display:flex;align-items:flex-start;gap:14px;padding:20px;background:#fff;border-radius:var(--r-md);border:1px solid var(--border);transition:all .28s;box-shadow:var(--shadow-xs)}
-.trust-item:hover{border-color:var(--orange-3);box-shadow:0 12px 32px -10px rgba(255,122,0,.18);transform:translateY(-3px)}
-.trust-icon{flex-shrink:0;width:48px;height:48px;border-radius:14px;background:var(--orange-soft);color:var(--orange);display:flex;align-items:center;justify-content:center;font-size:1.15rem;transition:all .28s}
-.trust-item:hover .trust-icon{background:var(--orange-gradient);color:#fff;transform:rotate(-6deg) scale(1.05)}
-.trust-txt h3{font-size:.94rem;font-weight:900;margin-bottom:3px;color:var(--text)}
-.trust-txt p{font-size:.78rem;color:var(--text-2);font-weight:600;line-height:1.6}
-
-/* COMMUNITY */
-.community-sec{padding:60px 16px;background:linear-gradient(135deg,#FFF7ED 0%,#FFFBF5 100%);border-top:1px solid var(--border);border-bottom:1px solid var(--border);position:relative;overflow:hidden}
-.community-sec::before{content:'';position:absolute;top:-150px;right:-100px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(37,211,102,.1) 0%,transparent 70%);pointer-events:none}
-.community-in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:28px;align-items:center;background:#fff;border:1.5px solid var(--orange-3);border-radius:var(--r-xl);padding:32px 24px;box-shadow:0 24px 48px -16px rgba(255,122,0,.15);position:relative;z-index:2}
-@media(min-width:768px){.community-in{grid-template-columns:auto 1fr;gap:36px;padding:40px 36px}}
-.community-visual{position:relative;display:flex;justify-content:center;align-items:center}
-.community-icon-wrap{width:140px;height:140px;border-radius:50%;background:linear-gradient(135deg,#25D366 0%,#128C7E 100%);display:flex;align-items:center;justify-content:center;font-size:4rem;color:#fff;box-shadow:0 20px 50px -12px rgba(37,211,102,.6),0 0 0 10px rgba(37,211,102,.1);position:relative;animation:floatBadge 4s ease-in-out infinite}
-@media(min-width:768px){.community-icon-wrap{width:160px;height:160px;font-size:4.5rem}}
-.community-spark{position:absolute;border-radius:50%;background:#FFD966;box-shadow:0 0 20px #FFD966;width:14px;height:14px}
-.community-spark.cs1{top:-10px;right:20%;animation:sparkFloat 3s ease-in-out infinite}
-.community-spark.cs2{bottom:10%;left:10%;background:#FF7A00;box-shadow:0 0 20px #FF7A00;animation:sparkFloat 3s ease-in-out infinite .8s}
-.community-content{text-align:center}
-@media(min-width:768px){.community-content{text-align:right}}
-.community-kicker{display:inline-flex;align-items:center;gap:7px;background:rgba(37,211,102,.12);color:#047857;padding:6px 14px;border-radius:100px;font-size:.72rem;font-weight:900;margin-bottom:14px;border:1px solid rgba(37,211,102,.25)}
-.community-kicker i{font-size:.75rem}
-.community-content h2{font-size:1.35rem;font-weight:900;color:var(--text);letter-spacing:-.4px;line-height:1.3;margin-bottom:12px}
-@media(min-width:640px){.community-content h2{font-size:1.7rem}}
-.community-content p{font-size:.88rem;color:var(--text-2);font-weight:600;line-height:1.8;margin-bottom:22px;max-width:520px}
-@media(min-width:768px){.community-content p{margin-inline-start:0;margin-inline-end:auto}}
-.community-content p strong{color:var(--orange);font-weight:900}
-.community-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 26px;background:linear-gradient(135deg,#25D366 0%,#128C7E 100%);color:#fff;border-radius:16px;font-weight:900;font-size:.92rem;text-decoration:none;box-shadow:0 14px 32px -8px rgba(37,211,102,.55);transition:all .28s;position:relative;overflow:hidden;width:100%}
-@media(min-width:640px){.community-btn{width:auto}}
-.community-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.25),transparent 55%);pointer-events:none}
-.community-btn:hover{transform:translateY(-3px);box-shadow:0 22px 44px -8px rgba(37,211,102,.75)}
-.community-btn i{position:relative;z-index:2;font-size:1.05rem}
-.community-btn span{position:relative;z-index:2}
-.community-note{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:.75rem;color:var(--text-3);font-weight:700;justify-content:center}
-@media(min-width:768px){.community-note{justify-content:flex-start}}
-.community-note i{color:#25D366;font-size:.8rem}
-
 /* FAQ */
-.faq-sec{padding:50px 16px;max-width:760px;margin:0 auto}
+.faq-sec{padding:60px 16px;max-width:760px;margin:0 auto}
 .faq-list{display:flex;flex-direction:column;gap:10px}
-.faq{background:#fff;border:1.5px solid var(--border);border-radius:var(--r-md);overflow:hidden;transition:all .28s;box-shadow:var(--shadow-xs)}
+.faq{background:#fff;border:1.5px solid var(--border);border-radius:var(--r-md);overflow:hidden;transition:all .28s;box-shadow:var(--shadow-sm)}
 .faq:hover{border-color:var(--orange-3)}
 .faq.open{border-color:var(--orange);box-shadow:0 12px 28px -12px rgba(255,122,0,.25)}
-.faq-q{width:100%;padding:16px 18px;background:transparent;border:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:.9rem;font-weight:800;color:var(--text);text-align:right;transition:color .22s}
+.faq-q{width:100%;padding:16px 18px;background:transparent;border:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-size:.9rem;font-weight:800;color:var(--text);text-align:right;transition:color .22s}
 .faq-q:hover{color:var(--orange)}
 .faq-q .ci{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--orange-soft);color:var(--orange);display:flex;align-items:center;justify-content:center;font-size:.72rem;transition:all .32s}
 .faq.open .faq-q .ci{transform:rotate(180deg);background:var(--orange-gradient);color:#fff}
-.faq-a{max-height:0;overflow:hidden;transition:max-height .38s ease}
-.faq.open .faq-a{max-height:400px}
-.faq-a-in{padding:0 18px 18px;font-size:.83rem;color:var(--text-2);font-weight:600;line-height:1.85}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.faq.open .faq-a{max-height:500px}
+.faq-a-in{padding:0 18px 18px;font-size:.85rem;color:var(--text-2);font-weight:600;line-height:1.85}
 .faq-a-in strong{color:var(--orange);font-weight:900}
 
+/* FINAL CTA */
+.final-cta{padding:72px 20px;text-align:center;background:linear-gradient(135deg,#0A0E1A 0%,#1F1200 60%,#0A0E1A 100%);color:#fff;position:relative;overflow:hidden}
+.final-cta::before{content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(255,122,0,.18) 0%,transparent 60%);pointer-events:none}
+.final-in{max-width:680px;margin:0 auto;position:relative;z-index:2}
+.final-cta .sec-kicker{background:rgba(255,122,0,.15);border-color:rgba(255,122,0,.4);color:var(--orange-2);margin-bottom:20px}
+.final-cta h2{font-size:1.7rem;font-weight:900;line-height:1.25;letter-spacing:-.5px;margin-bottom:14px}
+@media(min-width:640px){.final-cta h2{font-size:2.4rem}}
+.final-cta h2 .grad{background:var(--orange-gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;display:inline-block}
+.final-cta p{font-size:.98rem;color:#94A3B8;font-weight:600;line-height:1.8;margin-bottom:28px;max-width:520px;margin-inline:auto}
+.final-cta p strong{color:#fff;font-weight:900}
+.final-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:17px 32px;background:var(--whatsapp);color:#fff;border-radius:16px;font-weight:900;font-size:1rem;text-decoration:none;box-shadow:0 20px 44px -10px rgba(37,211,102,.75);transition:all .28s;position:relative;overflow:hidden;width:100%;max-width:340px}
+.final-btn:hover{transform:translateY(-3px);box-shadow:0 28px 56px -10px rgba(37,211,102,.9)}
+.final-btn i,.final-btn span{position:relative;z-index:2}
+.final-btn i{font-size:1.25rem}
+.final-micro{margin-top:16px;font-size:.8rem;color:#FFD966;font-weight:800;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.final-micro span{display:inline-flex;align-items:center;gap:5px}
+.final-micro i{color:#FFD966}
+
 /* FOOTER */
-.footer{padding:36px 20px 32px;text-align:center;background:var(--dark);color:#fff;position:relative;overflow:hidden}
-.footer::before{content:'';position:absolute;top:-100px;right:-100px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,122,0,.15) 0%,transparent 70%);pointer-events:none}
+.footer{padding:40px 20px 32px;text-align:center;background:#050810;color:#fff;position:relative;overflow:hidden;border-top:1px solid rgba(255,255,255,.06)}
 .footer-in{max-width:700px;margin:0 auto;position:relative;z-index:2}
 .footer-logo{width:74px;height:74px;margin:0 auto 14px;border-radius:50%;background:#fff;padding:3px;box-shadow:0 12px 32px -8px var(--orange-glow);overflow:hidden}
-.footer-logo img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.footer-logo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .footer-brand{font-size:1.25rem;font-weight:900;margin-bottom:6px;letter-spacing:-.3px}
 .footer-tag{font-size:.8rem;color:#9CA3AF;font-weight:600;margin-bottom:22px}
 .footer-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:22px}
 .footer-wa{display:inline-flex;align-items:center;gap:9px;padding:12px 22px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);border-radius:100px;color:#fff;text-decoration:none;font-weight:800;font-size:.87rem;transition:all .25s}
-.footer-wa:hover{background:var(--whatsapp);border-color:var(--whatsapp);transform:translateY(-2px);box-shadow:0 12px 28px -8px rgba(37,211,102,.6)}
+.footer-wa:hover{background:var(--whatsapp);border-color:var(--whatsapp);transform:translateY(-2px)}
 .footer-wa i{color:var(--whatsapp);font-size:1.15rem}
 .footer-wa:hover i{color:#fff}
 .footer-community{display:inline-flex;align-items:center;gap:9px;padding:12px 22px;background:rgba(37,211,102,.1);border:1.5px solid rgba(37,211,102,.3);border-radius:100px;color:#25D366;text-decoration:none;font-weight:800;font-size:.87rem;transition:all .25s}
-.footer-community:hover{background:#25D366;color:#fff;border-color:#25D366;transform:translateY(-2px);box-shadow:0 12px 28px -8px rgba(37,211,102,.6)}
+.footer-community:hover{background:#25D366;color:#fff;border-color:#25D366;transform:translateY(-2px)}
 .footer-community i{font-size:1.05rem}
 .footer-cp{font-size:.72rem;color:#6B7280;font-weight:600;padding-top:18px;border-top:1px solid rgba(255,255,255,.08)}
 
@@ -389,28 +348,26 @@ body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;d
 .sticky{position:fixed;bottom:0;left:0;right:0;z-index:900;background:rgba(255,255,255,.94);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-top:1px solid var(--border);padding:11px 14px calc(11px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px -12px rgba(15,23,42,.1);transition:transform .35s}
 .sticky.hide{transform:translateY(110%)}
 .sticky-in{max-width:640px;margin:0 auto;display:flex;gap:10px;align-items:center}
-.sticky-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 20px;background:var(--whatsapp);color:#fff;border:none;border-radius:14px;font-weight:900;font-size:.92rem;text-decoration:none;cursor:pointer;font-family:'Cairo',sans-serif;transition:all .25s;box-shadow:0 12px 26px -8px rgba(37,211,102,.65);position:relative;overflow:hidden}
+.sticky-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 20px;background:var(--whatsapp);color:#fff;border:none;border-radius:14px;font-weight:900;font-size:.92rem;text-decoration:none;cursor:pointer;transition:all .25s;box-shadow:0 12px 26px -8px rgba(37,211,102,.65);position:relative;overflow:hidden}
 .sticky-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.22),transparent 55%)}
 .sticky-btn:hover{transform:translateY(-2px)}
 .sticky-btn i,.sticky-btn span{position:relative;z-index:2}
 .sticky-btn i{font-size:1.2rem}
 @media(min-width:1024px){.sticky{display:none}}
-.float-wa{position:fixed;top:50%;left:20px;transform:translateY(-50%);width:62px;height:62px;border-radius:50%;background:var(--whatsapp);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.85rem;cursor:pointer;z-index:950;box-shadow:0 12px 32px -8px rgba(37,211,102,.8);border:none;text-decoration:none;transition:all .3s;animation:floatPulse 2.5s ease-in-out infinite}
+.float-wa{position:fixed;top:50%;left:20px;transform:translateY(-50%);width:62px;height:62px;border-radius:50%;background:var(--whatsapp);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.85rem;cursor:pointer;z-index:950;box-shadow:0 12px 32px -8px rgba(37,211,102,.8);border:none;text-decoration:none;transition:all .3s}
 .float-wa:hover{transform:translateY(-50%) scale(1.12)}
-@keyframes floatPulse{0%,100%{box-shadow:0 12px 32px -8px rgba(37,211,102,.8),0 0 0 0 rgba(37,211,102,.5)}50%{box-shadow:0 12px 32px -8px rgba(37,211,102,.8),0 0 0 22px rgba(37,211,102,0)}}
-.float-badge{position:absolute;top:-4px;right:-4px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:900;border:2.5px solid #fff;animation:badgePop 1.8s infinite}
-@keyframes badgePop{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.float-badge{position:absolute;top:-4px;right:-4px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:900;border:2.5px solid #fff}
 @media(max-width:640px){.float-wa{top:auto;bottom:88px;left:16px;transform:none;width:56px;height:56px;font-size:1.6rem}.float-wa:hover{transform:scale(1.1)}}
 
 @media(max-width:380px){
   .hero h1{font-size:1.65rem}
-  .hero-logo-wrap{width:140px;height:140px;margin-bottom:22px}
+  .hero-logo-wrap{width:130px;height:130px}
   .plan-price .num{font-size:2.4rem}
   .plan{padding:22px 16px 18px}
   .plan-name{font-size:1rem}
   .plan-feats li{font-size:.8rem}
   .vb-inner i{font-size:4.5rem}
-  .plan-badge{font-size:.7rem;padding:7px 14px}
+  .plan-badge{font-size:.66rem;padding:6px 12px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 a:focus-visible,button:focus-visible{outline:2.5px solid var(--orange);outline-offset:3px;border-radius:8px}
@@ -448,134 +405,163 @@ a:focus-visible,button:focus-visible{outline:2.5px solid var(--orange);outline-o
 
     <div class="hero-badge">
       <i class="fas fa-crown" aria-hidden="true"></i>
-      <span>باقات لأصحاب البراندات والمتاجر</span>
+      <span>منصة برانزار للتجارة الاحترافية</span>
     </div>
 
     <h1>
-      براندك يستحق<br>
-      <span class="grad">متجراً احترافياً</span>
+      من فيسبوك —<br>
+      إلى <span class="grad">براند حقيقي</span>
     </h1>
 
     <p class="hero-sub">
-      بدلاً من نشر الصور على فيسبوك وواتساب — امتلك <strong>متجراً كاملاً</strong> بهوية راقية، لوحة تحكم، فواتير، وتوثيق رسمي.
+      متجر احترافي، لوحة تحكم كاملة، فواتير تليق باسمك —<br>
+      كل هذا يبدأ من <strong>$1 فقط</strong>. والتوثيق مجاني من <strong>$3</strong>.
     </p>
 
+    <div class="hero-ctas">
+      <a href="https://wa.me/249908280115?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%F0%9F%91%8B%0A%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A8%D8%AF%D8%A1%20%D9%85%D8%AA%D8%AC%D8%B1%D9%8A%20%D8%B9%D9%84%D9%89%20BranZar." target="_blank" rel="noopener noreferrer" class="hero-cta primary">
+        <i class="fab fa-whatsapp" aria-hidden="true"></i>
+        <span>ابدأ متجرك الآن</span>
+      </a>
+      <a href="#pricing" class="hero-cta secondary">
+        <i class="fas fa-tags" aria-hidden="true"></i>
+        <span>استعرض الباقات</span>
+      </a>
+    </div>
+
+    <div class="hero-micro">
+      <span><i class="fas fa-bolt" aria-hidden="true"></i> تفعيل فوري</span>
+      <span><i class="fas fa-gift" aria-hidden="true"></i> توثيق مجاني من $3</span>
+      <span><i class="fas fa-shield-halved" aria-hidden="true"></i> بدون رسوم خفية</span>
+    </div>
+
     <div class="hero-feats">
-      <div class="hero-feat">
-        <i class="fas fa-store" aria-hidden="true"></i>
-        <span>متجر احترافي</span>
-      </div>
-      <div class="hero-feat">
-        <i class="fas fa-circle-check" aria-hidden="true"></i>
-        <span>توثيق رسمي</span>
-      </div>
-      <div class="hero-feat">
-        <i class="fas fa-share-nodes" aria-hidden="true"></i>
-        <span>حضور على كل المنصات</span>
-      </div>
+      <div class="hero-feat"><i class="fas fa-store" aria-hidden="true"></i><span>متجر بهوية براند</span></div>
+      <div class="hero-feat"><i class="fas fa-chart-simple" aria-hidden="true"></i><span>لوحة تحكم كاملة</span></div>
+      <div class="hero-feat"><i class="fas fa-share-nodes" aria-hidden="true"></i><span>رابط واحد لكل المنصات</span></div>
     </div>
   </div>
 </section>
 
-<!-- ═══════ VISITOR STRIP ═══════ -->
-<section class="visitor-strip">
-  <div class="vs-in">
-    <span>هل تبحث عن منتجات؟</span>
-    <a href="index.html">
-      <i class="fas fa-bag-shopping" aria-hidden="true"></i>
-      تصفّح المتاجر
-    </a>
+<!-- ═══════ TRUST STRIP ═══════ -->
+<section class="trust-strip">
+  <div class="ts-in">
+    <div class="ts-item"><div class="ts-icon"><i class="fas fa-bolt"></i></div><div class="ts-txt"><b>تفعيل فوري</b>متجرك جاهز خلال دقائق</div></div>
+    <div class="ts-item"><div class="ts-icon"><i class="fas fa-gift"></i></div><div class="ts-txt"><b>توثيق مجاني</b>مع باقات $3 فأكثر</div></div>
+    <div class="ts-item"><div class="ts-icon"><i class="fas fa-shield-halved"></i></div><div class="ts-txt"><b>دفع آمن 100%</b>عبر قنوات رسمية</div></div>
+    <div class="ts-item"><div class="ts-icon"><i class="fas fa-headset"></i></div><div class="ts-txt"><b>دعم متواصل</b>معك طوال الاشتراك</div></div>
   </div>
 </section>
 
 <!-- ═══════ PAIN vs GAIN ═══════ -->
 <section class="section pain-pleasure">
   <div class="sec-head">
-    <div class="sec-kicker"><i class="fas fa-chart-simple" aria-hidden="true"></i> الفرق واضح من النظرة الأولى</div>
-    <h2>نشر صور على فيسبوك ≠<br>امتلاك <span style="color:var(--orange)">متجر احترافي</span></h2>
-    <p>الفرق بين من يبدأ من الصفر، ومن يبدأ من مكان متقدم — <strong>ليس في الحظ، بل في الأدوات</strong>.</p>
+    <div class="sec-kicker"><i class="fas fa-scale-balanced"></i> الفرق واضح من النظرة الأولى</div>
+    <h2>لماذا لا يكفي البيع على فيسبوك؟</h2>
+    <p>الفرق بين التاجر العادي والتاجر المحترف — <strong>ليس في الحظ، بل في الأدوات</strong>.</p>
   </div>
-
   <div class="pp-grid">
     <div class="pp-card pain">
-      <div class="pp-tag"><i class="fas fa-circle-minus" aria-hidden="true"></i> بيع على فيسبوك وواتساب</div>
-      <h3>ما الذي ينقصك فعلاً؟</h3>
+      <div class="pp-tag"><i class="fas fa-circle-minus"></i> البيع على فيسبوك وواتساب</div>
+      <h3>ما الذي يوقفك عن النمو؟</h3>
       <ul class="pp-list">
-        <li><i class="fas fa-xmark" aria-hidden="true"></i><span>صور متناثرة في منشورات — <strong>تضيع بعد يومين</strong></span></li>
-        <li><i class="fas fa-xmark" aria-hidden="true"></i><span>لا توجد <strong>هوية بصرية</strong> تجمع منتجاتك</span></li>
-        <li><i class="fas fa-xmark" aria-hidden="true"></i><span>كل استفسار يبدأ من الصفر: "بكم؟ متوفر؟"</span></li>
-        <li><i class="fas fa-xmark" aria-hidden="true"></i><span>لا توجد <strong>أدوات تحليل</strong> لمعرفة ما يتحرك</span></li>
-        <li><i class="fas fa-xmark" aria-hidden="true"></i><span>فواتير عشوائية أو غير موجودة أصلاً</span></li>
-        <li><i class="fas fa-xmark" aria-hidden="true"></i><span>لا يوجد رابط واحد تشاركه في كل مكان</span></li>
+        <li><i class="fas fa-xmark"></i><span>صور متناثرة في منشورات — <strong>تضيع بعد يومين</strong></span></li>
+        <li><i class="fas fa-xmark"></i><span>لا يوجد <strong>رابط رسمي</strong> يجمع منتجاتك</span></li>
+        <li><i class="fas fa-xmark"></i><span>كل عميل يسأل من الصفر: "بكم؟ متوفر؟"</span></li>
+        <li><i class="fas fa-xmark"></i><span>لا تعرف <strong>أي منتج يتحرك</strong> فعلاً</span></li>
+        <li><i class="fas fa-xmark"></i><span>فواتير عشوائية — أو غير موجودة</span></li>
+        <li><i class="fas fa-xmark"></i><span>لا شارة توثيق — لا تميّز</span></li>
       </ul>
-      <div class="pp-foot"><i class="fas fa-circle-info" aria-hidden="true"></i> طريقة تقليدية — ممتازة للبداية فقط</div>
+      <div class="pp-foot"><i class="fas fa-circle-info"></i> طريقة تقليدية — ممتازة للبداية فقط</div>
     </div>
-
     <div class="pp-card gain">
-      <div class="pp-tag"><i class="fas fa-circle-plus" aria-hidden="true"></i> مع BranZar</div>
-      <h3>ما الذي تكسبه كتاجر؟</h3>
+      <div class="pp-tag"><i class="fas fa-circle-plus"></i> مع BranZar</div>
+      <h3>ما الذي تكسبه كتاجر محترف؟</h3>
       <ul class="pp-list">
-        <li><i class="fas fa-check" aria-hidden="true"></i><span><strong>متجر واحد</strong> يجمع كل منتجاتك منظّمة</span></li>
-        <li><i class="fas fa-check" aria-hidden="true"></i><span><strong>هوية بصرية احترافية</strong> بمظهر براند عالمي</span></li>
-        <li><i class="fas fa-check" aria-hidden="true"></i><span>رابط واحد تشاركه في <strong>إنستغرام، فيسبوك، واتساب، تيك توك</strong></span></li>
-        <li><i class="fas fa-check" aria-hidden="true"></i><span><strong>لوحة تحكم كاملة</strong> تعطيك الأرقام والقرارات</span></li>
-        <li><i class="fas fa-check" aria-hidden="true"></i><span>فواتير احترافية بضغطة زر</span></li>
-        <li><i class="fas fa-check" aria-hidden="true"></i><span>انضمام لشبكة تجار BranZar وتبادل الخبرات</span></li>
+        <li><i class="fas fa-check"></i><span><strong>متجر واحد</strong> بهوية بصرية تليق ببراندك</span></li>
+        <li><i class="fas fa-check"></i><span><strong>رابط واحد</strong> تشاركه في كل المنصات</span></li>
+        <li><i class="fas fa-check"></i><span>أسعار وتفاصيل <strong>واضحة</strong> — لا أسئلة مكررة</span></li>
+        <li><i class="fas fa-check"></i><span><strong>لوحة تحكم</strong> تعطيك أرقام حقيقية</span></li>
+        <li><i class="fas fa-check"></i><span><strong>فواتير احترافية</strong> بضغطة زر</span></li>
+        <li><i class="fas fa-check"></i><span><strong>شارة موثّق زرقاء</strong> تميّزك عن الباقي</span></li>
       </ul>
-      <div class="pp-foot"><i class="fas fa-lightbulb" aria-hidden="true"></i> طريقة احترافية — تصنع حضوراً دائماً</div>
+      <div class="pp-foot"><i class="fas fa-lightbulb"></i> طريقة احترافية — تبني حضوراً دائماً</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ HOW IT WORKS ═══════ -->
+<section class="how-sec">
+  <div class="sec-head">
+    <div class="sec-kicker"><i class="fas fa-rocket"></i> بسيطة جداً</div>
+    <h2>3 خطوات — ومتجرك جاهز</h2>
+    <p>لا خبرة تقنية، لا تعقيد — فقط تواصل، ادفع، واستلم.</p>
+  </div>
+  <div class="how-grid">
+    <div class="how-step">
+      <i class="fas fa-comments how-icon"></i>
+      <div class="how-num">1</div>
+      <h3>تواصل واختر باقتك</h3>
+      <p>اضغط زر واتساب، أخبرنا بالباقة المناسبة لك، وسنرشدك خلال دقائق.</p>
+    </div>
+    <div class="how-step">
+      <i class="fas fa-credit-card how-icon"></i>
+      <div class="how-num">2</div>
+      <h3>أكمل الدفع الآمن</h3>
+      <p>دفع عبر قنوات رسمية موثوقة — بدون رسوم خفية، بدون مفاجآت.</p>
+    </div>
+    <div class="how-step">
+      <i class="fas fa-circle-check how-icon"></i>
+      <div class="how-num">3</div>
+      <h3>استلم متجرك فوراً</h3>
+      <p>متجرك جاهز خلال دقائق، مع رابط خاص تشاركه أينما تريد.</p>
     </div>
   </div>
 </section>
 
 <!-- ═══════ BENEFITS ═══════ -->
-<section class="section" style="padding-top:60px">
+<section class="section" style="padding-top:64px">
   <div class="sec-head">
-    <div class="sec-kicker"><i class="fas fa-gem" aria-hidden="true"></i> لماذا يستثمر التجار الناجحون؟</div>
-    <h2>6 أسباب تجعل BranZar<br>استثماراً لا مصروفاً</h2>
+    <div class="sec-kicker"><i class="fas fa-gem"></i> لماذا يستثمر التجار الناجحون؟</div>
+    <h2>6 أسباب تجعل BranZar<br>استثماراً — لا مصروفاً</h2>
     <p>كل ما تحتاجه لبناء حضور تجاري احترافي — في مكان واحد.</p>
   </div>
-
   <div class="benefits">
     <div class="benefit">
-      <div class="benefit-icon i1"><i class="fas fa-store" aria-hidden="true"></i></div>
+      <div class="benefit-icon i1"><i class="fas fa-store"></i></div>
       <h3>متجر بهوية تليق بك</h3>
-      <p>لا تعرض منتجاتك في منشورات متناثرة. BranZar يمنحك <strong>متجراً بهوية راقية</strong> — تصميم مدروس، تنسيق احترافي، وتجربة تشرّف براندك.</p>
-      <div class="benefit-note"><i class="fas fa-palette" aria-hidden="true"></i> هوية بصرية متكاملة</div>
+      <p>لا تعرض منتجاتك في منشورات متناثرة. BranZar يمنحك <strong>متجراً بهوية راقية</strong> — تصميم مدروس وتجربة تشرّف براندك.</p>
+      <div class="benefit-note"><i class="fas fa-palette"></i> هوية بصرية متكاملة</div>
     </div>
-
     <div class="benefit">
-      <div class="benefit-icon i2"><i class="fas fa-share-nodes" aria-hidden="true"></i></div>
-      <h3>حضور احترافي على كل المنصات</h3>
-      <p>رابط واحد لمتجرك تشاركه على <strong>فيسبوك، إنستغرام، واتساب، تيك توك</strong> — بمظهر احترافي يليق ببراندك، لا مجرد صور متناثرة.</p>
-      <div class="benefit-note"><i class="fas fa-link" aria-hidden="true"></i> رابط واحد لكل المنصات</div>
+      <div class="benefit-icon i2"><i class="fas fa-share-nodes"></i></div>
+      <h3>رابط واحد لكل المنصات</h3>
+      <p>رابط واحد تشاركه على <strong>فيسبوك، إنستغرام، واتساب، تيك توك</strong> — بمظهر احترافي يليق ببراندك.</p>
+      <div class="benefit-note"><i class="fas fa-link"></i> حضور موحّد ومهني</div>
     </div>
-
     <div class="benefit">
-      <div class="benefit-icon i3"><i class="fas fa-chart-simple" aria-hidden="true"></i></div>
+      <div class="benefit-icon i3"><i class="fas fa-chart-simple"></i></div>
       <h3>قرارات مبنية على أرقام</h3>
-      <p>تعرف <strong>أي منتج يتحرك أكثر</strong>، أي فئة عليها طلب، وكيف يتصرف متجرك. قراراتك تصبح مبنية على بيانات حقيقية لا تخمين.</p>
-      <div class="benefit-note"><i class="fas fa-lightbulb" aria-hidden="true"></i> نمو مدروس</div>
+      <p>تعرف <strong>أي منتج يتحرك أكثر</strong> وأي فئة عليها طلب. قراراتك تصبح مبنية على بيانات — لا تخمين.</p>
+      <div class="benefit-note"><i class="fas fa-lightbulb"></i> نمو مدروس</div>
     </div>
-
     <div class="benefit">
-      <div class="benefit-icon i4"><i class="fas fa-file-invoice" aria-hidden="true"></i></div>
+      <div class="benefit-icon i4"><i class="fas fa-file-invoice"></i></div>
       <h3>فواتير احترافية باسمك</h3>
-      <p>كل فاتورة تصدر من متجرك تحمل <strong>هويتك التجارية</strong> — بضغطة زر، وبمظهر احترافي يليق بتعاملك مع عملائك.</p>
-      <div class="benefit-note"><i class="fas fa-print" aria-hidden="true"></i> تعامل تجاري منظّم</div>
+      <p>كل فاتورة تصدر من متجرك تحمل <strong>هويتك التجارية</strong> — بضغطة زر، وبمظهر احترافي.</p>
+      <div class="benefit-note"><i class="fas fa-print"></i> تعامل تجاري منظّم</div>
     </div>
-
     <div class="benefit">
-      <div class="benefit-icon i5"><i class="fas fa-users" aria-hidden="true"></i></div>
+      <div class="benefit-icon i5"><i class="fas fa-users"></i></div>
       <h3>شبكة تجار BranZar</h3>
-      <p>انضم لمجتمع من <strong>أصحاب البراندات والتجار</strong> — تتبادل الخبرات، تكتشف فرصاً، وتستفيد من تحديثات وميزات جديدة باستمرار.</p>
-      <div class="benefit-note"><i class="fas fa-handshake" aria-hidden="true"></i> مجتمع تجاري حقيقي</div>
+      <p>انضم لمجتمع من <strong>أصحاب البراندات والتجار</strong> — تتبادل الخبرات، تكتشف فرصاً، وتستفيد من كل جديد.</p>
+      <div class="benefit-note"><i class="fas fa-handshake"></i> مجتمع تجاري حقيقي</div>
     </div>
-
     <div class="benefit">
-      <div class="benefit-icon i6"><i class="fas fa-rocket" aria-hidden="true"></i></div>
+      <div class="benefit-icon i6"><i class="fas fa-rocket"></i></div>
       <h3>تفعيل في دقائق</h3>
-      <p>لا خبرة تقنية مطلوبة. تتواصل معنا، تختار باقتك، ويُفعَّل متجرك خلال <strong>دقائق</strong> — وتبدأ بعرض منتجاتك فوراً.</p>
-      <div class="benefit-note"><i class="fas fa-clock" aria-hidden="true"></i> جاهز خلال دقائق</div>
+      <p>لا خبرة تقنية مطلوبة. تتواصل معنا، تختار باقتك، ويُفعَّل متجرك خلال <strong>دقائق</strong> — وتبدأ فوراً.</p>
+      <div class="benefit-note"><i class="fas fa-clock"></i> جاهز خلال دقائق</div>
     </div>
   </div>
 </section>
@@ -584,62 +570,40 @@ a:focus-visible,button:focus-visible{outline:2.5px solid var(--orange);outline-o
 <section class="verify-sec">
   <div class="verify-in">
     <div class="verify-head">
-      <div class="verify-kicker"><i class="fas fa-circle-check" aria-hidden="true"></i> شارة التوثيق الرسمية</div>
+      <div class="verify-kicker"><i class="fas fa-gift"></i> هدية حصرية للمشتركين</div>
       <h2>
-        متجرك يستحق ختماً<br>
-        <span class="grad-blue">يعرفه مجتمع التجار</span>
+        توثيق رسمي —<br>
+        <span class="grad-gold">مجاناً تماماً</span>
       </h2>
       <p>
-        التوثيق في BranZar ليس مجرد شارة — بل <strong>عملية تحقق كاملة</strong> نمنحها للمتاجر التي تستوفي معايير الجودة والجدية.
+        نمنح <strong>شارة التوثيق الزرقاء</strong> مجاناً لكل من يشترك في <strong>باقة $3 أو أكثر</strong> (ربع سنوي، نصف سنوي، سنوي) — لأن المتاجر الجادة تستحق التميّز.
       </p>
     </div>
-
     <div class="verify-card">
       <div class="verify-badge-visual">
         <div class="verify-badge-3d">
-          <div class="vb-inner">
-            <i class="fas fa-circle-check" aria-hidden="true"></i>
-          </div>
-          <span class="vb-spark s1" aria-hidden="true"></span>
-          <span class="vb-spark s2" aria-hidden="true"></span>
-          <span class="vb-spark s3" aria-hidden="true"></span>
+          <div class="vb-inner"><i class="fas fa-circle-check"></i></div>
+          <span class="vb-spark s1"></span>
+          <span class="vb-spark s2"></span>
+          <span class="vb-spark s3"></span>
         </div>
       </div>
-
       <div class="verify-content">
-        <h3>
-          شارة <span class="usd">موثّق</span> — بعد التحقق الكامل
-        </h3>
+        <h3>شارة <span class="free-tag"><i class="fas fa-gift"></i> مجاناً</span> مع باقات $3+</h3>
         <ul class="verify-benefits">
-          <li>
-            <span class="vck"><i class="fas fa-check" aria-hidden="true"></i></span>
-            <span>تظهر <b>شارة موثّق زرقاء</b> بجانب اسم متجرك — تمييز بصري واضح</span>
-          </li>
-          <li>
-            <span class="vck"><i class="fas fa-check" aria-hidden="true"></i></span>
-            <span>نراجع <strong>نشاطك التجاري</strong> ونتحقق من جدية المتجر قبل منح الشارة</span>
-          </li>
-          <li>
-            <span class="vck"><i class="fas fa-check" aria-hidden="true"></i></span>
-            <span>تُمنح الشارة فقط للمتاجر التي <b>تستوفي المعايير</b> — لا لأي متجر</span>
-          </li>
-          <li>
-            <span class="vck"><i class="fas fa-check" aria-hidden="true"></i></span>
-            <span>تفصل متجرك عن الحسابات العشوائية وتضعك في <strong>الصفوة</strong></span>
-          </li>
-          <li>
-            <span class="vck"><i class="fas fa-check" aria-hidden="true"></i></span>
-            <span>تفتح لك <b>فرص تعاون</b> مع تجار وبراندات موثوقة داخل BranZar</span>
-          </li>
+          <li><span class="vck"><i class="fas fa-check"></i></span><span>تظهر <b>شارة موثّق زرقاء</b> بجانب اسم متجرك — تمييز بصري واضح</span></li>
+          <li><span class="vck"><i class="fas fa-check"></i></span><span>نراجع <strong>نشاطك التجاري</strong> ونتحقق من جدية المتجر — مجاناً وبدون رسوم</span></li>
+          <li><span class="vck"><i class="fas fa-check"></i></span><span>الشارة <b>دائمة طوال اشتراكك</b> — لا تُلغى إلا إذا انتهى الاشتراك</span></li>
+          <li><span class="vck"><i class="fas fa-check"></i></span><span>تفصل متجرك عن الحسابات العشوائية وتضعك في <strong>الصفوة</strong></span></li>
+          <li><span class="vck"><i class="fas fa-check"></i></span><span>تفتح لك <b>فرص تعاون</b> مع تجار وبراندات موثوقة داخل BranZar</span></li>
         </ul>
-
-        <a href="https://wa.me/249908280115?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%F0%9F%91%8B%0A%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%B7%D9%84%D8%A8%20%D8%A7%D9%84%D8%AA%D9%88%D8%AB%D9%8A%D9%82%20%D8%A7%D9%84%D8%B1%D8%B3%D9%85%D9%8A%20%D9%84%D9%85%D8%AA%D8%AC%D8%B1%D9%8A%0A%D8%A3%D8%B1%D8%AC%D9%88%20%D8%A5%D8%B1%D8%B4%D8%A7%D8%AF%D9%8A%20%D9%84%D9%84%D8%AE%D8%B7%D9%88%D8%A7%D8%AA." target="_blank" rel="noopener noreferrer" class="verify-cta">
-          <i class="fab fa-whatsapp" aria-hidden="true"></i>
-          <span>اطلب توثيق متجرك</span>
+        <a href="https://wa.me/249908280115?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%F0%9F%91%8B%0A%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%B7%D9%84%D8%A8%20%D8%A7%D9%84%D8%AA%D9%88%D8%AB%D9%8A%D9%82%20%D8%A7%D9%84%D9%85%D8%AC%D8%A7%D9%86%D9%8A%20%D9%84%D9%85%D8%AA%D8%AC%D8%B1%D9%8A%20(%D8%A8%D8%A7%D9%82%D8%A9%20%243%20%D8%A3%D9%88%20%D8%A3%D9%83%D8%AB%D8%B1)." target="_blank" rel="noopener noreferrer" class="verify-cta">
+          <i class="fab fa-whatsapp"></i>
+          <span>احجز توثيقك المجاني</span>
         </a>
         <div class="verify-note">
-          <i class="fas fa-info-circle" aria-hidden="true"></i>
-          <span>تُطبَّق رسوم دراسة وتحقّق رمزية لمرة واحدة — مع التفعيل الدائم للشارة</span>
+          <i class="fas fa-info-circle"></i>
+          <span>مجاناً 100% — مع باقات $3+ فقط (ربع سنوي / نصف سنوي / سنوي). الباقة الشهرية ($1) لا تشمل التوثيق.</span>
         </div>
       </div>
     </div>
@@ -649,114 +613,152 @@ a:focus-visible,button:focus-visible{outline:2.5px solid var(--orange);outline-o
 <!-- ═══════ PRICING ═══════ -->
 <section class="pricing" id="pricing">
   <div class="sec-head">
-    <div class="sec-kicker"><i class="fas fa-tags" aria-hidden="true"></i> استثمار بسيط، أدوات كبرى</div>
+    <div class="sec-kicker"><i class="fas fa-tags"></i> استثمار بسيط، أدوات كبرى</div>
     <h2>اختر الباقة التي تناسب طموحك</h2>
-    <p>كل الباقات تشمل لوحة تحكم كاملة + إنشاء فواتير احترافية</p>
+    <p>الأسعار بالدولار الأمريكي (USD) — كل الباقات تشمل لوحة تحكم كاملة + فواتير احترافية.<br><strong style="color:var(--orange)">التوثيق المجاني فقط مع باقات $3 فأكثر.</strong></p>
   </div>
 
   <div class="plans">
 
+    <!-- ═══ $1 MONTHLY — NO FREE VERIFICATION ═══ -->
     <article class="plan">
       <div class="plan-head">
-        <div class="plan-icon monthly"><i class="fas fa-calendar-day" aria-hidden="true"></i></div>
+        <div class="plan-icon monthly"><i class="fas fa-calendar-day"></i></div>
         <div class="plan-name">الباقة الشهرية</div>
-        <div class="plan-duration"><i class="fas fa-clock" aria-hidden="true"></i> 30 يوماً</div>
+        <div class="plan-hook">🎯 نقطة البداية</div>
+        <div class="plan-duration"><i class="fas fa-clock"></i> 30 يوماً</div>
       </div>
       <div class="plan-price">
-        <span class="num">15,000</span>
-        <span class="cur">ج.س</span>
+        <span class="num">1</span>
+        <span class="cur">USD</span>
         <span class="per">/ شهرياً</span>
       </div>
+
+      <!-- ⚠ NO VERIFY BANNER -->
+      <div class="plan-no-verify">
+        <i class="fas fa-lock"></i>
+        <span>التوثيق <strong>غير مشمول</strong> — <a href="#pricing">رقّي إلى $3+</a> للحصول عليه مجاناً</span>
+      </div>
+
       <ul class="plan-feats">
-        <li><span class="ck g"><i class="fas fa-check" aria-hidden="true"></i></span><span><strong>3 فئات</strong> داخل متجرك</span></li>
-        <li><span class="ck g"><i class="fas fa-check" aria-hidden="true"></i></span><span><strong>50 منتج</strong> في كل فئة</span></li>
-        <li><span class="ck g"><i class="fas fa-check" aria-hidden="true"></i></span><span>لوحة تحكم كاملة</span></li>
-        <li><span class="ck g"><i class="fas fa-check" aria-hidden="true"></i></span><span>إنشاء فواتير احترافية</span></li>
-        <li><span class="ck g"><i class="fas fa-check" aria-hidden="true"></i></span><span>دعم فني مستمر</span></li>
+        <li><span class="ck g"><i class="fas fa-check"></i></span><span><strong>3 فئات</strong> داخل متجرك</span></li>
+        <li><span class="ck g"><i class="fas fa-check"></i></span><span><strong>50 منتج</strong> في كل فئة</span></li>
+        <li><span class="ck g"><i class="fas fa-check"></i></span><span>لوحة تحكم كاملة</span></li>
+        <li><span class="ck g"><i class="fas fa-check"></i></span><span>إنشاء فواتير احترافية</span></li>
+        <li><span class="ck g"><i class="fas fa-check"></i></span><span>دعم فني مستمر</span></li>
       </ul>
-      <a href="https://wa.me/249908280115?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%F0%9F%91%8B%0A%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20*%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%B4%D9%87%D8%B1%D9%8A%D8%A9*%20(15%20%D8%AC.%D8%B3).%0A%D8%A3%D8%B1%D8%AC%D9%88%20%D9%85%D9%88%D8%A7%D9%81%D8%A7%D8%AA%D9%8A%20%D8%A8%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84." target="_blank" rel="noopener noreferrer" class="plan-cta">
-        <i class="fab fa-whatsapp" aria-hidden="true"></i>
-        <span>اشترك الآن</span>
+      <a href="https://wa.me/249908280115?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%F0%9F%91%8B%0A%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20*%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%B4%D9%87%D8%B1%D9%8A%D8%A9*%20(%241)." target="_blank" rel="noopener noreferrer" class="plan-cta">
+        <i class="fab fa-whatsapp"></i>
+        <span>ابدأ بـ $1</span>
       </a>
+      <div class="plan-micro">تريد التوثيق؟ رقّي إلى $3 — نفس الفئة، 3 شهور</div>
     </article>
 
+    <!-- ═══ $3 QUARTERLY — FREE VERIFICATION ═══ -->
     <article class="plan">
-      <div class="plan-head">
-        <div class="plan-icon quarterly"><i class="fas fa-calendar-week" aria-hidden="true"></i></div>
+      <div class="plan-badge"><i class="fas fa-gift"></i> أول توثيق مجاني</div>
+      <div class="plan-head" style="margin-top:8px">
+        <div class="plan-icon quarterly"><i class="fas fa-calendar-week"></i></div>
         <div class="plan-name">الباقة الربع سنوية</div>
-        <div class="plan-duration"><i class="fas fa-clock" aria-hidden="true"></i> 3 شهور</div>
+        <div class="plan-hook">🎁 ابدأ بجدية</div>
+        <div class="plan-duration"><i class="fas fa-clock"></i> 3 شهور</div>
       </div>
       <div class="plan-price">
-        <span class="num">30,000</span>
-        <span class="cur">ج.س</span>
+        <span class="num">3</span>
+        <span class="cur">USD</span>
         <span class="per">/ 3 شهور</span>
       </div>
-      <span class="plan-save"><i class="fas fa-piggy-bank" aria-hidden="true"></i> وفر 33%</span>
+
+      <!-- ✓ FREE VERIFY BANNER -->
+      <div class="plan-verify-banner">
+        <i class="fas fa-gift"></i>
+        <span><strong>توثيق مجاني</strong> + شارة موثّق مدفوعة منا</span>
+      </div>
+
       <ul class="plan-feats">
-        <li><span class="ck g"><i class="fas fa-check" aria-hidden="true"></i></span><span><strong>3 فئات</strong> داخل متجرك</span></li>
-        <li><span class="ck g"><i class="fas fa-check" aria-hidden="true"></i></span><span><strong>50 منتج</strong> في كل فئة</span></li>
-        <li><span class="ck g"><i class="fas fa-check" aria-hidden="true"></i></span><span>لوحة تحكم كاملة</span></li>
-        <li><span class="ck g"><i class="fas fa-check" aria-hidden="true"></i></span><span>إنشاء فواتير احترافية</span></li>
-        <li><span class="ck g"><i class="fas fa-check" aria-hidden="true"></i></span><span>دعم فني مستمر</span></li>
+        <li><span class="ck g"><i class="fas fa-check"></i></span><span><strong>3 فئات</strong> داخل متجرك</span></li>
+        <li><span class="ck g"><i class="fas fa-check"></i></span><span><strong>50 منتج</strong> في كل فئة</span></li>
+        <li><span class="ck g"><i class="fas fa-check"></i></span><span>لوحة تحكم كاملة</span></li>
+        <li><span class="ck g"><i class="fas fa-check"></i></span><span>إنشاء فواتير احترافية</span></li>
+        <li><span class="ck g"><i class="fas fa-check"></i></span><span>دعم فني مستمر</span></li>
       </ul>
-      <a href="https://wa.me/249908280115?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%F0%9F%91%8B%0A%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20*%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%B1%D8%A8%D8%B9%20%D8%B3%D9%86%D9%88%D9%8A%D8%A9*%20(30%20%D8%AC.%D8%B3%20%D9%84%D9%803%20%D8%B4%D9%87%D9%88%D8%B1).%0A%D8%A3%D8%B1%D8%AC%D9%88%20%D9%85%D9%88%D8%A7%D9%81%D8%A7%D8%AA%D9%8A%20%D8%A8%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84." target="_blank" rel="noopener noreferrer" class="plan-cta">
-        <i class="fab fa-whatsapp" aria-hidden="true"></i>
-        <span>اشترك الآن</span>
+      <a href="https://wa.me/249908280115?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%F0%9F%91%8B%0A%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20*%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%B1%D8%A8%D8%B9%20%D8%B3%D9%86%D9%88%D9%8A%D8%A9*%20(%243%20%D9%84%D9%803%20%D8%B4%D9%87%D9%88%D8%B1)%20%D9%85%D8%B9%20%D8%A7%D9%84%D8%AA%D9%88%D8%AB%D9%8A%D9%82%20%D8%A7%D9%84%D9%85%D8%AC%D8%A7%D9%86%D9%8A." target="_blank" rel="noopener noreferrer" class="plan-cta">
+        <i class="fab fa-whatsapp"></i>
+        <span>اشترك بـ $3</span>
       </a>
+      <div class="plan-micro">توفر 25% عن السعر الشهري + توثيق مجاني</div>
     </article>
 
+    <!-- ═══ $4 HALF-YEARLY — FREE VERIFICATION — FEATURED ═══ -->
     <article class="plan featured">
-      <div class="plan-badge">
-        <i class="fas fa-star" aria-hidden="true"></i>
-        <span>الأكثر طلباً</span>
-      </div>
-      <div class="plan-head">
-        <div class="plan-icon half"><i class="fas fa-calendar-alt" aria-hidden="true"></i></div>
+      <div class="plan-badge orange"><i class="fas fa-star"></i> الأكثر طلباً</div>
+      <div class="plan-head" style="margin-top:8px">
+        <div class="plan-icon half"><i class="fas fa-calendar-alt"></i></div>
         <div class="plan-name">الباقة النصف سنوية</div>
-        <div class="plan-duration"><i class="fas fa-clock" aria-hidden="true"></i> 6 شهور</div>
+        <div class="plan-hook">🔥 أفضل قيمة</div>
+        <div class="plan-duration"><i class="fas fa-clock"></i> 6 شهور</div>
       </div>
       <div class="plan-price">
-        <span class="num">50,000</span>
-        <span class="cur">ج.س</span>
+        <span class="num">4</span>
+        <span class="cur">USD</span>
         <span class="per">/ 6 شهور</span>
       </div>
-      <span class="plan-save"><i class="fas fa-piggy-bank" aria-hidden="true"></i> وفر 44%</span>
+
+      <span class="plan-save gold"><i class="fas fa-piggy-bank"></i> وفر 33%</span>
+
+      <div class="plan-verify-banner">
+        <i class="fas fa-gift"></i>
+        <span><strong>توثيق مجاني</strong> + شارة موثّق مدفوعة منا</span>
+      </div>
+
       <ul class="plan-feats">
-        <li><span class="ck o"><i class="fas fa-star" aria-hidden="true"></i></span><span><strong>5 فئات</strong> داخل متجرك</span></li>
-        <li><span class="ck o"><i class="fas fa-star" aria-hidden="true"></i></span><span><strong>50 منتج</strong> في كل فئة</span></li>
-        <li><span class="ck g"><i class="fas fa-check" aria-hidden="true"></i></span><span>لوحة تحكم كاملة</span></li>
-        <li><span class="ck g"><i class="fas fa-check" aria-hidden="true"></i></span><span>إنشاء فواتير احترافية</span></li>
-        <li><span class="ck g"><i class="fas fa-check" aria-hidden="true"></i></span><span>دعم فني ذو أولوية</span></li>
+        <li><span class="ck gold"><i class="fas fa-star"></i></span><span><strong>5 فئات</strong> داخل متجرك</span></li>
+        <li><span class="ck gold"><i class="fas fa-star"></i></span><span><strong>50 منتج</strong> في كل فئة</span></li>
+        <li><span class="ck g"><i class="fas fa-check"></i></span><span>لوحة تحكم كاملة</span></li>
+        <li><span class="ck g"><i class="fas fa-check"></i></span><span>إنشاء فواتير احترافية</span></li>
+        <li><span class="ck g"><i class="fas fa-check"></i></span><span>دعم فني ذو أولوية</span></li>
       </ul>
-      <a href="https://wa.me/249908280115?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%F0%9F%91%8B%0A%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20*%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D9%86%D8%B5%D9%81%20%D8%B3%D9%86%D9%88%D9%8A%D8%A9*%20(50%20%D8%AC.%D8%B3%20%D9%84%D9%806%20%D8%B4%D9%87%D9%88%D8%B1).%0A%D8%A3%D8%B1%D8%AC%D9%88%20%D9%85%D9%88%D8%A7%D9%81%D8%A7%D8%AA%D9%8A%20%D8%A8%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84." target="_blank" rel="noopener noreferrer" class="plan-cta">
-        <i class="fab fa-whatsapp" aria-hidden="true"></i>
-        <span>اشترك الآن</span>
+      <a href="https://wa.me/249908280115?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%F0%9F%91%8B%0A%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20*%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D9%86%D8%B5%D9%81%20%D8%B3%D9%86%D9%88%D9%8A%D8%A9*%20(%244%20%D9%84%D9%806%20%D8%B4%D9%87%D9%88%D8%B1)%20%D9%85%D8%B9%20%D8%A7%D9%84%D8%AA%D9%88%D8%AB%D9%8A%D9%82%20%D8%A7%D9%84%D9%85%D8%AC%D8%A7%D9%86%D9%8A." target="_blank" rel="noopener noreferrer" class="plan-cta">
+        <i class="fab fa-whatsapp"></i>
+        <span>اشترك بـ $4</span>
       </a>
+      <div class="plan-micro">5 فئات + توثيق مجاني + دعم أولوية</div>
     </article>
 
+    <!-- ═══ $6 YEARLY — FREE VERIFICATION — BEST VALUE ═══ -->
     <article class="plan">
-      <div class="plan-head">
-        <div class="plan-icon yearly"><i class="fas fa-calendar-check" aria-hidden="true"></i></div>
+      <div class="plan-badge green"><i class="fas fa-crown"></i> أفضل توفير</div>
+      <div class="plan-head" style="margin-top:8px">
+        <div class="plan-icon yearly"><i class="fas fa-calendar-check"></i></div>
         <div class="plan-name">الباقة السنوية</div>
-        <div class="plan-duration"><i class="fas fa-clock" aria-hidden="true"></i> سنة كاملة</div>
+        <div class="plan-hook">👑 سنوية كاملة</div>
+        <div class="plan-duration"><i class="fas fa-clock"></i> سنة كاملة</div>
       </div>
       <div class="plan-price">
-        <span class="num">80,000</span>
-        <span class="cur">ج.س</span>
+        <span class="num">6</span>
+        <span class="cur">USD</span>
         <span class="per">/ سنوياً</span>
       </div>
-      <span class="plan-save"><i class="fas fa-piggy-bank" aria-hidden="true"></i> وفر 55% — الأفضل</span>
+
+      <span class="plan-save"><i class="fas fa-piggy-bank"></i> وفر 50%</span>
+
+      <div class="plan-verify-banner">
+        <i class="fas fa-gift"></i>
+        <span><strong>توثيق مجاني</strong> + شارة موثّق مدفوعة منا</span>
+      </div>
+
       <ul class="plan-feats">
-        <li><span class="ck o"><i class="fas fa-star" aria-hidden="true"></i></span><span><strong>5 فئات</strong> داخل متجرك</span></li>
-        <li><span class="ck o"><i class="fas fa-star" aria-hidden="true"></i></span><span><strong>50 منتج</strong> في كل فئة</span></li>
-        <li><span class="ck g"><i class="fas fa-check" aria-hidden="true"></i></span><span>لوحة تحكم كاملة</span></li>
-        <li><span class="ck g"><i class="fas fa-check" aria-hidden="true"></i></span><span>إنشاء فواتير احترافية</span></li>
-        <li><span class="ck g"><i class="fas fa-check" aria-hidden="true"></i></span><span>دعم فني VIP</span></li>
+        <li><span class="ck gold"><i class="fas fa-star"></i></span><span><strong>5 فئات</strong> داخل متجرك</span></li>
+        <li><span class="ck gold"><i class="fas fa-star"></i></span><span><strong>50 منتج</strong> في كل فئة</span></li>
+        <li><span class="ck g"><i class="fas fa-check"></i></span><span>لوحة تحكم كاملة</span></li>
+        <li><span class="ck g"><i class="fas fa-check"></i></span><span>إنشاء فواتير احترافية</span></li>
+        <li><span class="ck g"><i class="fas fa-check"></i></span><span>دعم فني VIP</span></li>
       </ul>
-      <a href="https://wa.me/249908280115?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%F0%9F%91%8B%0A%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20*%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%B3%D9%86%D9%88%D9%8A%D8%A9*%20(80%20%D8%AC.%D8%B3%20%D9%84%D8%B3%D9%86%D8%A9%20%D9%83%D8%A7%D9%85%D9%84%D8%A9).%0A%D8%A3%D8%B1%D8%AC%D9%88%20%D9%85%D9%88%D8%A7%D9%81%D8%A7%D8%AA%D9%8A%20%D8%A8%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84." target="_blank" rel="noopener noreferrer" class="plan-cta">
-        <i class="fab fa-whatsapp" aria-hidden="true"></i>
-        <span>اشترك الآن</span>
+      <a href="https://wa.me/249908280115?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%F0%9F%91%8B%0A%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20*%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%B3%D9%86%D9%88%D9%8A%D8%A9*%20(%246%20%D9%84%D8%B3%D9%86%D8%A9%20%D9%83%D8%A7%D9%85%D9%84%D8%A9)%20%D9%85%D8%B9%20%D8%A7%D9%84%D8%AA%D9%88%D8%AB%D9%8A%D9%82%20%D8%A7%D9%84%D9%85%D8%AC%D8%A7%D9%86%D9%8A." target="_blank" rel="noopener noreferrer" class="plan-cta">
+        <i class="fab fa-whatsapp"></i>
+        <span>اشترك بـ $6</span>
       </a>
+      <div class="plan-micro">الأوفر على المدى الطويل — $0.50 فقط شهرياً</div>
     </article>
 
   </div>
@@ -765,112 +767,23 @@ a:focus-visible,button:focus-visible{outline:2.5px solid var(--orange);outline-o
 <!-- ═══════ COMPARISON ═══════ -->
 <section class="section compare" style="max-width:100%;padding:60px 16px">
   <div class="sec-head">
-    <div class="sec-kicker"><i class="fas fa-scale-balanced" aria-hidden="true"></i> مقارنة صادقة</div>
-    <h2>البيع على فيسبوك وواتساب<br>vs. <span style="color:var(--orange)">متجر BranZar</span></h2>
+    <div class="sec-kicker"><i class="fas fa-scale-balanced"></i> مقارنة صادقة</div>
+    <h2>البيع على فيسبوك vs. متجر BranZar</h2>
     <p>الفرق واضح — قبل أن تجرّب</p>
   </div>
-
   <div class="compare-wrap">
     <div class="compare-head">
-      <div class="ch-bad"><i class="fas fa-comment-dots" aria-hidden="true"></i> فيسبوك / واتساب</div>
-      <div class="ch-good"><i class="fas fa-store" aria-hidden="true"></i> متجر BranZar</div>
+      <div class="ch-bad"><i class="fas fa-comment-dots"></i> فيسبوك / واتساب</div>
+      <div class="ch-good"><i class="fas fa-store"></i> متجر BranZar</div>
     </div>
-
-    <div class="compare-row">
-      <div class="cr-cell cr-bad"><i class="fas fa-xmark" aria-hidden="true"></i><span>صور متناثرة في منشورات</span></div>
-      <div class="cr-cell cr-good"><i class="fas fa-check" aria-hidden="true"></i><span><strong>متجر منظم</strong> بهوية بصرية كاملة</span></div>
-    </div>
-    <div class="compare-row">
-      <div class="cr-cell cr-bad"><i class="fas fa-xmark" aria-hidden="true"></i><span>المنشور يضيع بعد يومين</span></div>
-      <div class="cr-cell cr-good"><i class="fas fa-check" aria-hidden="true"></i><span><strong>رابط دائم</strong> يعمل في كل وقت</span></div>
-    </div>
-    <div class="compare-row">
-      <div class="cr-cell cr-bad"><i class="fas fa-xmark" aria-hidden="true"></i><span>لا يوجد رابط رسمي لمتجرك</span></div>
-      <div class="cr-cell cr-good"><i class="fas fa-check" aria-hidden="true"></i><span><strong>رابط واحد</strong> لإنستغرام، فيسبوك، تيك توك</span></div>
-    </div>
-    <div class="compare-row">
-      <div class="cr-cell cr-bad"><i class="fas fa-xmark" aria-hidden="true"></i><span>لا يوجد توثيق رسمي</span></div>
-      <div class="cr-cell cr-good"><i class="fas fa-check" aria-hidden="true"></i><span>شارة <strong>موثّق زرقاء</strong> بعد التحقق</span></div>
-    </div>
-    <div class="compare-row">
-      <div class="cr-cell cr-bad"><i class="fas fa-xmark" aria-hidden="true"></i><span>لا تعرف أي منتج يتحرك أكثر</span></div>
-      <div class="cr-cell cr-good"><i class="fas fa-check" aria-hidden="true"></i><span><strong>لوحة تحكم</strong> تعطيك الأرقام</span></div>
-    </div>
-    <div class="compare-row">
-      <div class="cr-cell cr-bad"><i class="fas fa-xmark" aria-hidden="true"></i><span>فواتير يدوية أو غير موجودة</span></div>
-      <div class="cr-cell cr-good"><i class="fas fa-check" aria-hidden="true"></i><span><strong>فواتير احترافية</strong> بضغطة زر</span></div>
-    </div>
-    <div class="compare-row">
-      <div class="cr-cell cr-bad"><i class="fas fa-xmark" aria-hidden="true"></i><span>"بكم؟ متوفر؟" — كل مرة من الصفر</span></div>
-      <div class="cr-cell cr-good"><i class="fas fa-check" aria-hidden="true"></i><span>أسعار وتفاصيل <strong>واضحة في المتجر</strong></span></div>
-    </div>
-    <div class="compare-row">
-      <div class="cr-cell cr-bad"><i class="fas fa-xmark" aria-hidden="true"></i><span>مظهر عادي لا يميّزك</span></div>
-      <div class="cr-cell cr-good"><i class="fas fa-check" aria-hidden="true"></i><span><strong>مظهر براند احترافي</strong> يليق بك</span></div>
-    </div>
-    <div class="compare-row">
-      <div class="cr-cell cr-bad"><i class="fas fa-xmark" aria-hidden="true"></i><span>عمل منفرد — بدون مجتمع</span></div>
-      <div class="cr-cell cr-good"><i class="fas fa-check" aria-hidden="true"></i><span>انضمام لـ <strong>شبكة التجار</strong></span></div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════ TRUST ═══════ -->
-<section class="trust">
-  <div class="trust-grid">
-    <div class="trust-item">
-      <div class="trust-icon"><i class="fas fa-bolt" aria-hidden="true"></i></div>
-      <div class="trust-txt">
-        <h3>تفعيل فوري</h3>
-        <p>تُفعَّل باقتك خلال دقائق من تأكيد الدفع</p>
-      </div>
-    </div>
-    <div class="trust-item">
-      <div class="trust-icon"><i class="fas fa-shield-halved" aria-hidden="true"></i></div>
-      <div class="trust-txt">
-        <h3>دفع آمن 100%</h3>
-        <p>طرق دفع موثوقة عبر واتساب BranZar الرسمي</p>
-      </div>
-    </div>
-    <div class="trust-item">
-      <div class="trust-icon"><i class="fas fa-headset" aria-hidden="true"></i></div>
-      <div class="trust-txt">
-        <h3>دعم متواصل</h3>
-        <p>فريق متخصص لمساعدتك خلال فترة اشتراكك</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════ COMMUNITY ═══════ -->
-<section class="community-sec">
-  <div class="community-in">
-    <div class="community-visual">
-      <div class="community-icon-wrap">
-        <i class="fas fa-users" aria-hidden="true"></i>
-      </div>
-      <span class="community-spark cs1" aria-hidden="true"></span>
-      <span class="community-spark cs2" aria-hidden="true"></span>
-    </div>
-    <div class="community-content">
-      <div class="community-kicker">
-        <i class="fas fa-comments" aria-hidden="true"></i>
-        <span>مجتمع برانزار على واتساب</span>
-      </div>
-      <h2>انضم لمجتمع التجار<br>وأصحاب البراندات</h2>
-      <p>
-        تجمّع فيه أصحاب البراندات والتجار لتبادل <strong>الخبرات، الفرص، والتحديثات</strong> — كن أول من يعرف كل جديد في BranZar.
-      </p>
-      <a href="https://chat.whatsapp.com/LBfTiCXGdZHLUNUmcWgWNQ?s=cl&p=a&mlu=4&ilr=4" target="_blank" rel="noopener noreferrer" class="community-btn">
-        <i class="fab fa-whatsapp" aria-hidden="true"></i>
-        <span>انضم للمجتمع على واتساب</span>
-        <i class="fas fa-arrow-left" aria-hidden="true"></i>
-      </a>
-      <div class="community-note">
-        <i class="fas fa-shield-halved" aria-hidden="true"></i>
-        <span>مجموعة رسمية تابعة لـ BranZar — لا رسوم، لا اشتراك إجباري</span>
-      </div>
-    </div>
+    <div class="compare-row"><div class="cr-cell cr-bad"><i class="fas fa-xmark"></i><span>صور متناثرة في منشورات</span></div><div class="cr-cell cr-good"><i class="fas fa-check"></i><span><strong>متجر منظم</strong> بهوية كاملة</span></div></div>
+    <div class="compare-row"><div class="cr-cell cr-bad"><i class="fas fa-xmark"></i><span>المنشور يضيع بعد يومين</span></div><div class="cr-cell cr-good"><i class="fas fa-check"></i><span><strong>رابط دائم</strong> يعمل دائماً</span></div></div>
+    <div class="compare-row"><div class="cr-cell cr-bad"><i class="fas fa-xmark"></i><span>لا يوجد رابط رسمي</span></div><div class="cr-cell cr-good"><i class="fas fa-check"></i><span><strong>رابط واحد</strong> لكل المنصات</span></div></div>
+    <div class="compare-row"><div class="cr-cell cr-bad"><i class="fas fa-xmark"></i><span>لا يوجد توثيق رسمي</span></div><div class="cr-cell cr-good"><i class="fas fa-check"></i><span>شارة <strong>موثّق زرقاء</strong> مجاناً</span></div></div>
+    <div class="compare-row"><div class="cr-cell cr-bad"><i class="fas fa-xmark"></i><span>لا تعرف أي منتج يتحرك</span></div><div class="cr-cell cr-good"><i class="fas fa-check"></i><span><strong>لوحة تحكم</strong> بأرقام حقيقية</span></div></div>
+    <div class="compare-row"><div class="cr-cell cr-bad"><i class="fas fa-xmark"></i><span>فواتير يدوية أو معدومة</span></div><div class="cr-cell cr-good"><i class="fas fa-check"></i><span><strong>فواتير احترافية</strong> بضغطة زر</span></div></div>
+    <div class="compare-row"><div class="cr-cell cr-bad"><i class="fas fa-xmark"></i><span>أسئلة مكررة من كل عميل</span></div><div class="cr-cell cr-good"><i class="fas fa-check"></i><span>أسعار <strong>واضحة في المتجر</strong></span></div></div>
+    <div class="compare-row"><div class="cr-cell cr-bad"><i class="fas fa-xmark"></i><span>مظهر عادي لا يميّزك</span></div><div class="cr-cell cr-good"><i class="fas fa-check"></i><span><strong>مظهر براند احترافي</strong></span></div></div>
   </div>
 </section>
 
@@ -880,93 +793,111 @@ a:focus-visible,button:focus-visible{outline:2.5px solid var(--orange);outline-o
     <h2>الأسئلة الشائعة</h2>
     <p>كل ما تحتاج معرفته قبل الاشتراك</p>
   </div>
-
   <div class="faq-list">
-
     <div class="faq open">
       <button class="faq-q" type="button" aria-expanded="true">
-        <span>ما الفرق الحقيقي بين باقة وأخرى؟</span>
-        <span class="ci"><i class="fas fa-chevron-down" aria-hidden="true"></i></span>
+        <span>ما الفرق بين الباقة الشهرية والربع سنوية؟</span>
+        <span class="ci"><i class="fas fa-chevron-down"></i></span>
       </button>
-      <div class="faq-a">
-        <div class="faq-a-in">
-          الفرق الأساسي في <strong>عدد الفئات</strong>: الشهرية والربع سنوية = 3 فئات، النصف سنوية والسنوية = 5 فئات. وكل فئة تستوعب حتى <strong>50 منتجاً</strong>. كل الباقات تشمل لوحة التحكم والفواتير والدعم.
-        </div>
-      </div>
+      <div class="faq-a"><div class="faq-a-in">
+        الباقة الشهرية ($1) والربع سنوية ($3) تشملان <strong>نفس الميزات الأساسية</strong> (3 فئات، 50 منتج لكل فئة، لوحة تحكم، فواتير). الفرق الأساسي أن <strong>الباقة الشهرية لا تشمل التوثيق المجاني</strong>، بينما الربع سنوية والنصف سنوية والسنوية تشمل <strong>توثيق مجاني + شارة موثّق زرقاء</strong>.
+      </div></div>
     </div>
 
     <div class="faq">
       <button class="faq-q" type="button" aria-expanded="false">
-        <span>كيف أحصل على شارة التوثيق الرسمية؟</span>
-        <span class="ci"><i class="fas fa-chevron-down" aria-hidden="true"></i></span>
+        <span>هل التوثيق مجاني فعلاً؟ وأي باقات تشمله؟</span>
+        <span class="ci"><i class="fas fa-chevron-down"></i></span>
       </button>
-      <div class="faq-a">
-        <div class="faq-a-in">
-          بعد اشتراكك في أي باقة، راسلنا على واتساب واطلب <strong>التوثيق الرسمي</strong>. نراجع نشاطك التجاري ونتحقق من جدية المتجر، ثم تُفعَّل الشارة الزرقاء بجانب اسم متجرك — وتبقى معك طوال فترة اشتراكك.
-        </div>
-      </div>
+      <div class="faq-a"><div class="faq-a-in">
+        نعم، التوثيق <strong>مجاني 100%</strong> — لكنه مشمول فقط مع الباقات التي تبدأ من <strong>$3 فأكثر</strong>:
+        <br>✅ الربع سنوية ($3) — توثيق مجاني
+        <br>✅ النصف سنوية ($4) — توثيق مجاني
+        <br>✅ السنوية ($6) — توثيق مجاني
+        <br>❌ الشهرية ($1) — لا تشمل التوثيق (يمكنك الترقية لأي باقة $3+ للحصول عليه مجاناً)
+      </div></div>
     </div>
 
     <div class="faq">
       <button class="faq-q" type="button" aria-expanded="false">
-        <span>هل يمكنني ترقية باقتي لاحقاً؟</span>
-        <span class="ci"><i class="fas fa-chevron-down" aria-hidden="true"></i></span>
+        <span>أنا مشترك في الشهرية — كيف أحصل على التوثيق؟</span>
+        <span class="ci"><i class="fas fa-chevron-down"></i></span>
       </button>
-      <div class="faq-a">
-        <div class="faq-a-in">
-          نعم بكل تأكيد! يمكنك الترقية في أي وقت، وسيتم احتساب المبلغ المتبقي من باقتك الحالية <strong>تلقائياً</strong>.
-        </div>
-      </div>
+      <div class="faq-a"><div class="faq-a-in">
+        ببساطة رقّي باقتك إلى <strong>أي باقة $3 فأكثر</strong> (ربع سنوية، نصف سنوية، سنوية). سيتم احتساب المبلغ المتبقي من باقتك الحالية تلقائياً، وستحصل على <strong>توثيق مجاني</strong> فور الترقية.
+      </div></div>
+    </div>
+
+    <div class="faq">
+      <button class="faq-q" type="button" aria-expanded="false">
+        <span>هل يمكنني الترقية من $1 إلى $3 لاحقاً؟</span>
+        <span class="ci"><i class="fas fa-chevron-down"></i></span>
+      </button>
+      <div class="faq-a"><div class="faq-a-in">
+        نعم بكل تأكيد! يمكنك الترقية في أي وقت، وسيتم احتساب المبلغ المتبقي من باقتك الحالية <strong>تلقائياً</strong>. كثير من العملاء يبدأون بـ $1 للتجربة، ثم يرقّون إلى $3+ للحصول على التوثيق المجاني.
+      </div></div>
+    </div>
+
+    <div class="faq">
+      <button class="faq-q" type="button" aria-expanded="false">
+        <span>ما المطلوب مني للحصول على التوثيق؟</span>
+        <span class="ci"><i class="fas fa-chevron-down"></i></span>
+      </button>
+      <div class="faq-a"><div class="faq-a-in">
+        نراجع <strong>نشاطك التجاري</strong> ونتحقق من جدية المتجر — فقط تأكد أن متجرك يعرض منتجات حقيقية ومعلومات واضحة. لا رسوم، لا تعقيدات، والمراجعة تتم خلال دقائق.
+      </div></div>
     </div>
 
     <div class="faq">
       <button class="faq-q" type="button" aria-expanded="false">
         <span>كيف تتم عملية الدفع والتفعيل؟</span>
-        <span class="ci"><i class="fas fa-chevron-down" aria-hidden="true"></i></span>
+        <span class="ci"><i class="fas fa-chevron-down"></i></span>
       </button>
-      <div class="faq-a">
-        <div class="faq-a-in">
-          تواصل معنا عبر واتساب، وسيقوم فريقنا بإرشادك خلال الدفع الآمن، ثم يتم التفعيل <strong>فوراً</strong> خلال دقائق.
-        </div>
-      </div>
+      <div class="faq-a"><div class="faq-a-in">
+        تواصل معنا عبر واتساب، وسيقوم فريقنا بإرشادك خلال الدفع الآمن، ثم يتم التفعيل <strong>فوراً</strong> خلال دقائق.
+      </div></div>
     </div>
 
     <div class="faq">
       <button class="faq-q" type="button" aria-expanded="false">
         <span>هل يمكنني مشاركة رابط متجري على السوشيال ميديا؟</span>
-        <span class="ci"><i class="fas fa-chevron-down" aria-hidden="true"></i></span>
+        <span class="ci"><i class="fas fa-chevron-down"></i></span>
       </button>
-      <div class="faq-a">
-        <div class="faq-a-in">
-          نعم — بل هذا هو الهدف! ستحصل على <strong>رابط واحد لمتجرك</strong> تشاركه في البايو على إنستغرام، وفيسبوك، وتيك توك، وواتساب. أينما ذهب جمهورك، يجد متجرك بمظهر احترافي.
-        </div>
-      </div>
-    </div>
-
-    <div class="faq">
-      <button class="faq-q" type="button" aria-expanded="false">
-        <span>هل الباقة تشمل تحديثات مستقبلية؟</span>
-        <span class="ci"><i class="fas fa-chevron-down" aria-hidden="true"></i></span>
-      </button>
-      <div class="faq-a">
-        <div class="faq-a-in">
-          نعم، جميع الباقات تشمل التحديثات المستقبلية وميزات لوحة التحكم الجديدة <strong>بدون رسوم إضافية</strong>.
-        </div>
-      </div>
+      <div class="faq-a"><div class="faq-a-in">
+        نعم — بل هذا هو الهدف! ستحصل على <strong>رابط واحد لمتجرك</strong> تشاركه في البايو على إنستغرام، وفيسبوك، وتيك توك، وواتساب.
+      </div></div>
     </div>
 
     <div class="faq">
       <button class="faq-q" type="button" aria-expanded="false">
         <span>ماذا يحدث بعد انتهاء مدة الباقة؟</span>
-        <span class="ci"><i class="fas fa-chevron-down" aria-hidden="true"></i></span>
+        <span class="ci"><i class="fas fa-chevron-down"></i></span>
       </button>
-      <div class="faq-a">
-        <div class="faq-a-in">
-          سيتم إشعارك قبل الانتهاء. يمكنك التجديد بسهولة — وجميع منتجاتك وبياناتك <strong>محفوظة ولا تُحذف</strong>.
-        </div>
-      </div>
+      <div class="faq-a"><div class="faq-a-in">
+        سيتم إشعارك قبل الانتهاء. يمكنك التجديد بسهولة — وجميع منتجاتك وبياناتك <strong>محفوظة ولا تُحذف</strong>.
+      </div></div>
     </div>
+  </div>
+</section>
 
+<!-- ═══════ FINAL CTA ═══════ -->
+<section class="final-cta">
+  <div class="final-in">
+    <div class="sec-kicker"><i class="fas fa-rocket"></i> ابدأ اليوم — لا غداً</div>
+    <h2>
+      براندك يستحق<br>
+      <span class="grad">حضوراً احترافياً</span>
+    </h2>
+    <p>لا تدع منشوراتك تضيع في فيسبوك. امتلك متجرك — <strong>وابدأ من $1 فقط</strong>. التوثيق مجاني من $3.</p>
+    <a href="https://wa.me/249908280115?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%F0%9F%91%8B%0A%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A8%D8%AF%D8%A1%20%D9%85%D8%AA%D8%AC%D8%B1%D9%8A%20%D8%B9%D9%84%D9%89%20BranZar." target="_blank" rel="noopener noreferrer" class="final-btn">
+      <i class="fab fa-whatsapp"></i>
+      <span>ابدأ متجرك الآن</span>
+    </a>
+    <div class="final-micro">
+      <span><i class="fas fa-bolt"></i> تفعيل فوري</span>
+      <span><i class="fas fa-gift"></i> توثيق مجاني من $3</span>
+      <span><i class="fas fa-shield-halved"></i> بدون رسوم خفية</span>
+    </div>
   </div>
 </section>
 
@@ -980,11 +911,11 @@ a:focus-visible,button:focus-visible{outline:2.5px solid var(--orange);outline-o
     <div class="footer-tag">اشهر البراندات والمتاجر في مكان واحد</div>
     <div class="footer-actions">
       <a href="https://wa.me/249908280115?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%F0%9F%91%8B%0A%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A8%D8%A7%D9%82%D8%A7%D8%AA%20BranZar." target="_blank" rel="noopener noreferrer" class="footer-wa">
-        <i class="fab fa-whatsapp" aria-hidden="true"></i>
+        <i class="fab fa-whatsapp"></i>
         <span>+249 908 280 115</span>
       </a>
       <a href="https://chat.whatsapp.com/LBfTiCXGdZHLUNUmcWgWNQ?s=cl&p=a&mlu=4&ilr=4" target="_blank" rel="noopener noreferrer" class="footer-community">
-        <i class="fas fa-users" aria-hidden="true"></i>
+        <i class="fas fa-users"></i>
         <span>مجتمع التجار</span>
       </a>
     </div>
@@ -992,62 +923,26 @@ a:focus-visible,button:focus-visible{outline:2.5px solid var(--orange);outline-o
   </div>
 </footer>
 
-<!-- ═══════ STICKY CTA ═══════ -->
+<!-- ═══════ STICKY ═══════ -->
 <div class="sticky" id="stickyCta">
   <div class="sticky-in">
-    <a href="https://wa.me/249908280115?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%F0%9F%91%8B%0A%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A5%D8%AD%D8%AF%D9%89%20%D8%A8%D8%A7%D9%82%D8%A7%D8%AA%20BranZar.%0A%D8%A3%D8%B1%D8%AC%D9%88%20%D9%85%D9%88%D8%A7%D9%81%D8%A7%D8%AA%D9%8A%20%D8%A8%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84." target="_blank" rel="noopener noreferrer" class="sticky-btn">
-      <i class="fab fa-whatsapp" aria-hidden="true"></i>
-      <span>اشترك الآن — من 15 ج.س</span>
+    <a href="https://wa.me/249908280115?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%F0%9F%91%8B%0A%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20%D8%A5%D8%AD%D8%AF%D9%89%20%D8%A8%D8%A7%D9%82%D8%A7%D8%AA%20BranZar." target="_blank" rel="noopener noreferrer" class="sticky-btn">
+      <i class="fab fa-whatsapp"></i>
+      <span>اشترك الآن — من $1</span>
     </a>
   </div>
 </div>
 
-<!-- ═══════ FLOATING WHATSAPP ═══════ -->
+<!-- ═══════ FLOAT ═══════ -->
 <a href="https://wa.me/249908280115?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%F0%9F%91%8B%0A%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A8%D8%A7%D9%82%D8%A7%D8%AA%20BranZar." target="_blank" rel="noopener noreferrer" class="float-wa" aria-label="تواصل معنا عبر واتساب">
-  <i class="fab fa-whatsapp" aria-hidden="true"></i>
-  <span class="float-badge" aria-hidden="true">1</span>
+  <i class="fab fa-whatsapp"></i>
+  <span class="float-badge">1</span>
 </a>
 
 <script>
 'use strict';
 
-/* ═══════ SECURITY ═══════ */
-const ALLOWED_ORIGINS = ['https://wa.me', 'https://chat.whatsapp.com', 'https://i.ibb.co'];
-function isSafeUrl(url){
-  try{
-    const u = new URL(url, window.location.origin);
-    return ALLOWED_ORIGINS.some(o => u.origin === o) || u.origin === window.location.origin;
-  }catch{ return false; }
-}
-document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('a[href]').forEach(a => {
-    const href = a.getAttribute('href');
-    if(!href) return;
-    if(href.startsWith('#')) return;
-    if((href.startsWith('http://') || href.startsWith('https://')) && !isSafeUrl(href)){
-      a.removeAttribute('href'); a.style.pointerEvents = 'none'; a.style.opacity = '.5';
-    }
-    if(href.startsWith('http')){
-      a.setAttribute('rel', 'noopener noreferrer nofollow');
-      a.setAttribute('target', '_blank');
-    }
-  });
-});
-
-/* ═══════ IMAGE FALLBACK ═══════ */
-const FALLBACK_SVG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF7A00"/><stop offset="100%" stop-color="#FFA64D"/></linearGradient></defs><circle cx="50" cy="50" r="50" fill="url(#g)"/><path d="M30 45 L50 28 L70 45 L70 70 L30 70 Z" fill="white" opacity="0.95"/></svg>'
-);
-function safeFallback(img){
-  if(!img || img.dataset.fb === '1') return;
-  img.dataset.fb = '1'; img.src = FALLBACK_SVG; img.onerror = null;
-}
-document.querySelectorAll('img').forEach(img => {
-  img.addEventListener('error', () => safeFallback(img), { once: true });
-  if(img.complete && img.naturalWidth === 0 && img.src) safeFallback(img);
-});
-
-/* ═══════ FAQ ═══════ */
+/* FAQ */
 document.querySelectorAll('.faq-q').forEach(btn => {
   btn.addEventListener('click', () => {
     const item = btn.closest('.faq');
@@ -1065,7 +960,7 @@ document.querySelectorAll('.faq-q').forEach(btn => {
   });
 });
 
-/* ═══════ STICKY ═══════ */
+/* STICKY */
 const stickyCta = document.getElementById('stickyCta');
 if(stickyCta){
   let ticking = false;
@@ -1080,7 +975,16 @@ if(stickyCta){
   }, { passive: true });
 }
 
-console.log('%c🛡️ BranZar','color:#FF7A00;font-weight:900;font-size:16px;padding:6px 12px;background:#FFF7ED;border-radius:8px;border:1px solid #FFD9B3');
+/* IMAGE FALLBACK */
+const FALLBACK_SVG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF7A00"/><stop offset="100%" stop-color="#FFA64D"/></linearGradient></defs><circle cx="50" cy="50" r="50" fill="url(#g)"/><path d="M30 45 L50 28 L70 45 L70 70 L30 70 Z" fill="white" opacity="0.95"/></svg>'
+);
+document.querySelectorAll('img').forEach(img => {
+  img.addEventListener('error', () => {
+    if(!img || img.dataset.fb === '1') return;
+    img.dataset.fb = '1'; img.src = FALLBACK_SVG; img.onerror = null;
+  }, { once: true });
+});
 </script>
 
 </body>
