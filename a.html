@@ -281,7 +281,7 @@ textarea.form-input{resize:vertical;min-height:80px;line-height:1.6}
 <!-- ═══ Login ═══ -->
 <div id="loginOverlay" class="login-overlay">
   <div class="login-card">
-    <div class="login-logo"><img id="loginLogoImg" src="https://branzar.vercel.app/b.webp" alt="BranZar"></div>
+    <div class="login-logo"><img id="loginLogoImg" src="https://branzar.com/b.webp" alt="BranZar"></div>
     <h1 class="login-title">لوحة تحكم المتجر</h1>
     <p class="login-subtitle">سجّل دخولك بالبريد الإلكتروني وكلمة المرور<br>التي استخدمتها عند إنشاء المتجر</p>
     <form id="loginForm" autocomplete="off">
@@ -316,7 +316,7 @@ textarea.form-input{resize:vertical;min-height:80px;line-height:1.6}
     <div class="app-header">
       <div class="header-top">
         <div class="header-brand">
-          <div class="header-brand-logo"><img id="headerStoreLogo" src="https://branzar.vercel.app/b.webp" alt=""></div>
+          <div class="header-brand-logo"><img id="headerStoreLogo" src="https://branzar.com/b.webp" alt=""></div>
           <div class="header-brand-text">
             <div class="header-brand-title">مرحباً بك 👋</div>
             <div class="header-brand-subtitle" id="welcomeStoreName">—</div>
@@ -458,7 +458,7 @@ textarea.form-input{resize:vertical;min-height:80px;line-height:1.6}
 <script>
 'use strict';
 
-const FALLBACK_LOGO='https://branzar.vercel.app/b.webp';
+const FALLBACK_LOGO='https://branzar.com/b.webp';
 const FALLBACK_ICON_SVG='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#FFF7ED"/><rect x="25" y="40" width="50" height="42" rx="4" fill="#FF7A00"/><circle cx="40" cy="55" r="3" fill="white"/><circle cx="60" cy="55" r="3" fill="white"/></svg>');
 
 function applyImageFallback(img){if(!img||img.dataset.fallbackApplied==='1')return;img.dataset.fallbackApplied='1';const isLogo=img.id==='headerStoreLogo'||img.id==='loginLogoImg'||img.closest('.login-logo')||img.closest('.header-brand-logo');img.src=isLogo?FALLBACK_LOGO:FALLBACK_ICON_SVG;img.onerror=null;}
@@ -899,7 +899,7 @@ function generateSubscriptionInvoiceHTML(store){
         <div style="min-width:0;">
           <div style="font-size:25px;font-weight:900;color:#FF7A00;line-height:1.2;">BranZar</div>
           <div style="font-size:13px;color:#4B5563;font-weight:800;margin-top:4px;">منصة المتاجر الإلكترونية</div>
-          <div dir="ltr" style="font-size:11px;color:#6B7280;margin-top:2px;">branzar.vercel.app</div>
+          <div dir="ltr" style="font-size:11px;color:#6B7280;margin-top:2px;">branzar.com</div>
         </div>
       </div>
       <div style="text-align:left;">

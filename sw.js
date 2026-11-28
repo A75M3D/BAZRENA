@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════════════
-   BranZar Service Worker v9.15.0
-   ✅ v9.15.0: Dexie added to precache, store-limits removed
+   BranZar Service Worker v9.16.3
+   ✅ v9.16.3: device-aware first-visit app installation flow
    ═══════════════════════════════════════════════════════════ */
-const SW_VERSION = '9.16.2';
+const SW_VERSION = '9.16.3';
 const CACHE_NAME = `branzar-${SW_VERSION}`;
 const STATIC_CACHE = `${CACHE_NAME}-static`;
 const RUNTIME_CACHE = `${CACHE_NAME}-runtime`;
@@ -35,7 +35,7 @@ try {
 
     const options = {
       body: notif.body || data.body || 'لديك إشعار جديد',
-      icon: notif.icon || data.icon || 'https://branzar.vercel.app/b.webp',
+      icon: notif.icon || data.icon || 'https://branzar.com/b.webp',
       dir: 'rtl',
       lang: 'ar',
       tag: data.tag || 'branzar-bg',

@@ -228,7 +228,7 @@ document.getElementById('accountOverlay')?.addEventListener('click', closeAccoun
 document.getElementById('logoMenuBtn')?.addEventListener('click', function () { haptic('light'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 document.getElementById('accountShareAppBtn')?.addEventListener('click', async function () {
   haptic('medium');
-  var shareData = { title: 'BranZar - بران زار', text: 'اكتشف أفضل المتاجر والبراندات السودانية والعالمية في مكان واحد 🛒🛍️', url: 'https://branzar.vercel.app/download.html' };
+  var shareData = { title: 'BranZar - بران زار', text: 'اكتشف أفضل المتاجر والبراندات السودانية والعالمية في مكان واحد 🛒🛍️', url: 'https://branzar.com/' };
   if (navigator.share) { try { await navigator.share(shareData); return; } catch (err) { if (err && err.name === 'AbortError') return; } }
   try {
     if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(shareData.url); showToast('✅ تم نسخ رابط التطبيق'); }
@@ -236,56 +236,116 @@ document.getElementById('accountShareAppBtn')?.addEventListener('click', async f
   } catch (e) { showToast('تعذر نسخ الرابط'); }
 });
 
-/* ═══ PWA (shortened) ═══ */
+/* ═══ App install choice: Google Play on Android, PWA on iPhone/desktop ═══ */
 var deferredPrompt = null;
-var INSTALL_DISMISS_KEY = 'branzar_install_dismissed_v2';
-var INSTALL_DISMISS_DAYS = 3;
-function isStandaloneMode() { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true || document.referrer.indexOf('android-app://') === 0; }
-function isIOS() { var ua = navigator.userAgent || ''; var isIPad = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); return /iPhone|iPod/i.test(ua) || isIPad; }
-function isFirefox() { return /Firefox/i.test(navigator.userAgent); }
-function wasInstallDismissed() { try { var d = parseInt(localStorage.getItem(INSTALL_DISMISS_KEY) || '0'); if (!d) return false; return (Date.now() - d) / (1000 * 60 * 60 * 24) < INSTALL_DISMISS_DAYS; } catch(e) { return false; } }
-function markInstallDismissed() { try { localStorage.setItem(INSTALL_DISMISS_KEY, Date.now().toString()); } catch(e){} }
-function clearInstallDismissed() { try { localStorage.removeItem(INSTALL_DISMISS_KEY); } catch(e){} }
-function isAppInstalled() { return isStandaloneMode() || localStorage.getItem(KEYS.INSTALLED) === 'true'; }
-function showInstallButton() { var btn = document.getElementById('installButtonFloating'); if (!btn) return; btn.classList.remove('hidden'); requestAnimationFrame(function () { btn.classList.add('show'); }); }
-function hideInstallButton() { var btn = document.getElementById('installButtonFloating'); if (!btn) return; btn.classList.remove('show'); setTimeout(function(){ btn.classList.add('hidden'); }, 350); }
+var INSTALL_CHOICE_KEY = 'branzar_install_choice_v3';
+var ANDROID_APP_ID = 'app.vercel.branzar.twa';
+var installChoiceModal = document.getElementById('installChoiceModal');
+var installPlayAction = document.getElementById('installPlayAction');
+var installPwaAction = document.getElementById('installPwaAction');
+var installPwaGuide = document.getElementById('installPwaGuide');
+var installChoiceDescription = document.getElementById('installChoiceDescription');
+
+function isStandaloneMode() {
+  return window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    window.navigator.standalone === true ||
+    (document.referrer || '').indexOf('android-app://') === 0;
+}
+function isIOS() {
+  var ua = navigator.userAgent || '';
+  return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+function isAndroid() { return /Android/i.test(navigator.userAgent || ''); }
+function readInstallChoice() { try { return localStorage.getItem(INSTALL_CHOICE_KEY) || ''; } catch(e) { return ''; } }
+function isPreviouslyInstalled() { try { return localStorage.getItem(KEYS.INSTALLED) === 'true'; } catch(e) { return false; } }
+function saveInstallChoice(value) {
+  try { localStorage.setItem(INSTALL_CHOICE_KEY, value); } catch(e) {}
+  if (value === 'installed') { try { localStorage.setItem(KEYS.INSTALLED, 'true'); } catch(e) {} }
+}
+function hideInstallChoice() {
+  if (!installChoiceModal) return;
+  installChoiceModal.classList.remove('show');
+  installChoiceModal.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('install-choice-open');
+  window.setTimeout(function () { installChoiceModal.hidden = true; }, 220);
+}
+function closeInstallChoice(choice) {
+  saveInstallChoice(choice || 'dismissed');
+  hideInstallChoice();
+}
+function showInstallGuide() {
+  if (!installPwaGuide) return;
+  var steps = isIOS()
+    ? '<strong>التثبيت على iPhone / iPad</strong><ol><li>اضغط زر المشاركة في المتصفح.</li><li>اختر «إضافة إلى الشاشة الرئيسية».</li><li>اضغط «إضافة»، ثم افتح BranZar من الأيقونة الجديدة.</li></ol><button type="button" id="installGuideDone" class="install-guide-done">تم، أضفته للشاشة الرئيسية</button>'
+    : '<strong>التثبيت على الكمبيوتر عبر Chrome</strong><ol><li>افتح قائمة Chrome ⋮ أعلى الصفحة.</li><li>اختر «تثبيت BranZar» أو «تثبيت الصفحة كتطبيق».</li><li>وافق على التثبيت؛ ستجد BranZar في التطبيقات.</li></ol><button type="button" id="installGuideDone" class="install-guide-done">تم تثبيت BranZar</button>';
+  installPwaGuide.innerHTML = steps;
+  installPwaGuide.hidden = false;
+  var done = document.getElementById('installGuideDone');
+  if (done) done.addEventListener('click', function () { saveInstallChoice('installed'); hideInstallChoice(); });
+}
+function showInstallChoice() {
+  if (!installChoiceModal || isStandaloneMode() || readInstallChoice() || isPreviouslyInstalled()) return;
+  if (isAndroid()) {
+    installChoiceDescription.textContent = 'ثبّت تطبيق BranZar الرسمي مباشرة من Google Play — لن نعرض خيار تثبيت PWA على Android.';
+    installPlayAction.hidden = false;
+    installPwaAction.hidden = true;
+  } else {
+    installChoiceDescription.textContent = isIOS()
+      ? 'أضف BranZar إلى الشاشة الرئيسية لتفتحه كتطبيق سريع ومريح على iPhone أو iPad.'
+      : 'ثبّت BranZar كتطبيق على جهازك وافتح متاجرك وعروضك مباشرة من سطح المكتب.';
+    installPlayAction.hidden = true;
+    installPwaAction.hidden = false;
+    installPwaAction.textContent = isIOS() ? 'طريقة التثبيت على iPhone' : (deferredPrompt ? 'تثبيت BranZar الآن' : 'طريقة التثبيت على Chrome');
+  }
+  installChoiceModal.hidden = false;
+  installChoiceModal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('install-choice-open');
+  requestAnimationFrame(function () { installChoiceModal.classList.add('show'); });
+}
+async function hasRelatedAndroidApp() {
+  if (!isAndroid() || typeof navigator.getInstalledRelatedApps !== 'function') return false;
+  try {
+    var apps = await navigator.getInstalledRelatedApps();
+    return apps.some(function (app) { return app.id === ANDROID_APP_ID; });
+  } catch (e) { return false; }
+}
 window.addEventListener('beforeinstallprompt', function (e) {
-  e.preventDefault(); deferredPrompt = e;
-  if (isStandaloneMode() || localStorage.getItem(KEYS.INSTALLED) === 'true' || wasInstallDismissed()) return;
-  showInstallButton();
+  e.preventDefault();
+  deferredPrompt = e;
+  if (installPwaAction && !isAndroid() && !isStandaloneMode() && !readInstallChoice()) {
+    installPwaAction.textContent = 'تثبيت BranZar الآن';
+  }
 });
 window.addEventListener('appinstalled', function () {
-  try { localStorage.setItem(KEYS.INSTALLED, 'true'); } catch(e){}
-  clearInstallDismissed(); hideInstallButton(); deferredPrompt = null; showToast('✅ تم تثبيت التطبيق بنجاح!'); haptic('heavy');
+  saveInstallChoice('installed');
+  deferredPrompt = null;
+  hideInstallChoice();
+  try { showToast('✅ تم تثبيت BranZar بنجاح'); haptic('heavy'); } catch(e) {}
 });
-function showIOSInstallInstructions() {
-  var modal = document.getElementById('iosInstallModal');
-  if (!modal) {
-    modal = document.createElement('div'); modal.id = 'iosInstallModal'; modal.className = 'pwa-ios-modal';
-    modal.innerHTML = '<div class="pwa-ios-overlay"></div><div class="pwa-ios-sheet"><h3 class="pwa-ios-title">📱 تثبيت التطبيق على iPhone</h3><ol class="pwa-ios-steps"><li><span class="pwa-ios-step-num">1</span><div><strong>اضغط زر المشاركة</strong><span>في شريط Safari السفلي</span></div></li><li><span class="pwa-ios-step-num">2</span><div><strong>اختر "إضافة إلى الشاشة الرئيسية"</strong></div></li><li><span class="pwa-ios-step-num">3</span><div><strong>اضغط "إضافة"</strong></div></li></ol><button id="pwaIosCloseBtn" class="pwa-ios-close">فهمت، شكراً</button></div>';
-    document.body.appendChild(modal);
-    modal.querySelector('.pwa-ios-overlay').addEventListener('click', closeIOSInstructions);
-    document.getElementById('pwaIosCloseBtn').addEventListener('click', closeIOSInstructions);
-  }
-  modal.classList.add('show'); document.body.style.overflow = 'hidden'; haptic('medium');
-}
-function closeIOSInstructions() { var modal = document.getElementById('iosInstallModal'); if (!modal) return; modal.classList.remove('show'); document.body.style.overflow = ''; markInstallDismissed(); hideInstallButton(); }
-document.getElementById('installButtonFloating')?.addEventListener('click', async function () {
-  haptic('medium');
-  if (isStandaloneMode()) { showToast('✅ التطبيق مثبت بالفعل'); hideInstallButton(); return; }
-  if (isIOS() && !deferredPrompt) { showIOSInstallInstructions(); return; }
-  if (deferredPrompt) {
-    try {
-      deferredPrompt.prompt(); var choice = await deferredPrompt.userChoice;
-      if (choice.outcome === 'accepted') { try { localStorage.setItem(KEYS.INSTALLED, 'true'); } catch(e){} showToast('🎉 جاري تثبيت التطبيق...'); hideInstallButton(); }
-      else { markInstallDismissed(); hideInstallButton(); showToast('يمكنك التثبيت لاحقاً'); }
-      deferredPrompt = null;
-    } catch(err) { showToast('تعذر بدء التثبيت'); }
-    return;
-  }
-  if (isFirefox()) { showToast('لتثبيت التطبيق، استخدم Chrome أو Edge'); return; }
-  showToast('التثبيت غير متاح على هذا المتصفح');
+if (installPlayAction) installPlayAction.addEventListener('click', function () {
+  saveInstallChoice('store-opened');
+  hideInstallChoice();
 });
+if (installPwaAction) installPwaAction.addEventListener('click', async function () {
+  if (isIOS() || !deferredPrompt) { showInstallGuide(); return; }
+  try {
+    deferredPrompt.prompt();
+    var choice = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    if (choice && choice.outcome === 'accepted') { saveInstallChoice('installed'); hideInstallChoice(); }
+    else closeInstallChoice('dismissed');
+  } catch (err) { showInstallGuide(); }
+});
+document.getElementById('installChoiceLater')?.addEventListener('click', function () { closeInstallChoice('dismissed'); });
+document.querySelectorAll('[data-install-close]').forEach(function (button) {
+  button.addEventListener('click', function () { closeInstallChoice('dismissed'); });
+});
+(async function initInstallChoice() {
+  if (isStandaloneMode() || readInstallChoice() || isPreviouslyInstalled()) return;
+  if (await hasRelatedAndroidApp()) { saveInstallChoice('installed'); return; }
+  window.setTimeout(showInstallChoice, 650);
+})();
 
 /* ═══ NOTIFICATIONS ═══ */
 var messaging = null;

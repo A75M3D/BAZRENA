@@ -32,12 +32,12 @@ export default async function handler(req, res) {
       <meta property="og:title" content="${title}">
       <meta property="og:description" content="${description}">
       <meta property="og:image" content="${image}">
-      <meta property="og:url" content="https://branzar.vercel.app/?store=${store}">
+      <meta property="og:url" content="https://branzar.com/?store=${store}">
       <meta name="twitter:card" content="summary_large_image">
       <meta name="twitter:title" content="${title}">
       <meta name="twitter:description" content="${description}">
       <meta name="twitter:image" content="${image}">
-      <meta http-equiv="refresh" content="0; url=https://branzar.vercel.app/?store=${store}">
+      <meta http-equiv="refresh" content="0; url=https://branzar.com/?store=${store}">
     </head>
     <body></body>
     </html>

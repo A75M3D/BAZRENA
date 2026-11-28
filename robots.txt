@@ -5,4 +5,4 @@ Disallow: /a.html
 Disallow: /private.html
 Disallow: /api/
 
-Sitemap: https://branzar.vercel.app/sitemap.xml
+Sitemap: https://branzar.com/sitemap.xml

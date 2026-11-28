@@ -2,18 +2,6 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<script>
-(function() {
-  try {
-    var seen = localStorage.getItem('branzar_onboarding_seen');
-    var isOnboarding = location.pathname.indexOf('onboarding') > -1;
-    var hasDeepLink = location.search.indexOf('store=') > -1;
-    if (!seen && !isOnboarding && !hasDeepLink) {
-      window.location.replace('/onboarding.html');
-    }
-  } catch(e) {}
-})();
-</script>
 <meta name="google-site-verification" content="N38dkNl2GIoVU_aebdT6rzukGSIWfnNxMEROUAsEhlc" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FF7A00">
@@ -29,17 +17,17 @@
 <title>BranZar – بران زار | أكبر سوق إلكتروني لأشهر البراندات</title>
 
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://branzar.vercel.app/">
+<meta property="og:url" content="https://branzar.com/">
 <meta property="og:title" content="BranZar | بران زار - أكبر سوق إلكتروني">
 <meta property="og:description" content="🛒🛍️ اكتشف أفضل المتاجر والبراندات السودانية والعالمية في مكان واحد. تسوق الآن.">
-<meta property="og:image" content="https://branzar.vercel.app/b.webp">
+<meta property="og:image" content="https://branzar.com/b.webp">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:site_name" content="BranZar">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BranZar | بران زار - أكبر سوق إلكتروني">
 <meta name="twitter:description" content="🛒🛍️ اكتشف أفضل المتاجر والبراندات السودانية والعالمية في مكان واحد. تسوق الآن.">
-<meta name="twitter:image" content="https://branzar.vercel.app/b.webp">
+<meta name="twitter:image" content="https://branzar.com/b.webp">
 
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/webp" href="/b.webp">
@@ -1054,7 +1042,26 @@ body.theme-dark .currency-badge {
   <svg class="mi mi-xs update-arrow" aria-hidden="true"><use href="#mi-chevron-left"/></svg>
 </button>
 
-<button id="installButtonFloating" class="hidden" title="تثبيت التطبيق"><svg class="mi mi-xs" aria-hidden="true"><use href="#mi-download"/></svg><span>تثبيت التطبيق</span></button>
+<div id="installChoiceModal" class="install-choice-modal" hidden aria-hidden="true">
+  <button type="button" class="install-choice-backdrop" data-install-close aria-label="إغلاق نافذة التثبيت"></button>
+  <section class="install-choice-dialog" role="dialog" aria-modal="true" aria-labelledby="installChoiceTitle" aria-describedby="installChoiceDescription">
+    <button type="button" class="install-choice-close" data-install-close aria-label="إغلاق">×</button>
+    <div class="install-choice-brand"><img src="/b.webp" alt="شعار BranZar" width="76" height="76"></div>
+    <span class="install-choice-kicker" id="installChoiceKicker">تجربة تسوّق أقرب إليك</span>
+    <h2 id="installChoiceTitle">خلّي BranZar أقرب إليك</h2>
+    <p id="installChoiceDescription">ثبّت التطبيق للوصول السريع إلى متاجرك وعروضك المفضلة.</p>
+    <div class="install-choice-actions">
+      <a id="installPlayAction" class="install-choice-primary" href="https://play.google.com/store/apps/details?id=app.vercel.branzar.twa" target="_blank" rel="noopener" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 2.3c-.3.3-.5.8-.5 1.4v16.6c0 .6.2 1.1.5 1.4l9.1-9.7L3.2 2.3zm1.1-.7 10.2 9.2 2.8-3L6.1 1.4C5.4 1 4.7 1.1 4.3 1.6zM4.3 22.4c.4.4 1.1.5 1.8.2l11.2-6.4-2.8-3L4.3 22.4zm15-13.4-3.1-1.8-3.1 3.3 3.1 2.8 3.1-1.8c1.2-.7 1.2-1.8 0-2.5z"/></svg>
+        <span>حمّله من Google Play</span>
+      </a>
+      <button id="installPwaAction" class="install-choice-primary" type="button" hidden>تثبيت BranZar</button>
+      <div id="installPwaGuide" class="install-choice-guide" hidden></div>
+    </div>
+    <button id="installChoiceLater" class="install-choice-later" type="button">متابعة التصفح</button>
+    <p class="install-choice-footnote">التثبيت اختياري — يمكنك متابعة الموقع الآن</p>
+  </section>
+</div>
 
 <div id="notifPermissionBanner" class="hidden" role="dialog">
   <div class="notif-banner-content">

@@ -1909,6 +1909,92 @@ body.theme-dark .bzr-slider-arrow:hover { background: #FF7A00; color: #fff; }
   .update-text-wrap span { font-size: 0.62rem; }
 }
 
+/* ═══ FIRST-VISIT INSTALL CHOICE ═══ */
+.install-choice-modal[hidden] { display: none !important; }
+.install-choice-modal {
+  position: fixed; inset: 0; z-index: 1000001;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; opacity: 0; pointer-events: none;
+  transition: opacity 220ms ease;
+}
+.install-choice-modal.show { opacity: 1; pointer-events: auto; }
+.install-choice-backdrop {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  border: 0; background: rgba(12, 18, 30, 0.68);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.install-choice-dialog {
+  position: relative; z-index: 1; width: min(100%, 440px); max-height: min(90dvh, 760px);
+  overflow: auto; padding: 30px 28px 24px; border-radius: 28px;
+  color: var(--c-text, #1f2937); background: var(--c-surface, #fff);
+  border: 1px solid rgba(255, 122, 0, 0.2);
+  box-shadow: 0 28px 90px rgba(10, 20, 35, 0.34);
+  text-align: center; transform: translateY(14px) scale(.98);
+  transition: transform 260ms cubic-bezier(.22, 1, .36, 1);
+}
+.install-choice-modal.show .install-choice-dialog { transform: translateY(0) scale(1); }
+.install-choice-close {
+  position: absolute; top: 12px; inset-inline-start: 12px; width: 36px; height: 36px;
+  border: 1px solid var(--c-border, #e5e7eb); border-radius: 50%;
+  color: var(--c-text-soft, #64748b); background: var(--c-surface-2, #f8fafc);
+  font: 700 24px/1 'Cairo', sans-serif; cursor: pointer;
+}
+.install-choice-brand {
+  display: grid; place-items: center; width: 92px; height: 92px; margin: 2px auto 16px;
+  border-radius: 28px; background: linear-gradient(145deg, #fff7ed, #ffedd5);
+  box-shadow: 0 12px 28px rgba(255, 122, 0, .18);
+}
+.install-choice-brand img { width: 76px; height: 76px; object-fit: contain; border-radius: 22px; }
+.install-choice-kicker {
+  display: inline-block; padding: 5px 12px; border-radius: 999px;
+  color: #b45309; background: #fff7ed; font-size: .74rem; font-weight: 800;
+}
+.install-choice-dialog h2 { margin: 12px 0 7px; font-size: clamp(1.3rem, 5vw, 1.65rem); font-weight: 900; }
+.install-choice-dialog > p:not(.install-choice-footnote) {
+  margin: 0 auto 20px; max-width: 340px; color: var(--c-text-soft, #64748b);
+  font-size: .9rem; font-weight: 600; line-height: 1.75;
+}
+.install-choice-actions { display: grid; gap: 12px; }
+.install-choice-primary {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 54px; width: 100%; padding: 12px 18px; border: 0; border-radius: 16px;
+  color: #fff; background: linear-gradient(135deg, #ff7a00, #f04f00);
+  box-shadow: 0 10px 24px rgba(255, 105, 0, .27);
+  font: 800 .95rem 'Cairo', sans-serif; text-decoration: none; cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.install-choice-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(255, 105, 0, .34); }
+.install-choice-primary:active { transform: scale(.98); }
+.install-choice-primary svg { width: 22px; height: 22px; fill: currentColor; flex: 0 0 auto; }
+.install-choice-primary[hidden], .install-choice-guide[hidden] { display: none !important; }
+.install-choice-guide {
+  padding: 15px 16px; border: 1px solid var(--c-border, #e2e8f0); border-radius: 16px;
+  background: var(--c-surface-2, #f8fafc); text-align: right; color: var(--c-text, #1f2937);
+}
+.install-choice-guide > strong { display: block; margin-bottom: 8px; font-size: .9rem; font-weight: 900; }
+.install-choice-guide ol { margin: 0; padding-inline-start: 22px; color: var(--c-text-soft, #64748b); font-size: .8rem; font-weight: 600; line-height: 1.8; }
+.install-guide-done {
+  width: 100%; margin-top: 12px; padding: 10px 12px; border: 0; border-radius: 12px;
+  color: #fff; background: #15803d; font: 800 .82rem 'Cairo', sans-serif; cursor: pointer;
+}
+.install-choice-later {
+  display: block; width: 100%; margin-top: 12px; padding: 10px;
+  border: 0; color: var(--c-text-soft, #64748b); background: transparent;
+  font: 700 .84rem 'Cairo', sans-serif; cursor: pointer;
+}
+.install-choice-footnote { margin: 8px 0 0; color: var(--c-text-soft, #94a3b8); font-size: .69rem; font-weight: 600; }
+body.install-choice-open { overflow: hidden; }
+body.theme-dark .install-choice-brand { background: linear-gradient(145deg, #3b2a1b, #503015); }
+body.theme-dark .install-choice-kicker { color: #fdba74; background: #3b2a1b; }
+body.theme-dark .install-choice-backdrop { background: rgba(2, 6, 23, .76); }
+@media (max-width: 520px) {
+  .install-choice-modal { align-items: flex-end; padding: 0; }
+  .install-choice-dialog { width: 100%; max-height: min(90dvh, 760px); padding: 26px 22px calc(20px + var(--safe-bottom, 0px)); border-radius: 26px 26px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .install-choice-modal, .install-choice-dialog, .install-choice-primary { transition: none; }
+}
+
 /* ═══ PWA INSTALL BUTTON ═══ */
 #installButtonFloating {
   position: fixed;
