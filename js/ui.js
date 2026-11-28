@@ -287,7 +287,7 @@ function showInstallGuide() {
 function showInstallChoice() {
   if (!installChoiceModal || isStandaloneMode() || readInstallChoice() || isPreviouslyInstalled()) return;
   if (isAndroid()) {
-    installChoiceDescription.textContent = 'ثبّت تطبيق BranZar الرسمي مباشرة من Google Play — لن نعرض خيار تثبيت PWA على Android.';
+    installChoiceDescription.textContent = 'نزّل تطبيق BranZar الرسمي من Google Play واستمتع بتسوّق أسهل وأسرع.';
     installPlayAction.hidden = false;
     installPwaAction.hidden = true;
   } else {
