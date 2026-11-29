@@ -663,6 +663,27 @@ body.theme-dark .currency-badge {
     </div>
   </section>
 
+<nav id="bzrBottomNav" aria-label="التنقل الرئيسي">
+  <div class="bzr-nav-list">
+    <button class="bzr-nav-item active" data-nav="home" aria-label="الرئيسية"><svg class="mi" aria-hidden="true"><use href="#mi-home"/></svg><span>الرئيسية</span></button>
+   <a class="bzr-nav-item bzr-nav-offers" href="/offers.html" aria-label="الاشتراكات">
+  <span class="bzr-nav-offers-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M2.5 7.5L6 11l6-8.5L18 11l3.5-3.5-1.7 12.2c-.1.7-.7 1.3-1.5 1.3H5.7c-.8 0-1.4-.6-1.5-1.3L2.5 7.5z"/>
+      <circle cx="12" cy="16" r="1.2" fill="#fff" opacity="0.7"/>
+    </svg>
+  </span>
+  <span class="bzr-nav-label">الاشتراكات</span>
+</a>
+    <button class="bzr-nav-item" data-nav="categories" aria-label="الفئات"><svg class="mi" aria-hidden="true"><use href="#mi-grid"/></svg><span>الفئات</span></button>
+    <button class="bzr-nav-item" data-nav="cart" aria-label="السلة">
+      <svg class="mi" aria-hidden="true"><use href="#mi-cart"/></svg>
+      <span>السلة</span>
+      <span class="bzr-nav-badge" id="bottomNavCartBadge" style="display:none;" aria-live="polite">0</span>
+    </button>
+    <button class="bzr-nav-item" data-nav="account" aria-label="حسابي"><svg class="mi" aria-hidden="true"><use href="#mi-person"/></svg><span>حسابي</span></button>
+  </div>
+</nav>
   <section id="stores" class="stores-section">
     <div class="bzr-container">
       <div class="section-header-flex">
@@ -1014,27 +1035,7 @@ body.theme-dark .currency-badge {
 <div id="createStoreModal" class="hidden" style="display:none;" aria-hidden="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<nav id="bzrBottomNav" aria-label="التنقل الرئيسي">
-  <div class="bzr-nav-list">
-    <button class="bzr-nav-item active" data-nav="home" aria-label="الرئيسية"><svg class="mi" aria-hidden="true"><use href="#mi-home"/></svg><span>الرئيسية</span></button>
-   <a class="bzr-nav-item bzr-nav-offers" href="/offers.html" aria-label="الاشتراكات">
-  <span class="bzr-nav-offers-icon" aria-hidden="true">
-    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path d="M2.5 7.5L6 11l6-8.5L18 11l3.5-3.5-1.7 12.2c-.1.7-.7 1.3-1.5 1.3H5.7c-.8 0-1.4-.6-1.5-1.3L2.5 7.5z"/>
-      <circle cx="12" cy="16" r="1.2" fill="#fff" opacity="0.7"/>
-    </svg>
-  </span>
-  <span class="bzr-nav-label">الاشتراكات</span>
-</a>
-    <button class="bzr-nav-item" data-nav="categories" aria-label="الفئات"><svg class="mi" aria-hidden="true"><use href="#mi-grid"/></svg><span>الفئات</span></button>
-    <button class="bzr-nav-item" data-nav="cart" aria-label="السلة">
-      <svg class="mi" aria-hidden="true"><use href="#mi-cart"/></svg>
-      <span>السلة</span>
-      <span class="bzr-nav-badge" id="bottomNavCartBadge" style="display:none;" aria-live="polite">0</span>
-    </button>
-    <button class="bzr-nav-item" data-nav="account" aria-label="حسابي"><svg class="mi" aria-hidden="true"><use href="#mi-person"/></svg><span>حسابي</span></button>
-  </div>
-</nav>
+
 
 <button id="updateAvailableBtn" class="hidden" type="button" aria-label="تحديث التطبيق">
   <div class="update-icon-wrap"><i class="fas fa-cloud-download-alt fa-fallback" aria-hidden="true"></i><svg class="mi mi-sm" aria-hidden="true"><use href="#mi-cloud-download"/></svg></div>
