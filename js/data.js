@@ -433,19 +433,65 @@ async function checkFollowStatusFromServer(storeId) {
 function setupRealtimeStores() { startStoresLiveListener(); }
 function setupRealtimeProducts() { startProductsLiveListener(); }
 
+async function resolveDeepLinkedStore(storeId) {
+  const id = String(storeId || '').trim();
+  if (!id) return null;
+
+  const findInMemory = () => (Array.isArray(stores) ? stores.find((item) => String(getStoreId(item)) === id) : null);
+  const cached = findInMemory();
+  if (cached) return cached;
+
+  // عند فتح الرابط داخل التطبيق قد تسبق التهيئة أول لقطة Firestore، لذلك
+  // نجلب الوثيقة مباشرة بدل انتظار اكتمال قائمة المتاجر بالكامل.
+  try {
+    if (typeof db !== 'undefined' && db && db.collection) {
+      const snapshot = await db.collection('stores').doc(id).get();
+      if (snapshot.exists) {
+        const directStore = Object.assign({ id: snapshot.id }, snapshot.data());
+        if (!Array.isArray(stores)) stores = [];
+        if (!findInMemory()) stores.push(directStore);
+        return directStore;
+      }
+    }
+  } catch (error) {
+    console.warn('[BZR] Direct store deep link lookup failed:', error);
+  }
+
+  // إذا كان الاتصال أو المصادقة ما زالا قيد التهيئة، ننتظر مزامنة القائمة
+  // لفترة قصيرة ثم نعيد المحاولة قبل اعتبار الرابط غير صالح.
+  const retryDelays = [250, 500, 1000, 1500, 2500, 4000];
+  for (const delay of retryDelays) {
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    const store = findInMemory();
+    if (store) return store;
+  }
+  return null;
+}
+
+let deepLinkInProgress = false;
+
 async function handleDeepLink() {
+  if (deepLinkInProgress) return;
+  deepLinkInProgress = true;
   try {
     const params = new URLSearchParams(window.location.search);
-    let storeId = params.get('store'); if (!storeId) return;
-    storeId = decodeURIComponent(storeId).trim();
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    const store = stores.find(item => String(getStoreId(item)) === String(storeId));
-    if (store) {
-      updateMetaTagsForStore(store);
-      try { window.history.replaceState({}, document.title, window.location.origin + window.location.pathname); } catch (error) {}
-      setTimeout(() => openStoreModal(store), 300);
+    const storeId = String(params.get('store') || '').trim();
+    if (!storeId) return;
+
+    const store = await resolveDeepLinkedStore(storeId);
+    if (!store) {
+      console.warn('[BZR] Store deep link not found:', storeId);
+      return;
     }
-  } catch (error) {}
+
+    updateMetaTagsForStore(store);
+    try { window.history.replaceState({}, document.title, window.location.origin + window.location.pathname); } catch (error) {}
+    setTimeout(() => openStoreModal(store), 300);
+  } catch (error) {
+    console.warn('[BZR] Deep link handling failed:', error);
+  } finally {
+    deepLinkInProgress = false;
+  }
 }
 
 function getStoreLocation(store) { return (store?.location && String(store.location).trim()) || ''; }
