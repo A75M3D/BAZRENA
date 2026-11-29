@@ -244,6 +244,13 @@ var installPlayAction = document.getElementById('installPlayAction');
 var installPwaAction = document.getElementById('installPwaAction');
 var installPwaGuide = document.getElementById('installPwaGuide');
 var installCheckRunning = false;
+var PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=app.vercel.branzar.twa';
+// ارفع هذا الرقم عند إصدار تحديث جديد حتى يظهر البانر من جديد للمستخدمين.
+var APP_UPDATE_VERSION = '2026-11-29-1';
+var APP_UPDATE_DISMISSED_KEY = 'bzr_app_update_dismissed_version';
+var APP_UPDATE_LAST_SHOWN_KEY = 'bzr_app_update_last_shown';
+var appStoreUpdateBanner = document.getElementById('appStoreUpdateBanner');
+var appStoreUpdateAction = document.getElementById('appStoreUpdateAction');
 
 function isStandaloneMode() {
   return window.matchMedia('(display-mode: standalone)').matches ||
@@ -292,6 +299,37 @@ async function hasRelatedAndroidApp() {
     return apps.some(function (app) { return app.id === ANDROID_APP_ID; });
   } catch (e) { return false; }
 }
+function getAppUpdateTodayKey() { return new Date().toISOString().slice(0, 10); }
+function isAppUpdateDismissed() {
+  try { return localStorage.getItem(APP_UPDATE_DISMISSED_KEY) === APP_UPDATE_VERSION; } catch (e) { return false; }
+}
+function hideAppStoreUpdateBanner() {
+  if (!appStoreUpdateBanner) return;
+  appStoreUpdateBanner.classList.remove('is-visible');
+  window.setTimeout(function () { appStoreUpdateBanner.hidden = true; }, 220);
+}
+async function initAppStoreUpdateBanner() {
+  if (!appStoreUpdateBanner || !appStoreUpdateAction || !isAndroid() || isAppUpdateDismissed()) return;
+
+  // standalone تعني أن الصفحة تعمل داخل TWA/PWA. وخارجها نستخدم
+  // getInstalledRelatedApps حتى لا يظهر بانر التحديث لمستخدم موقع عادي.
+  var installed = isStandaloneMode() || await hasRelatedAndroidApp();
+  if (!installed || isAppUpdateDismissed()) return;
+
+  var today = getAppUpdateTodayKey();
+  var lastShown = '';
+  try { lastShown = localStorage.getItem(APP_UPDATE_LAST_SHOWN_KEY) || ''; } catch (e) {}
+  if (lastShown === today) return;
+
+  try { localStorage.setItem(APP_UPDATE_LAST_SHOWN_KEY, today); } catch (e) {}
+  appStoreUpdateBanner.hidden = false;
+  requestAnimationFrame(function () { appStoreUpdateBanner.classList.add('is-visible'); });
+}
+if (appStoreUpdateAction) appStoreUpdateAction.addEventListener('click', function () {
+  try { localStorage.setItem(APP_UPDATE_DISMISSED_KEY, APP_UPDATE_VERSION); } catch (e) {}
+  hideAppStoreUpdateBanner();
+  window.setTimeout(function () { window.location.href = PLAY_STORE_URL; }, 80);
+});
 async function checkInstallStatus() {
   if (installCheckRunning || !installWidget || document.visibilityState === 'prerender') return;
   if (isStandaloneMode()) { markInstallComplete(); hideInstallWidget(); return; }
@@ -345,8 +383,13 @@ if (installPwaAction) installPwaAction.addEventListener('click', async function 
   } catch (err) { showInstallGuide(); }
 });
 async function initInstallWidget() { await checkInstallStatus(); }
-if (document.readyState === 'complete') window.setTimeout(initInstallWidget, 1200);
-else window.addEventListener('load', function () { window.setTimeout(initInstallWidget, 1200); }, { once: true });
+if (document.readyState === 'complete') {
+  window.setTimeout(initInstallWidget, 1200);
+  window.setTimeout(initAppStoreUpdateBanner, 1400);
+} else window.addEventListener('load', function () {
+  window.setTimeout(initInstallWidget, 1200);
+  window.setTimeout(initAppStoreUpdateBanner, 1400);
+}, { once: true });
 function refreshInstallStatusOnReturn() {
   if (document.visibilityState !== 'visible') return;
   [0, 500, 1500, 3500, 7000].forEach(function (delay) {
