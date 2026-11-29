@@ -317,15 +317,28 @@ window.addEventListener('appinstalled', function () {
   hideInstallWidget();
   try { showToast('✅ تم تثبيت BranZar بنجاح'); haptic('heavy'); } catch(e) {}
 });
+if (installPlayAction) installPlayAction.addEventListener('click', function () {
+  // فتح متجر Google Play يعني أن المستخدم بدأ التثبيت من الهاتف؛ احفظ اختياره
+  // حتى لا يعود الزر عند الرجوع للموقع أو إعادة فتحه.
+  markInstallComplete();
+  hideInstallWidget();
+});
 if (installPwaAction) installPwaAction.addEventListener('click', async function () {
-  if (isIOS() || !deferredPrompt) { showInstallGuide(); return; }
+  if (isIOS() || !deferredPrompt) {
+    // في iPhone أو Chrome بدون prompt، تظهر التعليمات مرة واحدة فقط.
+    markInstallComplete();
+    showInstallGuide();
+    return;
+  }
   try {
     var promptEvent = deferredPrompt;
     deferredPrompt = null;
     await promptEvent.prompt();
     var choice = await promptEvent.userChoice;
     if (choice && choice.outcome === 'accepted') {
+      markInstallComplete();
       installPwaAction.querySelector('span').textContent = 'جارٍ تثبيت BranZar…';
+      hideInstallWidget();
     } else {
       installPwaAction.querySelector('span').textContent = 'طريقة التثبيت على Chrome';
     }

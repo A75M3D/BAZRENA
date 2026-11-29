@@ -1947,6 +1947,15 @@ body.theme-dark .bzr-slider-arrow:hover { background: #FF7A00; color: #fff; }
 }
 body.theme-dark .install-guide-popover { border-color: rgba(255, 122, 0, .28); }
 @keyframes installGuideIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+/* على الكمبيوتر يظهر زر التثبيت في أعلى الموقع بدل مساحة الهاتف السفلية */
+@media (min-width: 900px) {
+  .install-widget {
+    top: calc(var(--safe-top) + var(--app-bar-h) + 14px);
+    bottom: auto;
+    inset-inline-end: max(24px, calc((100vw - 1400px) / 2 + 24px));
+  }
+}
+
 @media (max-width: 520px) {
   .install-widget { inset-inline-end: 12px; bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 12px); }
   .install-floating-action { min-height: 46px; padding-inline: 16px; font-size: .84rem; }
