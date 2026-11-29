@@ -334,9 +334,15 @@ if (installPwaAction) installPwaAction.addEventListener('click', async function 
 async function initInstallWidget() { await checkInstallStatus(); }
 if (document.readyState === 'complete') window.setTimeout(initInstallWidget, 1200);
 else window.addEventListener('load', function () { window.setTimeout(initInstallWidget, 1200); }, { once: true });
-window.addEventListener('pageshow', function () { window.setTimeout(checkInstallStatus, 350); });
-window.addEventListener('focus', function () { checkInstallStatus(); });
-document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') window.setTimeout(checkInstallStatus, 350); });
+function refreshInstallStatusOnReturn() {
+  if (document.visibilityState !== 'visible') return;
+  [0, 500, 1500, 3500, 7000].forEach(function (delay) {
+    window.setTimeout(checkInstallStatus, delay);
+  });
+}
+window.addEventListener('pageshow', refreshInstallStatusOnReturn);
+window.addEventListener('focus', refreshInstallStatusOnReturn);
+document.addEventListener('visibilitychange', refreshInstallStatusOnReturn);
 
 /* ═══ NOTIFICATIONS ═══ */
 var messaging = null;
