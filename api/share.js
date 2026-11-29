@@ -1,6 +1,8 @@
 // api/share.js
 export default async function handler(req, res) {
-  const url = window.location.origin + '/api/share?store=' + encodeURIComponent(storeId);
+  const { store = '' } = req.query || {};
+  // روابط المتاجر العامة يجب أن تستخدم الدومين الأساسي دائمًا، وليس نطاق المعاينة.
+  const publicStoreUrl = 'https://branzar.com/?store=' + encodeURIComponent(String(store));
   // بيانات افتراضية
   let title = 'BranZar | بران زار - أكبر سوق إلكتروني';
   let description = 'اكتشف أفضل المتاجر والبراندات السودانية والعالمية في مكان واحد. تسوق الآن 🛒🛍️';
@@ -32,12 +34,12 @@ export default async function handler(req, res) {
       <meta property="og:title" content="${title}">
       <meta property="og:description" content="${description}">
       <meta property="og:image" content="${image}">
-      <meta property="og:url" content="https://branzar.com/?store=${store}">
+      <meta property="og:url" content="${publicStoreUrl}">
       <meta name="twitter:card" content="summary_large_image">
       <meta name="twitter:title" content="${title}">
       <meta name="twitter:description" content="${description}">
       <meta name="twitter:image" content="${image}">
-      <meta http-equiv="refresh" content="0; url=https://branzar.com/?store=${store}">
+      <meta http-equiv="refresh" content="0; url=${publicStoreUrl}">
     </head>
     <body></body>
     </html>

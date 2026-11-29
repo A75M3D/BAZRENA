@@ -1204,12 +1204,16 @@ document.getElementById('whatsappOrder')?.addEventListener('click', function () 
 });
 
 /* ═══ SHARE STORE ═══ */
+var BRANZAR_PUBLIC_ORIGIN = 'https://branzar.com';
+function getPublicStoreUrl(storeId) {
+  return BRANZAR_PUBLIC_ORIGIN + '/?store=' + encodeURIComponent(String(storeId));
+}
 function updateMetaTagsForStore(store) {
   if (!store) return;
   var storeName = store.name || 'BranZar';
   var storeDesc = (store.description && String(store.description).trim()) ? store.description : 'اكتشف أفضل المتاجر والبراندات السودانية والعالمية في مكان واحد. تسوق الآن🛒🛍️';
   var storeImage = optimizeCloudinaryUrl(store.cover_url) || optimizeCloudinaryUrl(store.logo_url) || CONFIG.DEFAULT_OG_IMAGE;
-  var storeUrl = window.location.origin + window.location.pathname + '?store=' + encodeURIComponent(String(getStoreId(store)));
+  var storeUrl = getPublicStoreUrl(getStoreId(store));
   var ogTitle = document.querySelector('meta[property="og:title"]'); if (ogTitle) ogTitle.setAttribute('content', storeName + ' | BranZar');
   var ogDesc = document.querySelector('meta[property="og:description"]'); if (ogDesc) ogDesc.setAttribute('content', storeDesc);
   var ogImage = document.querySelector('meta[property="og:image"]'); if (ogImage) ogImage.setAttribute('content', storeImage);
@@ -1224,7 +1228,7 @@ async function shareStore(store) {
   if (!store) return;
   updateMetaTagsForStore(store);
   var storeId = String(getStoreId(store));
-  var url = window.location.origin + window.location.pathname + '?store=' + encodeURIComponent(storeId);
+  var url = getPublicStoreUrl(storeId);
   var shareText = 'اكتشف متجر ' + store.name + ' على BranZar 🛒🛍️\n' + (store.description || 'أفضل المنتجات والبراندات في مكان واحد');
   if (navigator.share) { try { await navigator.share({ title: store.name + ' | BranZar', text: shareText, url: url }); haptic('medium'); return; } catch(err){ if (err && err.name === 'AbortError') return; } }
   try { if (navigator.clipboard) { await navigator.clipboard.writeText(url); showToast('✅ تم نسخ الرابط'); } } catch(err){ showToast('تعذر النسخ'); }
