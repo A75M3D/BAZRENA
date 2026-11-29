@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════════════
-   BranZar Service Worker v9.16.4
-   ✅ v9.16.4: persistent post-load app install action
+   BranZar Service Worker v9.16.5
+   ✅ v9.16.5: refresh cached assets for the daily app update banner
    ═══════════════════════════════════════════════════════════ */
-const SW_VERSION = '9.16.4';
+const SW_VERSION = '9.16.5';
 const CACHE_NAME = `branzar-${SW_VERSION}`;
 const STATIC_CACHE = `${CACHE_NAME}-static`;
 const RUNTIME_CACHE = `${CACHE_NAME}-runtime`;
