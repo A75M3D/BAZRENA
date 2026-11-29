@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════════════
-   BranZar Service Worker v9.16.3
-   ✅ v9.16.3: device-aware first-visit app installation flow
+   BranZar Service Worker v9.16.4
+   ✅ v9.16.4: persistent post-load app install action
    ═══════════════════════════════════════════════════════════ */
-const SW_VERSION = '9.16.3';
+const SW_VERSION = '9.16.4';
 const CACHE_NAME = `branzar-${SW_VERSION}`;
 const STATIC_CACHE = `${CACHE_NAME}-static`;
 const RUNTIME_CACHE = `${CACHE_NAME}-runtime`;

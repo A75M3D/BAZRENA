@@ -1909,202 +1909,51 @@ body.theme-dark .bzr-slider-arrow:hover { background: #FF7A00; color: #fff; }
   .update-text-wrap span { font-size: 0.62rem; }
 }
 
-/* ═══ FIRST-VISIT INSTALL CHOICE ═══ */
-.install-choice-modal[hidden] { display: none !important; }
-.install-choice-modal {
-  position: fixed; inset: 0; z-index: 1000001;
-  display: flex; align-items: center; justify-content: center;
-  padding: 20px; opacity: 0; pointer-events: none;
-  transition: opacity 220ms ease;
+/* ═══ PERSISTENT APP INSTALL ACTION ═══ */
+.install-widget[hidden], .install-floating-action[hidden], .install-guide-popover[hidden] { display: none !important; }
+.install-widget {
+  position: fixed; inset-inline-end: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 14px); z-index: 1001;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+  opacity: 0; transform: translateY(10px); pointer-events: none;
+  transition: opacity 220ms ease, transform 220ms ease;
 }
-.install-choice-modal.show { opacity: 1; pointer-events: auto; }
-.install-choice-backdrop {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  border: 0; background: rgba(12, 18, 30, 0.68);
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-}
-.install-choice-dialog {
-  position: relative; z-index: 1; width: min(100%, 440px); max-height: min(90dvh, 760px);
-  overflow: auto; padding: 30px 28px 24px; border-radius: 28px;
-  color: var(--c-text, #1f2937); background: var(--c-surface, #fff);
-  border: 1px solid rgba(255, 122, 0, 0.2);
-  box-shadow: 0 28px 90px rgba(10, 20, 35, 0.34);
-  text-align: center; transform: translateY(14px) scale(.98);
-  transition: transform 260ms cubic-bezier(.22, 1, .36, 1);
-}
-.install-choice-modal.show .install-choice-dialog { transform: translateY(0) scale(1); }
-.install-choice-close {
-  position: absolute; top: 12px; inset-inline-start: 12px; width: 36px; height: 36px;
-  border: 1px solid var(--c-border, #e5e7eb); border-radius: 50%;
-  color: var(--c-text-soft, #64748b); background: var(--c-surface-2, #f8fafc);
-  font: 700 24px/1 'Cairo', sans-serif; cursor: pointer;
-}
-.install-choice-brand {
-  display: grid; place-items: center; width: 92px; height: 92px; margin: 2px auto 16px;
-  border-radius: 28px; background: linear-gradient(145deg, #fff7ed, #ffedd5);
-  box-shadow: 0 12px 28px rgba(255, 122, 0, .18);
-}
-.install-choice-brand img { width: 76px; height: 76px; object-fit: contain; border-radius: 22px; }
-.install-choice-kicker {
-  display: inline-block; padding: 5px 12px; border-radius: 999px;
-  color: #b45309; background: #fff7ed; font-size: .74rem; font-weight: 800;
-}
-.install-choice-dialog h2 { margin: 12px 0 7px; font-size: clamp(1.3rem, 5vw, 1.65rem); font-weight: 900; }
-.install-choice-dialog > p:not(.install-choice-footnote) {
-  margin: 0 auto 20px; max-width: 340px; color: var(--c-text-soft, #64748b);
-  font-size: .9rem; font-weight: 600; line-height: 1.75;
-}
-.install-choice-actions { display: grid; gap: 12px; }
-.install-choice-primary {
-  display: flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: 54px; width: 100%; padding: 12px 18px; border: 0; border-radius: 16px;
-  color: #fff; background: linear-gradient(135deg, #ff7a00, #f04f00);
-  box-shadow: 0 10px 24px rgba(255, 105, 0, .27);
-  font: 800 .95rem 'Cairo', sans-serif; text-decoration: none; cursor: pointer;
+.install-widget.is-visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.install-floating-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 48px; padding: 0 18px; border: 1px solid rgba(255,255,255,.22); border-radius: 999px;
+  color: #fff; background: linear-gradient(135deg, #ff8614, #f04f00);
+  box-shadow: 0 8px 24px rgba(194, 76, 0, .28), 0 2px 5px rgba(15, 23, 42, .14);
+  font: 800 .88rem 'Cairo', sans-serif; text-decoration: none; cursor: pointer;
+  white-space: nowrap; -webkit-tap-highlight-color: transparent;
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
-.install-choice-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(255, 105, 0, .34); }
-.install-choice-primary:active { transform: scale(.98); }
-.install-choice-primary svg { width: 22px; height: 22px; fill: currentColor; flex: 0 0 auto; }
-.install-choice-primary[hidden], .install-choice-guide[hidden] { display: none !important; }
-.install-choice-guide {
-  padding: 15px 16px; border: 1px solid var(--c-border, #e2e8f0); border-radius: 16px;
-  background: var(--c-surface-2, #f8fafc); text-align: right; color: var(--c-text, #1f2937);
+.install-floating-action:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(194, 76, 0, .34); }
+.install-floating-action:active { transform: scale(.97); }
+.install-floating-action svg { width: 20px; height: 20px; fill: currentColor; flex: 0 0 auto; }
+.install-guide-popover {
+  position: absolute; inset-inline-end: 0; bottom: calc(100% + 8px); width: min(330px, calc(100vw - 32px));
+  padding: 16px 18px; border: 1px solid rgba(255, 122, 0, .2); border-radius: 18px;
+  color: var(--c-text, #1f2937); background: var(--c-surface, #fff);
+  box-shadow: 0 16px 44px rgba(15, 23, 42, .2); text-align: right;
+  animation: installGuideIn 180ms ease-out;
 }
-.install-choice-guide > strong { display: block; margin-bottom: 8px; font-size: .9rem; font-weight: 900; }
-.install-choice-guide ol { margin: 0; padding-inline-start: 22px; color: var(--c-text-soft, #64748b); font-size: .8rem; font-weight: 600; line-height: 1.8; }
-.install-guide-done {
-  width: 100%; margin-top: 12px; padding: 10px 12px; border: 0; border-radius: 12px;
-  color: #fff; background: #15803d; font: 800 .82rem 'Cairo', sans-serif; cursor: pointer;
+.install-guide-popover > strong { display: block; margin-bottom: 8px; padding-inline-end: 26px; font-size: .88rem; font-weight: 900; }
+.install-guide-popover ol { margin: 0; padding-inline-start: 22px; color: var(--c-text-soft, #64748b); font-size: .78rem; font-weight: 600; line-height: 1.8; }
+.install-guide-close {
+  position: absolute; top: 8px; inset-inline-end: 8px; width: 30px; height: 30px;
+  border: 0; border-radius: 50%; color: var(--c-text-soft, #64748b);
+  background: var(--c-surface-2, #f1f5f9); font: 700 20px/1 'Cairo', sans-serif; cursor: pointer;
 }
-.install-choice-later {
-  display: block; width: 100%; margin-top: 12px; padding: 10px;
-  border: 0; color: var(--c-text-soft, #64748b); background: transparent;
-  font: 700 .84rem 'Cairo', sans-serif; cursor: pointer;
-}
-.install-choice-footnote { margin: 8px 0 0; color: var(--c-text-soft, #94a3b8); font-size: .69rem; font-weight: 600; }
-body.install-choice-open { overflow: hidden; }
-body.theme-dark .install-choice-brand { background: linear-gradient(145deg, #3b2a1b, #503015); }
-body.theme-dark .install-choice-kicker { color: #fdba74; background: #3b2a1b; }
-body.theme-dark .install-choice-backdrop { background: rgba(2, 6, 23, .76); }
+body.theme-dark .install-guide-popover { border-color: rgba(255, 122, 0, .28); }
+@keyframes installGuideIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 520px) {
-  .install-choice-modal { align-items: flex-end; padding: 0; }
-  .install-choice-dialog { width: 100%; max-height: min(90dvh, 760px); padding: 26px 22px calc(20px + var(--safe-bottom, 0px)); border-radius: 26px 26px 0 0; }
+  .install-widget { inset-inline-end: 12px; bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 12px); }
+  .install-floating-action { min-height: 46px; padding-inline: 16px; font-size: .84rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .install-choice-modal, .install-choice-dialog, .install-choice-primary { transition: none; }
+  .install-widget, .install-floating-action, .install-guide-popover { transition: none; animation: none; }
 }
-
-/* ═══ PWA INSTALL BUTTON ═══ */
-#installButtonFloating {
-  position: fixed;
-  bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 12px);
-  right: 12px;
-  z-index: 9999;
-  background: linear-gradient(135deg, #1E40AF, #3B82F6);
-  color: #fff;
-  border: none;
-  border-radius: 9999px;
-  padding: 0.7rem 1.2rem;
-  font-family: 'Cairo', sans-serif;
-  font-weight: 800;
-  font-size: 0.85rem;
-  display: flex; align-items: center; gap: 8px;
-  box-shadow: 0 6px 20px -5px rgba(30,64,175,0.6), 0 0 0 0 rgba(59,130,246,0.5);
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-  cursor: pointer; white-space: nowrap;
-  opacity: 0; pointer-events: none;
-  transform: translateY(20px) scale(0.9);
-}
-#installButtonFloating.show {
-  opacity: 1; pointer-events: auto;
-  transform: translateY(0) scale(1);
-  animation: pwaPulse 2.5s ease-in-out infinite;
-}
-#installButtonFloating:active { transform: translateY(0) scale(0.95); }
-#installButtonFloating svg.mi {
-  animation: pwaBounce 2s ease-in-out infinite;
-  width: 16px; height: 16px;
-}
-@keyframes pwaPulse {
-  0%, 100% { box-shadow: 0 6px 20px -5px rgba(30,64,175,0.6), 0 0 0 0 rgba(59,130,246,0.5); }
-  50%      { box-shadow: 0 6px 20px -5px rgba(30,64,175,0.8), 0 0 0 10px rgba(59,130,246,0); }
-}
-@keyframes pwaBounce {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-2px); }
-}
-
-/* ═══ iOS Install Instructions Modal ═══ */
-.pwa-ios-modal {
-  position: fixed; inset: 0; z-index: 10000;
-  display: flex; align-items: flex-end; justify-content: center;
-  opacity: 0; pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-.pwa-ios-modal.show { opacity: 1; pointer-events: auto; }
-.pwa-ios-overlay {
-  position: absolute; inset: 0;
-  background: rgba(15, 23, 42, 0.6);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-.pwa-ios-sheet {
-  position: relative; background: var(--c-surface);
-  border-radius: 24px 24px 0 0;
-  width: 100%; max-width: 500px;
-  padding: 1rem 1.2rem calc(1.5rem + var(--safe-bottom));
-  transform: translateY(100%);
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.pwa-ios-modal.show .pwa-ios-sheet { transform: translateY(0); }
-.pwa-ios-handle {
-  width: 36px; height: 4px; border-radius: 4px;
-  background: var(--c-border);
-  margin: 0 auto 1rem;
-}
-.pwa-ios-title {
-  font-size: 1.15rem; font-weight: 900;
-  color: var(--c-text); margin: 0 0 0.5rem;
-  text-align: center;
-}
-.pwa-ios-desc {
-  font-size: 0.85rem; color: var(--c-text-soft);
-  text-align: center; margin: 0 0 1.5rem;
-  line-height: 1.6; font-weight: 600;
-}
-.pwa-ios-steps { list-style: none; padding: 0; margin: 0 0 1.5rem; }
-.pwa-ios-steps li {
-  display: flex; align-items: center; gap: 12px;
-  padding: 12px; margin-bottom: 8px;
-  background: var(--c-surface-2);
-  border-radius: 14px; border: 1px solid var(--c-border);
-}
-.pwa-ios-step-num {
-  width: 28px; height: 28px; border-radius: 50%;
-  background: linear-gradient(135deg, #FF7A00, #FFA64D);
-  color: #fff;
-  display: flex; align-items: center; justify-content: center;
-  font-weight: 900; font-size: 0.85rem; flex-shrink: 0;
-}
-.pwa-ios-steps li > div {
-  flex: 1; display: flex; flex-direction: column;
-  gap: 2px; text-align: right;
-}
-.pwa-ios-steps li strong { font-size: 0.9rem; font-weight: 800; color: var(--c-text); }
-.pwa-ios-steps li div span { font-size: 0.75rem; color: var(--c-text-soft); font-weight: 600; }
-.pwa-ios-close {
-  width: 100%; padding: 14px;
-  background: linear-gradient(135deg, #FF7A00, #FFA64D);
-  color: #fff; border: none; border-radius: 14px;
-  font-family: 'Cairo', sans-serif;
-  font-weight: 800; font-size: 0.95rem;
-  cursor: pointer;
-  box-shadow: 0 6px 20px -6px rgba(255, 122, 0, 0.7);
-  transition: transform 0.2s;
-}
-.pwa-ios-close:active { transform: scale(0.97); }
-body.theme-dark .pwa-ios-steps li { background: #334155; border-color: #475569; }
 
 /* ═══ NOTIFICATIONS ═══ */
 #notifPermissionBanner {

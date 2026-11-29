@@ -236,15 +236,14 @@ document.getElementById('accountShareAppBtn')?.addEventListener('click', async f
   } catch (e) { showToast('تعذر نسخ الرابط'); }
 });
 
-/* ═══ App install choice: Google Play on Android, PWA on iPhone/desktop ═══ */
+/* ═══ Persistent install action: Google Play on Android, PWA on iPhone/desktop ═══ */
 var deferredPrompt = null;
-var INSTALL_CHOICE_KEY = 'branzar_install_choice_v3';
 var ANDROID_APP_ID = 'app.vercel.branzar.twa';
-var installChoiceModal = document.getElementById('installChoiceModal');
+var installWidget = document.getElementById('installWidget');
 var installPlayAction = document.getElementById('installPlayAction');
 var installPwaAction = document.getElementById('installPwaAction');
 var installPwaGuide = document.getElementById('installPwaGuide');
-var installChoiceDescription = document.getElementById('installChoiceDescription');
+var installCheckRunning = false;
 
 function isStandaloneMode() {
   return window.matchMedia('(display-mode: standalone)').matches ||
@@ -257,51 +256,34 @@ function isIOS() {
   return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 function isAndroid() { return /Android/i.test(navigator.userAgent || ''); }
-function readInstallChoice() { try { return localStorage.getItem(INSTALL_CHOICE_KEY) || ''; } catch(e) { return ''; } }
 function isPreviouslyInstalled() { try { return localStorage.getItem(KEYS.INSTALLED) === 'true'; } catch(e) { return false; } }
-function saveInstallChoice(value) {
-  try { localStorage.setItem(INSTALL_CHOICE_KEY, value); } catch(e) {}
-  if (value === 'installed') { try { localStorage.setItem(KEYS.INSTALLED, 'true'); } catch(e) {} }
-}
-function hideInstallChoice() {
-  if (!installChoiceModal) return;
-  installChoiceModal.classList.remove('show');
-  installChoiceModal.setAttribute('aria-hidden', 'true');
-  document.body.classList.remove('install-choice-open');
-  window.setTimeout(function () { installChoiceModal.hidden = true; }, 220);
-}
-function closeInstallChoice(choice) {
-  saveInstallChoice(choice || 'dismissed');
-  hideInstallChoice();
+function markInstallComplete() { try { localStorage.setItem(KEYS.INSTALLED, 'true'); } catch(e) {} }
+function hideInstallWidget() {
+  if (!installWidget) return;
+  installWidget.classList.remove('is-visible');
+  window.setTimeout(function () { installWidget.hidden = true; }, 240);
 }
 function showInstallGuide() {
   if (!installPwaGuide) return;
   var steps = isIOS()
-    ? '<strong>التثبيت على iPhone / iPad</strong><ol><li>اضغط زر المشاركة في المتصفح.</li><li>اختر «إضافة إلى الشاشة الرئيسية».</li><li>اضغط «إضافة»، ثم افتح BranZar من الأيقونة الجديدة.</li></ol><button type="button" id="installGuideDone" class="install-guide-done">تم، أضفته للشاشة الرئيسية</button>'
-    : '<strong>التثبيت على الكمبيوتر عبر Chrome</strong><ol><li>افتح قائمة Chrome ⋮ أعلى الصفحة.</li><li>اختر «تثبيت BranZar» أو «تثبيت الصفحة كتطبيق».</li><li>وافق على التثبيت؛ ستجد BranZar في التطبيقات.</li></ol><button type="button" id="installGuideDone" class="install-guide-done">تم تثبيت BranZar</button>';
+    ? '<button type="button" class="install-guide-close" aria-label="إغلاق التعليمات">×</button><strong>إضافة BranZar إلى الشاشة الرئيسية</strong><ol><li>اضغط زر المشاركة في Safari.</li><li>اختر «إضافة إلى الشاشة الرئيسية».</li><li>اضغط «إضافة»، ثم افتح BranZar من الأيقونة.</li></ol>'
+    : '<button type="button" class="install-guide-close" aria-label="إغلاق التعليمات">×</button><strong>تثبيت BranZar على Chrome</strong><ol><li>افتح قائمة Chrome ⋮ أعلى الصفحة.</li><li>اختر «تثبيت BranZar» أو «تثبيت الصفحة كتطبيق».</li><li>وافق على التثبيت لفتح BranZar كتطبيق.</li></ol>';
   installPwaGuide.innerHTML = steps;
   installPwaGuide.hidden = false;
-  var done = document.getElementById('installGuideDone');
-  if (done) done.addEventListener('click', function () { saveInstallChoice('installed'); hideInstallChoice(); });
+  installPwaGuide.querySelector('.install-guide-close')?.addEventListener('click', function () { installPwaGuide.hidden = true; });
 }
 function showInstallChoice() {
-  if (!installChoiceModal || isStandaloneMode() || readInstallChoice() || isPreviouslyInstalled()) return;
+  if (!installWidget || isStandaloneMode() || isPreviouslyInstalled()) return;
   if (isAndroid()) {
-    installChoiceDescription.textContent = 'نزّل تطبيق BranZar الرسمي من Google Play واستمتع بتسوّق أسهل وأسرع.';
     installPlayAction.hidden = false;
     installPwaAction.hidden = true;
   } else {
-    installChoiceDescription.textContent = isIOS()
-      ? 'أضف BranZar إلى الشاشة الرئيسية لتفتحه كتطبيق سريع ومريح على iPhone أو iPad.'
-      : 'ثبّت BranZar كتطبيق على جهازك وافتح متاجرك وعروضك مباشرة من سطح المكتب.';
     installPlayAction.hidden = true;
     installPwaAction.hidden = false;
-    installPwaAction.textContent = isIOS() ? 'طريقة التثبيت على iPhone' : (deferredPrompt ? 'تثبيت BranZar الآن' : 'طريقة التثبيت على Chrome');
+    installPwaAction.querySelector('span').textContent = isIOS() ? 'طريقة التثبيت على iPhone' : (deferredPrompt ? 'ثبّت BranZar الآن' : 'ثبّت BranZar');
   }
-  installChoiceModal.hidden = false;
-  installChoiceModal.setAttribute('aria-hidden', 'false');
-  document.body.classList.add('install-choice-open');
-  requestAnimationFrame(function () { installChoiceModal.classList.add('show'); });
+  installWidget.hidden = false;
+  requestAnimationFrame(function () { installWidget.classList.add('is-visible'); });
 }
 async function hasRelatedAndroidApp() {
   if (!isAndroid() || typeof navigator.getInstalledRelatedApps !== 'function') return false;
@@ -310,42 +292,51 @@ async function hasRelatedAndroidApp() {
     return apps.some(function (app) { return app.id === ANDROID_APP_ID; });
   } catch (e) { return false; }
 }
+async function checkInstallStatus() {
+  if (installCheckRunning || !installWidget || document.visibilityState === 'prerender') return;
+  if (isStandaloneMode()) { markInstallComplete(); hideInstallWidget(); return; }
+  if (isPreviouslyInstalled()) { hideInstallWidget(); return; }
+  installCheckRunning = true;
+  try {
+    if (await hasRelatedAndroidApp()) {
+      markInstallComplete();
+      hideInstallWidget();
+      return;
+    }
+    showInstallChoice();
+  } finally { installCheckRunning = false; }
+}
 window.addEventListener('beforeinstallprompt', function (e) {
   e.preventDefault();
   deferredPrompt = e;
-  if (installPwaAction && !isAndroid() && !isStandaloneMode() && !readInstallChoice()) {
-    installPwaAction.textContent = 'تثبيت BranZar الآن';
-  }
+  if (!isAndroid() && !isIOS() && installPwaAction) installPwaAction.querySelector('span').textContent = 'ثبّت BranZar الآن';
 });
 window.addEventListener('appinstalled', function () {
-  saveInstallChoice('installed');
+  markInstallComplete();
   deferredPrompt = null;
-  hideInstallChoice();
+  hideInstallWidget();
   try { showToast('✅ تم تثبيت BranZar بنجاح'); haptic('heavy'); } catch(e) {}
-});
-if (installPlayAction) installPlayAction.addEventListener('click', function () {
-  saveInstallChoice('store-opened');
-  hideInstallChoice();
 });
 if (installPwaAction) installPwaAction.addEventListener('click', async function () {
   if (isIOS() || !deferredPrompt) { showInstallGuide(); return; }
   try {
-    deferredPrompt.prompt();
-    var choice = await deferredPrompt.userChoice;
+    var promptEvent = deferredPrompt;
     deferredPrompt = null;
-    if (choice && choice.outcome === 'accepted') { saveInstallChoice('installed'); hideInstallChoice(); }
-    else closeInstallChoice('dismissed');
+    await promptEvent.prompt();
+    var choice = await promptEvent.userChoice;
+    if (choice && choice.outcome === 'accepted') {
+      installPwaAction.querySelector('span').textContent = 'جارٍ تثبيت BranZar…';
+    } else {
+      installPwaAction.querySelector('span').textContent = 'طريقة التثبيت على Chrome';
+    }
   } catch (err) { showInstallGuide(); }
 });
-document.getElementById('installChoiceLater')?.addEventListener('click', function () { closeInstallChoice('dismissed'); });
-document.querySelectorAll('[data-install-close]').forEach(function (button) {
-  button.addEventListener('click', function () { closeInstallChoice('dismissed'); });
-});
-(async function initInstallChoice() {
-  if (isStandaloneMode() || readInstallChoice() || isPreviouslyInstalled()) return;
-  if (await hasRelatedAndroidApp()) { saveInstallChoice('installed'); return; }
-  window.setTimeout(showInstallChoice, 650);
-})();
+async function initInstallWidget() { await checkInstallStatus(); }
+if (document.readyState === 'complete') window.setTimeout(initInstallWidget, 1200);
+else window.addEventListener('load', function () { window.setTimeout(initInstallWidget, 1200); }, { once: true });
+window.addEventListener('pageshow', function () { window.setTimeout(checkInstallStatus, 350); });
+window.addEventListener('focus', function () { checkInstallStatus(); });
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') window.setTimeout(checkInstallStatus, 350); });
 
 /* ═══ NOTIFICATIONS ═══ */
 var messaging = null;
