@@ -617,24 +617,8 @@ body::after{
         <path class="arrow-head" d="M8 46 L20 60 L32 46" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </div>
-
-    <a href="#" id="googlePlayBtn" class="gp-btn" target="_blank" rel="noopener" aria-label="تحميل التطبيق من Google Play">
-      <svg class="gp-icon" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <defs>
-          <linearGradient id="gpBlue" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00D2FF"/><stop offset="100%" stop-color="#00A0FF"/></linearGradient>
-          <linearGradient id="gpGreen" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00E676"/><stop offset="100%" stop-color="#00B85C"/></linearGradient>
-          <linearGradient id="gpYellow" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFD54F"/><stop offset="100%" stop-color="#FFB300"/></linearGradient>
-          <linearGradient id="gpRed" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FF5252"/><stop offset="100%" stop-color="#E53935"/></linearGradient>
-        </defs>
-        <path fill="url(#gpBlue)" d="M47.5 12.4c-3.9 3.2-6.5 8.1-6.5 14.5v458.2c0 6.4 2.6 11.3 6.5 14.5l.9.7L294 256 47.5 12.4z"/>
-        <path fill="url(#gpGreen)" d="M294 256l62.5-62.5L98.1 9.1c-6.6-3.8-13.7-4.4-20.3-2l216.2 248.9z"/>
-        <path fill="url(#gpYellow)" d="M294 256l62.6 62.5-258.4 146.4c-6.6 2.4-13.8 1.7-20.4-2.1L294 256z"/>
-        <path fill="url(#gpRed)" d="M356.6 193.5l84.8 48c22.3 12.6 22.3 44.3 0 56.9l-84.8 48L293.9 256l62.7-62.5z"/>
-      </svg>
-      <span class="gp-text">
-        <small>GET IT ON</small>
-        <strong>Google Play</strong>
-      </span>
+    <a href="/" class="gp-btn" aria-label="فتح BranZar على الويب">
+      <span class="gp-text"><small>افتح الآن</small><strong>BranZar على الويب</strong></span>
     </a>
 
     <div class="urgency">
@@ -728,15 +712,7 @@ body::after{
 
 <script>
 /* ============================================================
-   🎯 1) رابط تطبيقك على Google Play
-   ============================================================ */
-const GOOGLE_PLAY_URL = "https://play.google.com/store/apps/details?id=app.vercel.branzar.twa";
-// مثال:
-// const GOOGLE_PLAY_URL = "https://play.google.com/store/apps/details?id=com.branzar.app";
-
-
-/* ============================================================
-   🎯 2) رقم واتساب خدمة العملاء (بالصيغة الدولية بدون +)
+   رقم واتساب خدمة العملاء (بالصيغة الدولية بدون +)
    ============================================================ */
 const WHATSAPP_NUMBER = "249908280115";
 // مثال لرقم سوداني: "249912345678"
@@ -756,28 +732,12 @@ const WHATSAPP_MESSAGE = "مرحباً، أرغب بالاستفسار عن تط
 
 
 /* ================== تطبيق الروابط ================== */
-document.getElementById('googlePlayBtn').href = GOOGLE_PLAY_URL;
-
 document.getElementById('whatsappBtn').href =
   "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(WHATSAPP_MESSAGE);
 
 document.getElementById('facebookBtn').href = FACEBOOK_URL;
 
 
-/* ============================================================
-   🖱️ النقر في أي مكان في الصفحة → يفتح Google Play
-   (يُستثنى: أزرار التواصل واتساب/فيسبوك)
-   ============================================================ */
-document.addEventListener('click', function(e){
-  const link = e.target.closest('a');
-
-  // إذا كان الرابط خارجياً حقيقياً (واتساب/فيسبوك) → اتركه يعمل
-  if (link && link.href && !link.href.endsWith('#')) return;
-
-  // غير ذلك → افتح Google Play
-  e.preventDefault();
-  window.open(GOOGLE_PLAY_URL, '_blank', 'noopener');
-}, false);
 </script>
 
 </body>

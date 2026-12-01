@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════════════
-   BranZar Service Worker v9.16.6
-   ✅ v9.16.6: refresh cached assets for the two separate update paths
+   BranZar Service Worker v9.16.7
+   ✅ v9.16.7: unified in-app web update through Service Worker
    ═══════════════════════════════════════════════════════════ */
-const SW_VERSION = '9.16.6';
+const SW_VERSION = '9.16.7';
 const CACHE_NAME = `branzar-${SW_VERSION}`;
 const STATIC_CACHE = `${CACHE_NAME}-static`;
 const RUNTIME_CACHE = `${CACHE_NAME}-runtime`;
