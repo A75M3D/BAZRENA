@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════════════
-   BranZar Service Worker v9.16.7
-   ✅ v9.16.7: unified in-app web update through Service Worker
+   BranZar Service Worker v9.16.8
+   ✅ v9.16.8: cache public developer profile for offline visitors
    ═══════════════════════════════════════════════════════════ */
-const SW_VERSION = '9.16.7';
+const SW_VERSION = '9.16.8';
 const CACHE_NAME = `branzar-${SW_VERSION}`;
 const STATIC_CACHE = `${CACHE_NAME}-static`;
 const RUNTIME_CACHE = `${CACHE_NAME}-runtime`;
@@ -63,7 +63,9 @@ const STATIC_ASSETS = [
   '/js/app.js',
   '/privacy.html',
   '/terms.html',
-  '/about.html'
+  '/about.html',
+  '/dev.html',
+  '/assets/developer-ahmed.webp'
 ];
 
 function shouldBypass(url) {
