@@ -1,0 +1,308 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ═══════════════════════════════════════════════════════
+    // 🔧 دوال مساعدة
+    // ═══════════════════════════════════════════════════════
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuth()
+        && request.auth.token.email == "ahmedm2004stv@gmail.com";
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // 🏪 المالك يعدّل بياناته الأساسية
+    // ═══════════════════════════════════════════════════════
+    function isOwnerUpdatingBasicFields() {
+      return isAuth()
+          && resource.data.owner_uid == request.auth.uid
+          && request.resource.data.diff(resource.data)
+               .affectedKeys()
+               .hasOnly([
+                 'name',
+                 'category',
+                 'categories',
+                 'description',
+                 'whatsapp_number',
+                 'phone_number',
+                 'location',
+                 'logo_url',
+                 'cover_url',
+                 'updated_at',
+                 'last_name_update',
+                 'last_data_update'
+               ]);
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // 👥 دوال المتابعة
+    // ═══════════════════════════════════════════════════════
+    function isNewFollow(storeId) {
+      return isAuth()
+          && !exists(/databases/$(database)/documents/store_follows/$(storeId + '_' + request.auth.uid))
+          && request.resource.data.diff(resource.data)
+               .affectedKeys()
+               .hasOnly(['followers'])
+          && request.resource.data.followers is number
+          && request.resource.data.followers == resource.data.followers + 1;
+    }
+
+    function isUnfollow(storeId) {
+      return isAuth()
+          && exists(/databases/$(database)/documents/store_follows/$(storeId + '_' + request.auth.uid))
+          && request.resource.data.diff(resource.data)
+               .affectedKeys()
+               .hasOnly(['followers'])
+          && request.resource.data.followers is number
+          && request.resource.data.followers == resource.data.followers - 1
+          && request.resource.data.followers >= 0;
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // 🔒 منطق الجهاز
+    // ═══════════════════════════════════════════════════════
+    function devicePath() {
+      return /databases/$(database)/documents/device_registry/$(request.resource.data.device_id);
+    }
+    function deviceRegistryExisting() {
+      let p = devicePath();
+      return exists(p) && get(p).data.owner_uid == request.auth.uid;
+    }
+    function deviceRegistryWillBeCreated() {
+      let p = devicePath();
+      let after = getAfter(p);
+      return after != null
+          && after.data.owner_uid == request.auth.uid
+          && after.data.deviceId == request.resource.data.device_id
+          && after.data.fingerprint == request.resource.data.device_fingerprint;
+    }
+    function deviceValid() {
+      return deviceRegistryExisting() || deviceRegistryWillBeCreated();
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // ✅ التحقق من متجر جديد
+    // ═══════════════════════════════════════════════════════
+    function isValidNewStore() {
+      let d = request.resource.data;
+      return d.name is string
+          && d.name.size() >= 3
+          && d.name.size() <= 60
+          && d.category is string
+          && d.category.size() >= 2
+          && d.category.size() <= 40
+          && d.whatsapp_number is string
+          && d.whatsapp_number.size() >= 9
+          && d.whatsapp_number.size() <= 15
+          && d.owner_uid is string
+          && d.owner_uid == request.auth.uid
+          && d.owner_email is string
+          && d.owner_email == request.auth.token.email
+          && d.logo_url is string
+          && d.cover_url is string
+          && d.location is string
+          && d.location.size() <= 100
+          && d.followers is number
+          && d.followers == 0
+          && d.products_count is number
+          && d.products_count == 0
+          && d.is_verified is bool
+          && d.is_verified == false
+          && d.is_subscribed is bool
+          && d.is_subscribed == false
+          && !('login_password' in d);
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // 📦 المنتجات
+    // ═══════════════════════════════════════════════════════
+    function isValidProduct() {
+      let d = request.resource.data;
+      return d.name is string
+          && d.name.size() >= 1
+          && d.name.size() <= 200
+          && d.store_name is string
+          && d.store_name.size() >= 1
+          && d.store_name.size() <= 100
+          && d.store_id is string
+          && d.store_id.size() >= 1
+          && d.store_id.size() <= 128
+          && d.price is number
+          && d.price > 0;
+    }
+
+    function ownsStore(storeId) {
+      return isAuth()
+          && exists(/databases/$(database)/documents/stores/$(storeId))
+          && get(/databases/$(database)/documents/stores/$(storeId)).data.owner_uid == request.auth.uid;
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // 🆕 فحص كتابة المنتج — للإنشاء (بدون resource.data)
+    // ═══════════════════════════════════════════════════════
+    function isProductCreateAllowed(storeId) {
+      let storeRef = /databases/$(database)/documents/stores/$(storeId);
+      let storeExists = exists(storeRef);
+      let storeData = storeExists ? get(storeRef).data : {};
+      let d = request.resource.data;
+
+      return storeExists
+          && storeData.owner_uid == request.auth.uid
+          && (
+            !('category' in storeData) || storeData.category == null
+            || !('category' in d)
+            || !(d.category is string)
+            || d.category.size() == 0
+            || d.category == storeData.category
+            || storeData.is_subscribed == true
+          );
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // 🆕 فحص كتابة المنتج — للتحديث (يستخدم resource.data)
+    // ═══════════════════════════════════════════════════════
+    function isProductUpdateAllowed(storeId) {
+      let storeRef = /databases/$(database)/documents/stores/$(storeId);
+      let storeExists = exists(storeRef);
+      let storeData = storeExists ? get(storeRef).data : {};
+      let d = request.resource.data;
+      let changed = d.diff(resource.data).affectedKeys();
+
+      return storeExists
+          && storeData.owner_uid == request.auth.uid
+          && (
+            changed.hasOnly(['store_name'])
+            || !('category' in storeData) || storeData.category == null
+            || !('category' in d)
+            || !(d.category is string)
+            || d.category.size() == 0
+            || d.category == storeData.category
+            || storeData.is_subscribed == true
+          );
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // 👥 وثائق المتابعة store_follows
+    // ═══════════════════════════════════════════════════════
+    function isValidFollowDoc() {
+      let d = request.resource.data;
+      return d.storeId is string
+          && d.storeId.size() >= 1
+          && d.storeId.size() <= 128
+          && d.fingerprint is string
+          && d.fingerprint == request.auth.uid
+          && d.fingerprint.size() >= 10
+          && d.fingerprint.size() <= 128;
+    }
+    function matchesFollowDocId(docId) {
+      return docId == request.resource.data.storeId + '_' + request.auth.uid;
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // 🛡️ admin — قراءة فقط
+    // ═══════════════════════════════════════════════════════
+    match /admin/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // 📱 device_registry
+    // ═══════════════════════════════════════════════════════
+    match /device_registry/{docId} {
+      allow read: if true;
+
+      allow create: if isAuth()
+                    && !exists(/databases/$(database)/documents/device_registry/$(docId))
+                    && request.resource.data.owner_uid is string
+                    && request.resource.data.owner_uid == request.auth.uid
+                    && request.resource.data.deviceId is string
+                    && request.resource.data.deviceId.size() >= 10
+                    && request.resource.data.deviceId.size() <= 128
+                    && request.resource.data.fingerprint is string
+                    && request.resource.data.fingerprint.size() >= 16
+                    && request.resource.data.fingerprint.size() <= 128
+                    && request.resource.data.storeId is string
+                    && request.resource.data.storeId.size() >= 1
+                    && request.resource.data.storeId.size() <= 128
+                    && docId == request.resource.data.deviceId;
+
+      allow update, delete: if false;
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // 🏪 stores
+    // ═══════════════════════════════════════════════════════
+    match /stores/{storeId} {
+      allow read: if true;
+
+      allow create: if isAdmin()
+                    || (isAuth() && isValidNewStore());
+
+      allow update: if isAdmin()
+                    || isOwnerUpdatingBasicFields()
+                    || isNewFollow(storeId)
+                    || isUnfollow(storeId);
+
+      allow delete: if isAdmin()
+                    || (isAuth() && resource.data.owner_uid == request.auth.uid);
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // 📦 products — فصل create و update
+    // ═══════════════════════════════════════════════════════
+    match /products/{productId} {
+      allow read: if true;
+
+      allow create: if isAdmin()
+                    || (isAuth()
+                        && isValidProduct()
+                        && isProductCreateAllowed(request.resource.data.store_id));
+
+      allow update: if isAdmin()
+                    || (isAuth()
+                        && isValidProduct()
+                        && isProductUpdateAllowed(request.resource.data.store_id));
+
+      allow delete: if isAdmin()
+                    || (isAuth()
+                        && resource.data.store_id is string
+                        && ownsStore(resource.data.store_id));
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // 👥 store_follows
+    // ═══════════════════════════════════════════════════════
+    match /store_follows/{followDocId} {
+      allow read: if true;
+
+      allow create: if isAuth()
+                    && isValidFollowDoc()
+                    && matchesFollowDocId(followDocId);
+
+      allow update: if false;
+
+      allow delete: if isAuth()
+                    && resource.data.fingerprint == request.auth.uid;
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // 📂 categories
+    // ═══════════════════════════════════════════════════════
+    match /categories/{catId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // 🚫 رفض كل ما لم يُذكر
+    // ═══════════════════════════════════════════════════════
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

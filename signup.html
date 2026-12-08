@@ -1799,16 +1799,7 @@ $('submitBtn').addEventListener('click', async()=>{
         try{ await createdUser.delete(); }catch(e){}
         throw new Error('store_name_exists');
       }
-      // Public/direct numbers are checked against public store records. Private mediation
-      // contacts are intentionally not queried from the browser; use a trusted backend
-      // callable function if global uniqueness checking is required for private numbers.
-      if (state.contactMode === 'direct') {
-        const wChk = await db.collection(STORES).where('whatsapp_number','==',whatsappFull).limit(1).get();
-        if(!wChk.empty){
-          try{ await createdUser.delete(); }catch(e){}
-          throw new Error('whatsapp_exists');
-        }
-      }
+      // WhatsApp/phone numbers are contact channels, not unique account identifiers.
 
       // ── Step 4: Write store ──
       const now = Date.now();
@@ -1905,7 +1896,6 @@ $('submitBtn').addEventListener('click', async()=>{
     doneProgress();
     let msg = 'تعذر إنشاء المتجر — حاول مرة أخرى';
     if (outcomeData.message === 'store_name_exists') msg = 'اسم المتجر مستخدم بالفعل';
-    else if (outcomeData.message === 'whatsapp_exists') msg = 'رقم الواتساب مستخدم بالفعل';
     else if (outcomeData.code) msg = mapFbError(outcomeData);
     const el = $('registerError');
     el.textContent = '❌ ' + msg;
