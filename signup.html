@@ -626,7 +626,7 @@ input,textarea,select{outline:none}
     <h2 class="gate-title">تفقد بريدك الإلكتروني</h2>
     <p class="gate-text">أرسلنا رابط التحقق إلى</p>
     <div style="text-align:center;margin-bottom:18px;"><span class="gate-email-badge" id="waitingEmail">—</span></div>
-    <div class="gate-info-note"><i class="fas fa-info-circle"></i><span>اضغط على الرابط في البريد لتفعيل حسابك. بعد التحقق ستُوجّه لصفحة تسجيل الدخول.</span></div>
+    <div class="gate-info-note"><i class="fas fa-info-circle"></i><span>لن يُنشأ المتجر أو يظهر في المنصة إلا بعد تأكيد بريدك. بعد التأكيد سنحفظ بيانات المتجر ثم نوجّهك لتسجيل الدخول.</span></div>
     <div class="gate-spinner"></div>
     <div class="gate-steps" id="waitingSteps">بانتظار تأكيد البريد...</div>
     <div style="margin-top:22px;display:flex;flex-direction:column;gap:8px;">
@@ -640,7 +640,7 @@ input,textarea,select{outline:none}
 <div id="gateVerified" class="gate-overlay hidden">
   <div class="gate-card">
     <div class="gate-icon success"><i class="fas fa-check-circle"></i></div>
-    <h2 class="gate-title">تم تفعيل حسابك! 🎉</h2>
+    <h2 class="gate-title">تم تأكيد بريدك وإنشاء متجرك!</h2>
     <p class="gate-text">جارٍ توجيهك لتسجيل الدخول...</p>
     <div class="gate-spinner"></div>
     <div class="gate-steps" id="verifiedSteps">لحظة من فضلك...</div>
@@ -651,7 +651,7 @@ input,textarea,select{outline:none}
 <div id="gateError" class="gate-overlay hidden">
   <div class="gate-card">
     <div class="gate-icon danger"><i class="fas fa-exclamation-triangle"></i></div>
-    <h2 class="gate-title">حدث خطأ مؤقت</h2>
+    <h2 class="gate-title">تعذر إكمال التسجيل</h2>
     <p class="gate-text" id="errorReason">تعذّر إتمام العملية.</p>
     <button id="retryCheckBtn" class="gate-btn gate-btn-primary"><i class="fas fa-redo"></i><span>إعادة المحاولة</span></button>
     <a href="index.html" class="gate-btn gate-btn-secondary"><i class="fas fa-home"></i><span>العودة للرئيسية</span></a>
@@ -925,7 +925,7 @@ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
 
 const STORES = 'stores';
 const DEVICES = 'device_registry';
-const PRIVATE_CONTACTS = 'store_private_contacts'; // Admin-only Firestore collection; never expose in public store queries.
+const PRIVATE_CONTACTS = 'private_contacts'; // Must match the protected Firestore rules collection.
 // Fixed BranZar platform support WhatsApp (digits only; search for PLATFORM_WHATSAPP_E164 to find this setting).
 const PLATFORM_WHATSAPP_E164 = '249908280115';
 const CATEGORIES = 'categories';
@@ -933,6 +933,8 @@ const CLOUDINARY_CLOUD_NAME = 'n4qu1xfh';
 const CLOUDINARY_UPLOAD_PRESET = 'branzar_unsigned';
 const RESEND_COOLDOWN_MS = 60*1000;
 const IGNITION_DURATION_MS = 5000;
+const PENDING_REGISTRATION_PREFIX = 'bzr_pending_registration:';
+const PENDING_REGISTRATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 // ═══════════════════════════════════════════════════════════
 // 🌍 Countries (Sudan first = default)
@@ -1023,7 +1025,8 @@ const DEFAULT_CATEGORIES = [
 const state = {
   selectedCategory:null, contactMode:'direct',
   coverUrl:null, logoUrl:null, submitting:false, alreadyRegistered:false,
-  pendingUser:null, pendingEmail:null, pendingStoreId:null,
+  pendingUser:null, pendingEmail:null, pendingStoreId:null, pendingDraft:null,
+  finishingRegistration:false, verifiedRegistrationRetry:false,
   pollTimer:null, lastResendAt:0,
   allCategories: [], categoriesUnsub: null,
   categoriesLoaded: false, categoriesSeeded: false,
@@ -1160,11 +1163,50 @@ function mapFbError(err){
     'auth/weak-password':'كلمة المرور ضعيفة (6 أحرف على الأقل)',
     'auth/network-request-failed':'تحقق من اتصالك بالإنترنت',
     'auth/too-many-requests':'طلبات كثيرة، حاول لاحقاً',
-    'auth/operation-not-allowed':'طريقة التسجيل معطّلة',
-    'permission-denied':'لا تملك صلاحية تنفيذ هذه العملية',
+    'auth/operation-not-allowed':'طريقة التسجيل غير مفعّلة في إعدادات Firebase Authentication',
+    'auth/invalid-credential':'بيانات تسجيل الدخول غير صحيحة',
+    'auth/invalid-action-code':'رابط التأكيد غير صالح أو استُخدم من قبل',
+    'auth/expired-action-code':'انتهت صلاحية رابط التأكيد؛ أرسل رابطًا جديدًا',
+    'auth/quota-exceeded':'تجاوز المشروع حد إرسال رسائل التحقق',
+    'permission-denied':'رفضت قواعد Firestore العملية',
+    'firestore/permission-denied':'رفضت قواعد Firestore العملية',
     'unavailable':'الخدمة غير متاحة مؤقتاً'
   };
   return m[c] || (err&&err.message) || 'حدث خطأ غير متوقع';
+}
+
+function pendingRegistrationKey(uid){ return PENDING_REGISTRATION_PREFIX + String(uid || ''); }
+function savePendingRegistrationDraft(uid,draft){
+  if(!uid||!draft)return false;
+  const record={...draft,owner_uid:uid,saved_at:Date.now()};
+  try{ localStorage.setItem(pendingRegistrationKey(uid),JSON.stringify(record)); return true; }
+  catch(err){ console.warn('[Register] Could not persist draft locally:',err&&err.name); return false; }
+}
+function loadPendingRegistrationDraft(uid){
+  if(!uid)return null;
+  try{
+    const raw=localStorage.getItem(pendingRegistrationKey(uid));
+    if(!raw)return null;
+    const draft=JSON.parse(raw);
+    if(!draft||draft.owner_uid!==uid||!draft.saved_at||Date.now()-draft.saved_at>PENDING_REGISTRATION_TTL_MS){
+      localStorage.removeItem(pendingRegistrationKey(uid));
+      return null;
+    }
+    return draft;
+  }catch(err){ console.warn('[Register] Could not read local draft:',err&&err.name); return null; }
+}
+function clearPendingRegistrationDraft(uid){
+  if(!uid)return;
+  try{localStorage.removeItem(pendingRegistrationKey(uid));}catch(err){console.warn('[Register] Could not clear local draft:',err&&err.name);}
+}
+function registrationErrorMessage(err,stage){
+  const code=String(err&&err.code||'unknown');
+  if(err&&err.message==='store_name_exists')return 'اسم المتجر مستخدم بالفعل. اختر اسمًا آخر.';
+  if(err&&err.message==='pending_registration_draft_missing')return 'تم تأكيد الحساب، لكن مسودة بيانات المتجر غير موجودة على هذا الجهاز. ارجع إلى الجهاز والمتصفح اللذين بدأت منهما التسجيل.';
+  if(code==='permission-denied'||code==='PERMISSION_DENIED'||code==='firestore/permission-denied'){
+    return 'رفضت قواعد Firestore العملية في مرحلة «'+stage+'» (الرمز: '+code+'). لم تُحفظ دفعة المتجر. تحقّق من نشر firestore.rules وتطابق contact_mode، ومسار private_contacts، وowner_uid/owner_email، وأن رمز المستخدم يحمل email_verified=true.';
+  }
+  return mapFbError(err)+' — المرحلة: '+stage+' — رمز Firebase: '+code;
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -1721,12 +1763,13 @@ function validateForm(){
   let ok=true, first=null;
   const name=sanitize($('storeName').value);
   if(name.length<3||name.length>60){showErr('nameError');setFieldState('nameWrap','error');ok=false;first=first||'storeName';}else{hideErr('nameError');setFieldState('nameWrap','valid');}
-  if(!state.selectedCategory){showErr('catError');ok=false;first=first||'catsGrid';}else hideErr('catError');
+  const categoryName=String(state.selectedCategory||'').trim();
+  if(categoryName.length<2||categoryName.length>40){showErr('catError');ok=false;first=first||'catsGrid';}else hideErr('catError');
   const loc=sanitize($('locationInput').value).replace(/\s*-\s*$/,'').trim();
-  if(loc.length<3){showErr('locationError');setFieldState('locationWrap','error');ok=false;first=first||'locationInput';}else{hideErr('locationError');setFieldState('locationWrap','valid');}
+  if(loc.length<3||loc.length>100){showErr('locationError');setFieldState('locationWrap','error');ok=false;first=first||'locationInput';}else{hideErr('locationError');setFieldState('locationWrap','valid');}
   const waLocal = sanitizeLocalDigits($('whatsapp').value);
   const waCodeDigits = state.countryCode.replace(/\D/g,'').length;
-  if (waLocal.length < 6 || (waCodeDigits + waLocal.length) > 15) {
+  if ((waCodeDigits + waLocal.length) < 9 || (waCodeDigits + waLocal.length) > 15) {
     showErr('waError');setFieldState('waWrap','error');ok=false;first=first||'whatsapp';
   } else { hideErr('waError');setFieldState('waWrap','valid'); }
   const phoneLocal = sanitizeLocalDigits($('phone').value);
@@ -1746,6 +1789,116 @@ function validateForm(){
   if(!$('termsCheck').checked){showErr('termsError');ok=false;first=first||'termsCheck';}else hideErr('termsError');
   if(first){const el=$(first);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});haptic('heavy');}
   return ok;
+}
+
+async function finishVerifiedRegistration(user,draft){
+  if(state.finishingRegistration)return false;
+  state.finishingRegistration=true;
+  let stage='استعادة مسودة المتجر';
+  try{
+    draft=draft||state.pendingDraft||loadPendingRegistrationDraft(user&&user.uid);
+    if(!draft)throw Object.assign(new Error('pending_registration_draft_missing'),{code:'registration/draft-missing'});
+    state.pendingDraft=draft;
+    state.pendingUser=user;
+    state.pendingEmail=user.email||state.pendingEmail||'';
+
+    stage='إعادة تحميل حالة تأكيد البريد';
+    await user.reload();
+    if(!user.emailVerified){
+      const steps=$('waitingSteps');
+      if(steps)steps.textContent='لم يؤكد Firebase البريد بعد؛ لم يُنشأ أي متجر.';
+      showGate('gateWaiting');
+      return false;
+    }
+
+    stage='تحديث رمز Firebase بعد تأكيد البريد';
+    await user.getIdToken(true);
+
+    if(!draft.store_id){draft.store_id=db.collection(STORES).doc().id;savePendingRegistrationDraft(user.uid,draft);}
+    const storeId=draft.store_id;
+    const storeRef=db.collection(STORES).doc(storeId);
+    stage='فحص سجل المتجر السابق';
+    const existing=await storeRef.get();
+    if(existing.exists){
+      if(existing.data().owner_uid!==user.uid)throw Object.assign(new Error('store_id_collision'),{code:'registration/store-id-collision'});
+      state.pendingStoreId=storeId;
+      clearPendingRegistrationDraft(user.uid);
+      state.pendingDraft=null;
+      try{await auth.signOut();}catch(signOutError){console.warn('[Register] Sign-out after existing store failed:',signOutError&&signOutError.code);}
+      window.location.replace('a.html?registered=1&email='+encodeURIComponent(state.pendingEmail));
+      return true;
+    }
+
+    stage='التحقق من عدم تكرار اسم المتجر';
+    const nameCheck=await db.collection(STORES).where('name','==',draft.name).limit(1).get();
+    if(!nameCheck.empty)throw Object.assign(new Error('store_name_exists'),{code:'registration/store-name-exists'});
+
+    const createdAt=draft.created_at||Date.now();
+    const isPlatformMode=draft.contact_mode==='platform';
+    const fingerprint='store:'+storeId;
+    const storeData={
+      name:draft.name, category:draft.category, categories:[],
+      description:draft.description||'', location:draft.location||'',
+      contact_mode:isPlatformMode?'platform':'seller',
+      whatsapp_number:isPlatformMode?'':(draft.whatsapp_number||''),
+      whatsapp_country_code:isPlatformMode?'':(draft.whatsapp_country_code||''),
+      whatsapp_local:isPlatformMode?'':(draft.whatsapp_local||''),
+      phone_number:isPlatformMode?'':(draft.phone_number||''),
+      phone_country_code:(!isPlatformMode&&draft.phone_number)?(draft.phone_country_code||''):'',
+      phone_local:isPlatformMode?'':(draft.phone_local||''),
+      logo_url:draft.logo_url||'', cover_url:draft.cover_url||'',
+      owner_uid:user.uid, owner_email:user.email||state.pendingEmail,
+      email_verified:true,
+      followers:0, products_count:0,
+      is_verified:false, is_subscribed:false,
+      device_fingerprint:fingerprint, device_id:storeId,
+      created_at:createdAt, updated_at:Date.now()
+    };
+    const deviceData={
+      storeId:storeId, deviceId:storeId,
+      owner_uid:user.uid, owner_email:user.email||state.pendingEmail,
+      fingerprint:fingerprint,
+      registeredAt:firebase.firestore.FieldValue.serverTimestamp()
+    };
+    const batch=db.batch();
+    batch.set(db.collection(DEVICES).doc(storeId),deviceData);
+    batch.set(storeRef,storeData);
+    if(isPlatformMode){
+      const source=draft.private_contact||{};
+      batch.set(db.collection(PRIVATE_CONTACTS).doc(storeId),{
+        store_id:storeId, store_name:draft.name,
+        owner_uid:user.uid,
+        whatsapp_number:source.whatsapp_number||'',
+        whatsapp_country_code:source.whatsapp_country_code||'',
+        whatsapp_local:source.whatsapp_local||'',
+        phone_number:source.phone_number||'',
+        phone_country_code:source.phone_country_code||'',
+        phone_local:source.phone_local||'',
+        created_at:createdAt, updated_at:Date.now()
+      });
+    }
+
+    stage=isPlatformMode?'حفظ المتجر وبيانات الاتصال الخاصة في Firestore':'حفظ المتجر في Firestore';
+    await batch.commit();
+    state.pendingStoreId=storeId;
+    clearPendingRegistrationDraft(user.uid);
+    state.pendingDraft=null;
+    state.verifiedRegistrationRetry=false;
+    const verifiedEmail=user.email||state.pendingEmail||'';
+    try{await auth.signOut();}catch(signOutError){console.warn('[Register] Sign-out after registration failed:',signOutError&&signOutError.code);}
+    showGate('gateVerified');
+    window.location.replace('a.html?registered=1&email='+encodeURIComponent(verifiedEmail));
+    return true;
+  }catch(err){
+    console.error('[Register:finalize-after-verification]',{stage:stage,code:err&&err.code,message:err&&err.message});
+    const reason=$('errorReason');
+    if(reason)reason.textContent=registrationErrorMessage(err,stage);
+    const retry=$('retryCheckBtn');
+    if(retry){retry.innerHTML='<i class="fas fa-redo"></i><span>إعادة محاولة حفظ المتجر</span>';}
+    state.verifiedRegistrationRetry=true;
+    showGate('gateError');
+    return false;
+  }finally{state.finishingRegistration=false;}
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -1782,132 +1935,62 @@ $('submitBtn').addEventListener('click', async()=>{
   const animStart = Date.now();
   playIgnitionAnimation();
 
-  let createdUser = null;
-  let outcome = null;       // 'success' | 'error'
-  let outcomeData = null;
-  let registerStage = 'تهيئة العملية';
+  let createdUser=null;
+  let outcome=null;
+  let outcomeData=null;
+  let registerStage='تهيئة العملية';
+  const isPlatformMode=state.contactMode==='platform';
+  const draft={
+    name:storeName,category:category,description:description,location:location,
+    contact_mode:isPlatformMode?'platform':'seller',
+    whatsapp_number:isPlatformMode?'':whatsappFull,
+    whatsapp_country_code:isPlatformMode?'':waCode,
+    whatsapp_local:isPlatformMode?'':waLocal,
+    phone_number:isPlatformMode?'':phoneFull,
+    phone_country_code:(!isPlatformMode&&phoneLocal)?phCode:'',
+    phone_local:isPlatformMode?'':phoneLocal,
+    logo_url:state.logoUrl||'',cover_url:state.coverUrl||'',
+    created_at:Date.now(),
+    private_contact:isPlatformMode?{
+      whatsapp_number:whatsappFull,whatsapp_country_code:waCode,whatsapp_local:waLocal,
+      phone_number:phoneFull,phone_country_code:phoneLocal?phCode:'',phone_local:phoneLocal
+    }:null
+  };
 
-  try {
-    // ── Step 1: Create account ──
-      registerStage = 'إنشاء حساب Firebase';
-      setButtonLoading(btn,true,'جارٍ إنشاء الحساب...','<i class="fas fa-rocket"></i><span>إنشاء المتجر الآن</span>');
-      const cred = await auth.createUserWithEmailAndPassword(email, password);
-      createdUser = cred.user;
+  try{
+    registerStage='فحص اسم المتجر قبل إنشاء الحساب';
+    const nameCheck=await db.collection(STORES).where('name','==',storeName).limit(1).get();
+    if(!nameCheck.empty)throw Object.assign(new Error('store_name_exists'),{code:'registration/store-name-exists'});
 
-      // ── Step 3: Uniqueness checks ──
-      registerStage = 'فحص اسم المتجر';
-      setButtonLoading(btn,true,'جارٍ التحقق من البيانات...','<i class="fas fa-rocket"></i><span>إنشاء المتجر الآن</span>');
-      const nChk = await db.collection(STORES).where('name','==',storeName).limit(1).get();
-      if(!nChk.empty){
-        try{ await createdUser.delete(); }catch(e){}
-        throw new Error('store_name_exists');
-      }
-      // WhatsApp/phone numbers are contact channels, not unique account identifiers.
+    registerStage='إنشاء حساب Firebase';
+    setButtonLoading(btn,true,'جارٍ إنشاء الحساب...','<i class="fas fa-rocket"></i><span>إنشاء المتجر الآن</span>');
+    const cred=await auth.createUserWithEmailAndPassword(email,password);
+    createdUser=cred.user;
+    state.pendingUser=createdUser;
+    state.pendingEmail=email;
+    state.pendingDraft=draft;
+    draft.store_id=db.collection(STORES).doc().id;
+    savePendingRegistrationDraft(createdUser.uid,draft);
 
-      // ── Step 4: Write store ──
-      const now = Date.now();
-      const storeRef = db.collection(STORES).doc();
-      // Compatibility record required by the existing Firestore rules.
-      // It is unique per store creation and is never used to block a phone.
-      const registrationId = storeRef.id;
-
-      const isPlatformMode = state.contactMode === 'platform';
-      const storeData = {
-        name: storeName, category: category, categories: [],
-        description: description, location: location,
-        // In platform mode the seller's number must NEVER enter the public store document.
-        contact_mode: state.contactMode,
-        whatsapp_number: isPlatformMode ? '' : whatsappFull,
-        whatsapp_country_code: isPlatformMode ? '' : waCode,
-        whatsapp_local: isPlatformMode ? '' : waLocal,
-        phone_number: isPlatformMode ? '' : phoneFull,
-        phone_country_code: (!isPlatformMode && phoneLocal) ? phCode : '',
-        phone_local: isPlatformMode ? '' : phoneLocal,
-        logo_url: state.logoUrl || '', cover_url: state.coverUrl || '',
-        owner_uid: createdUser.uid, owner_email: email,
-        followers: 0, products_count: 0,
-        is_verified: false, is_subscribed: false,
-        device_fingerprint: 'store:' + registrationId,
-        device_id: registrationId,
-        created_at: now, updated_at: now
-      };
-      const deviceData = {
-        storeId: storeRef.id, deviceId: registrationId,
-        owner_uid: createdUser.uid, owner_email: email,
-        fingerprint: 'store:' + registrationId,
-        registeredAt: firebase.firestore.FieldValue.serverTimestamp()
-      };
-
-      const privateContactData = isPlatformMode ? {
-        store_id: storeRef.id,
-        store_name: storeName,
-        owner_uid: createdUser.uid,
-        whatsapp_number: whatsappFull,
-        whatsapp_country_code: waCode,
-        whatsapp_local: waLocal,
-        phone_number: phoneFull,
-        phone_country_code: phoneLocal ? phCode : '',
-        phone_local: phoneLocal,
-        created_at: now,
-        updated_at: now
-      } : null;
-      setButtonLoading(btn,true,'جارٍ إنشاء المتجر...','<i class="fas fa-rocket"></i><span>إنشاء المتجر الآن</span>');
-      const batch = db.batch();
-      batch.set(db.collection(DEVICES).doc(registrationId), deviceData);
-      batch.set(storeRef, storeData);
-      if (privateContactData) {
-        // This separate collection must be protected by admin-only read rules.
-        batch.set(db.collection(PRIVATE_CONTACTS).doc(storeRef.id), privateContactData);
-      }
-      registerStage = isPlatformMode
-        ? 'حفظ المتجر وواتساب المنصة في Firestore'
-        : 'حفظ المتجر في Firestore';
-      try { await batch.commit(); }
-      catch(bErr){
-        try{ await createdUser.delete(); }catch(e){}
-        throw bErr;
-      }
-
-      state.pendingStoreId = storeRef.id;
-
-      // ── Step 5: Send verification ──
-      registerStage = 'إرسال رسالة تأكيد البريد';
-      setButtonLoading(btn,true,'جارٍ إرسال رابط التحقق...','<i class="fas fa-rocket"></i><span>إنشاء المتجر الآن</span>');
-      const acs = { url: window.location.origin + window.location.pathname + '?verified=1', handleCodeInApp: false };
-      let sent = false;
-      try {
-        await createdUser.sendEmailVerification(acs);
-        sent = true;
-      } catch(e) {
-        // If the custom continue URL is not authorized in Firebase, retry with Firebase's default handler.
-        console.warn('[sendEmailVerification:custom-url]', e);
-        try {
-          await createdUser.sendEmailVerification();
-          sent = true;
-        } catch(fallbackError) {
-          console.error('[sendEmailVerification:default]', fallbackError);
-        }
-      }
-
-      state.pendingUser = createdUser;
-      state.pendingEmail = email;
-      state.lastResendAt = sent ? Date.now() : 0;
-
-      outcome = 'success';
-      outcomeData = { sent: sent, email: email };
-  } catch(err) {
-    console.error('[Register]', {
-      stage: registerStage,
-      code: err && err.code,
-      message: err && err.message,
-      name: err && err.name,
-      error: err
-    });
-    outcome = 'error';
-    outcomeData = Object.assign(err || new Error('registration_failed'), {
-      registrationStage: registerStage
-    });
-    if (createdUser) { try { await createdUser.delete(); } catch(e){} }
+    registerStage='إرسال رسالة تأكيد البريد';
+    setButtonLoading(btn,true,'جارٍ إرسال رابط التحقق...','<i class="fas fa-rocket"></i><span>إنشاء المتجر الآن</span>');
+    const actionSettings={url:window.location.origin+window.location.pathname+'?verified=1',handleCodeInApp:false};
+    let sent=false,sendError=null;
+    try{await createdUser.sendEmailVerification(actionSettings);sent=true;}
+    catch(firstError){
+      console.warn('[sendEmailVerification:custom-url]',{code:firstError&&firstError.code,message:firstError&&firstError.message});
+      sendError=firstError;
+      try{await createdUser.sendEmailVerification();sent=true;sendError=null;}
+      catch(fallbackError){sendError=fallbackError;console.error('[sendEmailVerification:default]',{code:fallbackError&&fallbackError.code,message:fallbackError&&fallbackError.message});}
+    }
+    state.lastResendAt=sent?Date.now():0;
+    outcome='success';
+    outcomeData={sent:sent,email:email,sendError:sendError};
+  }catch(err){
+    console.error('[Register]',{stage:registerStage,code:err&&err.code,message:err&&err.message,name:err&&err.name});
+    outcome='error';
+    outcomeData=Object.assign(err||new Error('registration_failed'),{registrationStage:registerStage});
+    // Keep a successfully created Auth user: the user may need to resend verification or retry Firestore.
   }
 
   // ═══ WAIT FOR ANIMATION TO COMPLETE ═══
@@ -1920,12 +2003,7 @@ $('submitBtn').addEventListener('click', async()=>{
 
   if (outcome === 'error') {
     doneProgress();
-    let msg = 'تعذر إنشاء المتجر — حاول مرة أخرى';
-    if (outcomeData.message === 'store_name_exists') msg = 'اسم المتجر مستخدم بالفعل';
-    else if (outcomeData.code) msg = mapFbError(outcomeData);
-    if (outcomeData.code === 'permission-denied' || outcomeData.code === 'PERMISSION_DENIED') {
-      msg += ' — المرحلة: ' + (outcomeData.registrationStage || 'غير محددة');
-    }
+    const msg=registrationErrorMessage(outcomeData,outcomeData.registrationStage||registerStage);
     const el = $('registerError');
     el.textContent = '❌ ' + msg;
     el.classList.add('show');
@@ -1941,10 +2019,13 @@ $('submitBtn').addEventListener('click', async()=>{
   doneProgress();
   haptic('heavy');
   const sent = outcomeData.sent;
-  showToast(sent ? '📧 تم إرسال رابط التحقق إلى بريدك' : '⚠️ تعذر الإرسال — اضغط "إعادة إرسال"', sent ? 'success' : 'warning');
+  const sendError=outcomeData.sendError;
+  showToast(sent?'تم إرسال رابط التحقق إلى بريدك':registrationErrorMessage(sendError,'إرسال رسالة تأكيد البريد'),sent?'success':'warning');
 
   const emEl = $('waitingEmail');
   if (emEl) emEl.textContent = email;
+  const waitingSteps=$('waitingSteps');
+  if(waitingSteps)waitingSteps.textContent=sent?'بانتظار تأكيد البريد؛ لا يوجد متجر في المنصة حتى الآن.':('تعذر إرسال رابط التحقق — رمز Firebase: '+String(sendError&&sendError.code||'unknown'));
   showGate('gateWaiting');
   startVerifyPolling();
 });
@@ -1960,19 +2041,16 @@ function startVerifyPolling(){
     const user=auth.currentUser||state.pendingUser;
     if(!user)return;
     try{ await user.reload(); }catch(e){}
-    if(user.emailVerified){ stopVerifyPolling(); onVerifiedSuccess(); return; }
+    if(user.emailVerified){ stopVerifyPolling(); onVerifiedSuccess(user); return; }
     if(attempts>=120){ stopVerifyPolling(); const el=$('waitingSteps'); if(el) el.textContent='انتهت المدة — اضغط "تحققت من البريد الآن"'; }
   },3000);
 }
 function stopVerifyPolling(){ if(state.pollTimer){ clearInterval(state.pollTimer); state.pollTimer=null; } }
 
-async function onVerifiedSuccess(){
+async function onVerifiedSuccess(user){
   stopVerifyPolling();
   haptic('heavy');
-  const email = state.pendingEmail || (auth.currentUser && auth.currentUser.email) || '';
-  try{ if(auth.currentUser) await auth.signOut(); }catch(e){ console.warn('[signOut after verification]', e); }
-  // بعد تأكيد البريد ينتقل المستخدم مباشرة إلى تسجيل الدخول، دون شاشة انتظار إضافية.
-  window.location.replace('a.html?registered=1&email='+encodeURIComponent(email));
+  return finishVerifiedRegistration(user||auth.currentUser||state.pendingUser,state.pendingDraft);
 }
 
 $('checkVerifyBtn').addEventListener('click',async()=>{
@@ -1982,7 +2060,7 @@ $('checkVerifyBtn').addEventListener('click',async()=>{
     const u=auth.currentUser||state.pendingUser;
     if(!u){showToast('تعذر التحقق','error');return;}
     try{await u.reload();}catch(e){}
-    if(u.emailVerified){onVerifiedSuccess();return;}
+    if(u.emailVerified){onVerifiedSuccess(u);return;}
     showToast('لم يتم التحقق بعد — تفقد بريدك','warning');
   }finally{setButtonLoading(b,false,'','<i class="fas fa-check-circle"></i><span>تحققت من البريد الآن</span>');}
 });
@@ -2004,8 +2082,10 @@ $('resendVerifyBtn').addEventListener('click',async()=>{
     state.lastResendAt=Date.now();
     showToast('📧 تم إعادة الإرسال','success');
   } catch(e) {
-    console.error('[resendVerification]', e);
-    showToast('تعذر — تأكد من البريد والرسائل غير المرغوب فيها ثم حاول لاحقًا','error');
+    console.error('[resendVerification]',{stage:'إرسال رسالة تأكيد البريد',code:e&&e.code,message:e&&e.message});
+    const detail=registrationErrorMessage(e,'إرسال رسالة تأكيد البريد');
+    const steps=$('waitingSteps'); if(steps)steps.textContent=detail;
+    showToast(detail,'error');
   }
   finally{ setButtonLoading(b,false,'','<i class="fas fa-redo"></i><span>إعادة إرسال الرابط</span>'); }
 });
@@ -2013,7 +2093,13 @@ $('resendVerifyBtn').addEventListener('click',async()=>{
 // ═══════════════════════════════════════════════════════════
 // 🌐 Global Events
 // ═══════════════════════════════════════════════════════════
-$('retryCheckBtn').addEventListener('click',()=>{showGate('gateCheck');setTimeout(bootstrap,400);});
+$('retryCheckBtn').addEventListener('click',()=>{
+  if(state.verifiedRegistrationRetry&&auth.currentUser&&auth.currentUser.emailVerified){
+    finishVerifiedRegistration(auth.currentUser,state.pendingDraft||loadPendingRegistrationDraft(auth.currentUser.uid));
+    return;
+  }
+  showGate('gateCheck');setTimeout(bootstrap,400);
+});
 $('backBtn').addEventListener('click',()=>{if(document.referrer&&document.referrer.indexOf(location.hostname)>-1)history.back();else window.location.href='index.html';});
 $('signupForm').addEventListener('submit',e=>{e.preventDefault();$('submitBtn').click();});
 $('signupForm').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA')e.preventDefault();});
@@ -2035,23 +2121,24 @@ async function bootstrap(){
     updateFieldForCountry('phone');
 
     if(auth.currentUser){
-      if(auth.currentUser.emailVerified){
-        updateGateStep('لديك حساب فعّال — جارٍ التوجيه...');
+      const user=auth.currentUser;
+      const draft=loadPendingRegistrationDraft(user.uid);
+      state.pendingUser=user;
+      state.pendingEmail=user.email||'';
+      state.pendingDraft=draft;
+      if(user.emailVerified){
+        if(draft){await finishVerifiedRegistration(user,draft);return;}
+        updateGateStep('لديك حساب مؤكد — جارٍ التوجيه...');
         try{await auth.signOut();}catch(e){}
         window.location.href='a.html?already=1';
         return;
       }
-      try{
-        const snap=await db.collection(STORES).where('owner_uid','==',auth.currentUser.uid).limit(1).get();
-        if(!snap.empty){
-          state.pendingUser=auth.currentUser;
-          state.pendingEmail=auth.currentUser.email;
-          state.pendingStoreId=snap.docs[0].id;
-          const emEl=$('waitingEmail'); if(emEl) emEl.textContent=auth.currentUser.email;
-          showGate('gateWaiting'); startVerifyPolling(); return;
-        }
-        await auth.currentUser.delete();
-      }catch(e){ try{await auth.signOut();}catch(_){} }
+      const emEl=$('waitingEmail'); if(emEl)emEl.textContent=user.email||'—';
+      const steps=$('waitingSteps');
+      if(steps)steps.textContent=draft?'بانتظار تأكيد البريد؛ لم يُنشأ المتجر بعد.':'لا توجد مسودة متجر على هذا الجهاز؛ أبقِ صفحة التسجيل الأصلية مفتوحة إن كنت بدأت التسجيل من جهاز آخر.';
+      showGate('gateWaiting');
+      startVerifyPolling();
+      return;
     }
 
     updateGateStep('جارٍ تحميل الفئات...');

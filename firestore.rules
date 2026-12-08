@@ -9,6 +9,10 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isEmailVerified() {
+      return isAuth() && request.auth.token.email_verified == true;
+    }
+
     function isAdmin() {
       return isAuth()
         && request.auth.token.email == "ahmedm2004stv@gmail.com";
@@ -96,7 +100,7 @@ service cloud.firestore {
           && d.category.size() >= 2
           && d.category.size() <= 40
           && d.contact_mode is string
-          && (d.contact_mode == 'platform' || d.contact_mode == 'direct')
+          && (d.contact_mode == 'platform' || d.contact_mode == 'seller' || d.contact_mode == 'direct')
           && d.whatsapp_number is string
           && (
             (d.contact_mode == 'platform' && d.whatsapp_number == '')
@@ -106,6 +110,8 @@ service cloud.firestore {
           && d.owner_uid == request.auth.uid
           && d.owner_email is string
           && d.owner_email == request.auth.token.email
+          && d.email_verified is bool
+          && d.email_verified == true
           && d.logo_url is string
           && d.cover_url is string
           && d.location is string
@@ -220,7 +226,7 @@ service cloud.firestore {
     match /device_registry/{docId} {
       allow read: if true;
 
-      allow create: if isAuth()
+      allow create: if isEmailVerified()
                     && !exists(/databases/$(database)/documents/device_registry/$(docId))
                     && request.resource.data.owner_uid is string
                     && request.resource.data.owner_uid == request.auth.uid
@@ -244,8 +250,8 @@ service cloud.firestore {
     match /stores/{storeId} {
       allow read: if true;
 
-      allow create: if isAdmin()
-                    || (isAuth() && isValidNewStore());
+      allow create: if isEmailVerified()
+                    && (isAdmin() || isValidNewStore());
 
       allow update: if isAdmin()
                     || isOwnerUpdatingBasicFields()
@@ -307,7 +313,7 @@ service cloud.firestore {
     // القراءة والتعديل والحذف للإدارة فقط لحماية أرقام الاتصال.
     match /private_contacts/{storeId} {
       allow read: if isAdmin();
-      allow create: if isAuth()
+      allow create: if isEmailVerified()
                     && request.resource.data.store_id == storeId
                     && request.resource.data.owner_uid == request.auth.uid
                     && getAfter(/databases/$(database)/documents/stores/$(storeId)).data.owner_uid == request.auth.uid;
