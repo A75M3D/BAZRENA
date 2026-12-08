@@ -647,21 +647,6 @@ input,textarea,select{outline:none}
   </div>
 </div>
 
-<!-- Gate: Blocked -->
-<div id="gateBlocked" class="gate-overlay hidden">
-  <div class="gate-card">
-    <div class="gate-icon info"><i class="fas fa-store"></i></div>
-    <h2 class="gate-title">لديك متجر مسجل مسبقا</h2>
-    <p class="gate-text">.لمتابعة إدارة متجرك،<br>يرجى تسجيل الدخول بحسابك الأصلي</p>
-    <div id="blockedStoreCard" style="background:rgba(255,122,0,.06);border:1px solid rgba(255,122,0,.2);border-radius:14px;padding:14px 16px;margin-bottom:22px;display:none;text-align:right;">
-      <div style="font-size:.72rem;color:#9ca3af;font-weight:700;margin-bottom:2px;">متجرك</div>
-      <div style="font-size:1rem;color:#fff;font-weight:900;" id="blockedStoreName">—</div>
-    </div>
-    <a href="a.html" class="gate-btn gate-btn-primary"><i class="fas fa-sign-in-alt"></i><span>تسجيل الدخول</span></a>
-    <a href="index.html" class="gate-btn gate-btn-secondary"><i class="fas fa-home"></i><span>تصفّح المنصة</span></a>
-  </div>
-</div>
-
 <!-- Gate: Error -->
 <div id="gateError" class="gate-overlay hidden">
   <div class="gate-card">
@@ -939,7 +924,6 @@ db.settings({ ignoreUndefinedProperties: true });
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
 
 const STORES = 'stores';
-const DEVICES = 'device_registry';
 const PRIVATE_CONTACTS = 'store_private_contacts'; // Admin-only Firestore collection; never expose in public store queries.
 // Fixed BranZar platform support WhatsApp (digits only; search for PLATFORM_WHATSAPP_E164 to find this setting).
 const PLATFORM_WHATSAPP_E164 = '249908280115';
@@ -1036,7 +1020,7 @@ const DEFAULT_CATEGORIES = [
 // 🌐 State
 // ═══════════════════════════════════════════════════════════
 const state = {
-  persistentId:null, deviceFingerprint:null, selectedCategory:null, contactMode:'direct',
+  selectedCategory:null, contactMode:'direct',
   coverUrl:null, logoUrl:null, submitting:false, alreadyRegistered:false,
   pendingUser:null, pendingEmail:null, pendingStoreId:null,
   pollTimer:null, lastResendAt:0,
@@ -1155,7 +1139,7 @@ function setButtonLoading(btn,isLoading,loadingText,normalHTML) {
   else{btn.disabled=false;btn.innerHTML=normalHTML;}
 }
 function showGate(id) {
-  ['gateCheck','gateWaiting','gateVerified','gateBlocked','gateError','appContainer'].forEach(g=>{
+  ['gateCheck','gateWaiting','gateVerified','gateError','appContainer'].forEach(g=>{
     const el=$(g); if(el) el.classList.toggle('hidden',g!==id);
   });
   if(id!=='gateWaiting') stopVerifyPolling();
@@ -1340,78 +1324,7 @@ function saveManualCode() {
 }
 
 // ═══════════════════════════════════════════════════════════
-// 🆔 Persistent ID
-// ═══════════════════════════════════════════════════════════
-const PID_KEY='bzr_pid_v6';
-const PID_COOKIE='bzr_pid_v6';
-function uuid(){ if(crypto.randomUUID){try{return crypto.randomUUID();}catch(e){}} return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:((r&0x3)|0x8)).toString(16);});}
-function setCookie(n,v,d){try{const e=new Date(Date.now()+d*864e5).toUTCString();const s=location.protocol==='https:'?'; Secure':'';document.cookie=n+'='+encodeURIComponent(v)+'; expires='+e+'; path=/; SameSite=Lax'+s;}catch(e){}}
-function getCookie(n){try{const m=document.cookie.match(new RegExp('(^| )'+n+'=([^;]+)'));return m?decodeURIComponent(m[2]):null;}catch(e){return null;}}
-function openIDB(){return new Promise((res,rej)=>{try{const r=indexedDB.open('bzr_guard_v6',1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('ids'))d.createObjectStore('ids');};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}});}
-async function idbGet(k){try{const d=await openIDB();return new Promise(r=>{const tx=d.transaction('ids','readonly');const q=tx.objectStore('ids').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null);});}catch(e){return null;}}
-async function idbSet(k,v){try{const d=await openIDB();return new Promise(r=>{const tx=d.transaction('ids','readwrite');tx.objectStore('ids').put(v,k);tx.oncomplete=()=>r(true);tx.onerror=()=>r(false);});}catch(e){return false;}}
-
-async function getOrCreatePersistentId(){
-  try{const v=localStorage.getItem(PID_KEY);if(v&&v.length>=10)return v;}catch(e){}
-  const c=getCookie(PID_COOKIE);
-  if(c&&c.length>=10){try{localStorage.setItem(PID_KEY,c);}catch(e){} return c;}
-  const idb=await idbGet('pid');
-  if(idb&&typeof idb==='string'&&idb.length>=10){try{localStorage.setItem(PID_KEY,idb);}catch(e){}setCookie(PID_COOKIE,idb,3650);return idb;}
-  const newId='pid_'+uuid().replace(/-/g,'')+Date.now().toString(36);
-  try{localStorage.setItem(PID_KEY,newId);}catch(e){}
-  setCookie(PID_COOKIE,newId,3650);
-  await idbSet('pid',newId);
-  return newId;
-}
-
-async function sha256(str){
-  try{const b=new TextEncoder().encode(str);const h=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(h)).map(x=>x.toString(16).padStart(2,'0')).join('');}
-  catch(e){let h=0;for(let i=0;i<str.length;i++)h=((h<<5)-h+str.charCodeAt(i))|0;return 'fb_'+Math.abs(h).toString(36)+'_'+str.length;}
-}
-
-async function buildFingerprint(){
-  const pid = await getOrCreatePersistentId();
-  state.persistentId = pid;
-  const parts = ['v6',pid,screen.width+'x'+screen.height,screen.colorDepth||0,new Date().getTimezoneOffset(),navigator.language||'na',navigator.platform||'na',navigator.hardwareConcurrency||0];
-  const fp = await sha256(parts.join('|'));
-  state.deviceFingerprint = fp;
-  return fp;
-}
-
-// ═══════════════════════════════════════════════════════════
-// 🔒 Device Check
-// ═══════════════════════════════════════════════════════════
-async function checkDeviceRegistration(pid, fp){
-  const r = {blocked:false, store:null, source:null};
-  try{ const d=await db.collection(DEVICES).doc(pid).get();
-    if(d.exists){ r.blocked=true; r.source='registry_pid';
-      const sid=d.data().storeId;
-      if(sid){try{const s=await db.collection(STORES).doc(sid).get();if(s.exists)r.store={id:s.id,...s.data()};}catch(e){}}
-      return r;
-    }
-  }catch(e){console.warn('[chk1]',e);}
-  if(fp){ try{ const d=await db.collection(DEVICES).doc(fp).get();
-    if(d.exists){ r.blocked=true; r.source='registry_fp';
-      const sid=d.data().storeId;
-      if(sid){try{const s=await db.collection(STORES).doc(sid).get();if(s.exists)r.store={id:s.id,...s.data()};}catch(e){}}
-      return r;
-    }
-  }catch(e){console.warn('[chk2]',e);} }
-  try{ const s=await db.collection(STORES).where('device_id','==',pid).limit(1).get();
-    if(!s.empty){ r.blocked=true; r.source='stores_pid'; r.store={id:s.docs[0].id,...s.docs[0].data()}; return r; }
-  }catch(e){console.warn('[chk3]',e);}
-  if(fp){ try{ const s=await db.collection(STORES).where('device_fingerprint','==',fp).limit(1).get();
-    if(!s.empty){ r.blocked=true; r.source='stores_fp'; r.store={id:s.docs[0].id,...s.docs[0].data()}; return r; }
-  }catch(e){console.warn('[chk4]',e);} }
-  return r;
-}
-
-async function showBlockedGate(storeInfo){
-  const card=$('blockedStoreCard'), nameEl=$('blockedStoreName');
-  if(card&&nameEl&&storeInfo&&storeInfo.name){nameEl.textContent=storeInfo.name;card.style.display='block';}
-  else if(card){card.style.display='none';}
-  showGate('gateBlocked');
-}
+// Device-based store blocking intentionally removed: each distinct email may create a store on the same phone.
 
 // ═══════════════════════════════════════════════════════════
 // 🖼️ Image Upload
@@ -1869,17 +1782,11 @@ $('submitBtn').addEventListener('click', async()=>{
   playIgnitionAnimation();
 
   let createdUser = null;
-  let outcome = null;       // 'success' | 'blocked' | 'error'
+  let outcome = null;       // 'success' | 'error'
   let outcomeData = null;
 
   try {
-    // ── Step 1: Device check ──
-    const devCheck = await checkDeviceRegistration(state.persistentId, state.deviceFingerprint);
-    if (devCheck.blocked) {
-      outcome = 'blocked';
-      outcomeData = devCheck.store;
-    } else {
-      // ── Step 2: Create account ──
+    // ── Step 1: Create account ──
       setButtonLoading(btn,true,'جارٍ إنشاء الحساب...','<i class="fas fa-rocket"></i><span>إنشاء المتجر الآن</span>');
       const cred = await auth.createUserWithEmailAndPassword(email, password);
       createdUser = cred.user;
@@ -1902,10 +1809,9 @@ $('submitBtn').addEventListener('click', async()=>{
         }
       }
 
-      // ── Step 4: Write store + device ──
+      // ── Step 4: Write store ──
       const now = Date.now();
       const storeRef = db.collection(STORES).doc();
-      const deviceRef = db.collection(DEVICES).doc(state.persistentId);
 
       const isPlatformMode = state.contactMode === 'platform';
       const storeData = {
@@ -1923,8 +1829,6 @@ $('submitBtn').addEventListener('click', async()=>{
         owner_uid: createdUser.uid, owner_email: email,
         followers: 0, products_count: 0,
         is_verified: false, is_subscribed: false,
-        device_fingerprint: state.deviceFingerprint,
-        device_id: state.persistentId,
         created_at: now, updated_at: now
       };
       const privateContactData = isPlatformMode ? {
@@ -1940,16 +1844,8 @@ $('submitBtn').addEventListener('click', async()=>{
         created_at: now,
         updated_at: now
       } : null;
-      const deviceData = {
-        storeId: storeRef.id, deviceId: state.persistentId,
-        owner_uid: createdUser.uid, owner_email: email,
-        fingerprint: state.deviceFingerprint,
-        registeredAt: firebase.firestore.FieldValue.serverTimestamp()
-      };
-
       setButtonLoading(btn,true,'جارٍ إنشاء المتجر...','<i class="fas fa-rocket"></i><span>إنشاء المتجر الآن</span>');
       const batch = db.batch();
-      batch.set(deviceRef, deviceData);
       batch.set(storeRef, storeData);
       if (privateContactData) {
         // This separate collection must be protected by admin-only read rules.
@@ -1958,7 +1854,6 @@ $('submitBtn').addEventListener('click', async()=>{
       try { await batch.commit(); }
       catch(bErr){
         try{ await createdUser.delete(); }catch(e){}
-        if(bErr.code === 'permission-denied') throw new Error('device_blocked');
         throw bErr;
       }
 
@@ -1977,7 +1872,6 @@ $('submitBtn').addEventListener('click', async()=>{
 
       outcome = 'success';
       outcomeData = { sent: sent, email: email };
-    }
   } catch(err) {
     console.error('[Register]', err);
     outcome = 'error';
@@ -1986,31 +1880,17 @@ $('submitBtn').addEventListener('click', async()=>{
   }
 
   // ═══ WAIT FOR ANIMATION TO COMPLETE ═══
-  if (outcome === 'blocked') {
-    // Cancel early — blocked is a special case, no need to celebrate
-    stopIgnitionAnimation();
-    await new Promise(r => setTimeout(r, 500));
-  } else {
-    // Wait for the full 5s animation
-    const elapsed = Date.now() - animStart;
-    if (elapsed < IGNITION_DURATION_MS) {
-      await new Promise(r => setTimeout(r, IGNITION_DURATION_MS - elapsed));
-    }
+  const elapsed = Date.now() - animStart;
+  if (elapsed < IGNITION_DURATION_MS) {
+    await new Promise(r => setTimeout(r, IGNITION_DURATION_MS - elapsed));
   }
 
   // ═══ SHOW OUTCOME ═══
-  if (outcome === 'blocked') {
-    await showBlockedGate(outcomeData);
-    setButtonLoading(btn, false, '', '<i class="fas fa-rocket"></i><span>إنشاء المتجر الآن</span>');
-    state.submitting = false;
-    return;
-  }
 
   if (outcome === 'error') {
     doneProgress();
     let msg = 'تعذر إنشاء المتجر — حاول مرة أخرى';
-    if (outcomeData.message === 'device_blocked') msg = 'هذا الجهاز مسجّل مسبقًا';
-    else if (outcomeData.message === 'store_name_exists') msg = 'اسم المتجر مستخدم بالفعل';
+    if (outcomeData.message === 'store_name_exists') msg = 'اسم المتجر مستخدم بالفعل';
     else if (outcomeData.message === 'whatsapp_exists') msg = 'رقم الواتساب مستخدم بالفعل';
     else if (outcomeData.code) msg = mapFbError(outcomeData);
     const el = $('registerError');
@@ -2019,12 +1899,6 @@ $('submitBtn').addEventListener('click', async()=>{
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     showToast(msg, 'error');
     haptic('heavy');
-    if (outcomeData.message === 'device_blocked') {
-      setTimeout(async () => {
-        const c = await checkDeviceRegistration(state.persistentId, state.deviceFingerprint);
-        await showBlockedGate(c.store);
-      }, 800);
-    }
     setButtonLoading(btn, false, '', '<i class="fas fa-rocket"></i><span>إنشاء المتجر الآن</span>');
     state.submitting = false;
     return;
@@ -2112,20 +1986,11 @@ window.addEventListener('beforeunload', () => {
 async function bootstrap(){
   showGate('gateCheck');
   try{
-    updateGateStep('جارٍ التحقق من الجهاز...');
+    updateGateStep('جارٍ تجهيز التسجيل...');
     await new Promise(r=>setTimeout(r,200));
-    await buildFingerprint();
 
     updateFieldForCountry('whatsapp');
     updateFieldForCountry('phone');
-
-    const devCheck = await checkDeviceRegistration(state.persistentId, state.deviceFingerprint);
-    if(devCheck.blocked){
-      updateGateStep('هذا الجهاز مسجّل مسبقًا');
-      await new Promise(r=>setTimeout(r,400));
-      await showBlockedGate(devCheck.store);
-      return;
-    }
 
     if(auth.currentUser){
       if(auth.currentUser.emailVerified){
