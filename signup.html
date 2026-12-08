@@ -924,6 +924,7 @@ db.settings({ ignoreUndefinedProperties: true });
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
 
 const STORES = 'stores';
+const DEVICES = 'device_registry';
 const PRIVATE_CONTACTS = 'store_private_contacts'; // Admin-only Firestore collection; never expose in public store queries.
 // Fixed BranZar platform support WhatsApp (digits only; search for PLATFORM_WHATSAPP_E164 to find this setting).
 const PLATFORM_WHATSAPP_E164 = '249908280115';
@@ -1812,6 +1813,9 @@ $('submitBtn').addEventListener('click', async()=>{
       // ── Step 4: Write store ──
       const now = Date.now();
       const storeRef = db.collection(STORES).doc();
+      // Compatibility record required by the existing Firestore rules.
+      // It is unique per store creation and is never used to block a phone.
+      const registrationId = storeRef.id;
 
       const isPlatformMode = state.contactMode === 'platform';
       const storeData = {
@@ -1829,8 +1833,17 @@ $('submitBtn').addEventListener('click', async()=>{
         owner_uid: createdUser.uid, owner_email: email,
         followers: 0, products_count: 0,
         is_verified: false, is_subscribed: false,
+        device_fingerprint: 'store:' + registrationId,
+        device_id: registrationId,
         created_at: now, updated_at: now
       };
+      const deviceData = {
+        storeId: storeRef.id, deviceId: registrationId,
+        owner_uid: createdUser.uid, owner_email: email,
+        fingerprint: 'store:' + registrationId,
+        registeredAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
       const privateContactData = isPlatformMode ? {
         store_id: storeRef.id,
         store_name: storeName,
@@ -1846,6 +1859,7 @@ $('submitBtn').addEventListener('click', async()=>{
       } : null;
       setButtonLoading(btn,true,'جارٍ إنشاء المتجر...','<i class="fas fa-rocket"></i><span>إنشاء المتجر الآن</span>');
       const batch = db.batch();
+      batch.set(db.collection(DEVICES).doc(registrationId), deviceData);
       batch.set(storeRef, storeData);
       if (privateContactData) {
         // This separate collection must be protected by admin-only read rules.
