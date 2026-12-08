@@ -548,6 +548,7 @@ function setBtnLoad(btn,loading,text,normalHTML){if(!btn)return;if(loading){btn.
 function setConn(ok,msg){const dot=$('connectionStatusDot'),txt=$('connectionStatusText');if(!dot||!txt)return;dot.className='connection-dot '+(ok?'dot-green':'dot-red');txt.textContent=(ok?'متصل ':'فشل الاتصال ')+(msg?'• '+msg:'');}
 function showMsg(id,msg){const el=$(id);if(el){el.textContent=msg;el.classList.add('show');}}
 function hideMsg(id){const el=$(id);if(el)el.classList.remove('show');}
+if(new URLSearchParams(window.location.search).get('resume')==='1')showMsg('loginSuccess','تم تأكيد البريد الإلكتروني. سجّل الدخول بنفس البريد وكلمة المرور لإكمال إنشاء متجرك.');
 function mapFbError(err){
   const c=err&&err.code?String(err.code):'';
   const m={'auth/email-already-in-use':'البريد الإلكتروني مستخدم بالفعل','auth/invalid-email':'البريد الإلكتروني غير صحيح','auth/weak-password':'كلمة المرور ضعيفة','auth/wrong-password':'البريد أو كلمة المرور غير صحيحة','auth/invalid-credential':'البريد أو كلمة المرور غير صحيحة','auth/user-not-found':'البريد أو كلمة المرور غير صحيحة','auth/user-disabled':'هذا الحساب معطّل','auth/too-many-requests':'محاولات كثيرة، حاول لاحقاً','auth/network-request-failed':'تعذر الاتصال بالشبكة','permission-denied':'لا تملك صلاحية تنفيذ هذه العملية','unavailable':'الخدمة غير متاحة مؤقتاً','deadline-exceeded':'انتهت مهلة الاتصال','not-found':'العنصر غير موجود','resource-exhausted':'تم استنفاد الحصة'};
@@ -1032,9 +1033,20 @@ auth.onAuthStateChanged(async(user)=>{
   try{
     const store=await findStoreByUid(user.uid);
     if(!store){
+      let hasPendingRegistration=false;
+      try{hasPendingRegistration=!!localStorage.getItem('bzr_pending_registration:'+user.uid);}catch(e){}
+      try{
+        const pendingDraft=await db.collection('registration_drafts').doc(user.uid).get();
+        hasPendingRegistration=hasPendingRegistration||pendingDraft.exists;
+      }catch(draftError){console.warn('[Login] Could not inspect pending registration draft:',draftError&&draftError.code);}
+      if(hasPendingRegistration){
+        isExplicitLoginAttempt=false;
+        window.location.replace('signup.html?resume=1');
+        return;
+      }
       const wasExplicitLogin=isExplicitLoginAttempt&&(Date.now()-lastLoginAttemptAt<20000);
       isExplicitLoginAttempt=false;
-      if(wasExplicitLogin)showMsg('loginError','❌ لا يوجد متجر مرتبط بهذا الحساب');
+      if(wasExplicitLogin)showMsg('loginError','❌ لم يكتمل إنشاء المتجر بعد. ارجع إلى المتصفح الذي بدأت منه التسجيل أو تواصل مع الدعم لإكمال ربط الحساب.');
       try{await auth.signOut();}catch(e){}
       return;
     }

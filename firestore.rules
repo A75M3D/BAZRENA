@@ -320,6 +320,76 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // 📝 مسودة تسجيل خاصة لاستعادة بيانات المتجر إذا تم تأكيد البريد من متصفح آخر.
+    // لا تُعرض هذه الوثيقة ضمن stores؛ ولا يقرأها أو ينشئها إلا صاحب الحساب نفسه.
+    match /registration_drafts/{uid} {
+      allow read: if isAuth() && request.auth.uid == uid;
+      allow create, update: if isAuth()
+                            && request.auth.token.email_verified == false
+                            && request.auth.uid == uid
+                            && request.resource.data.owner_uid == uid
+                            && request.resource.data.owner_email == request.auth.token.email
+                            && request.resource.data.store_id is string
+                            && request.resource.data.store_id.size() >= 10
+                            && request.resource.data.store_id.size() <= 128
+                            && request.resource.data.name is string
+                            && request.resource.data.name.size() >= 3
+                            && request.resource.data.name.size() <= 60
+                            && request.resource.data.category is string
+                            && request.resource.data.category.size() >= 2
+                            && request.resource.data.category.size() <= 40
+                            && request.resource.data.description is string
+                            && request.resource.data.description.size() <= 500
+                            && request.resource.data.location is string
+                            && request.resource.data.location.size() <= 100
+                            && request.resource.data.contact_mode in ['platform', 'seller']
+                            && request.resource.data.whatsapp_number is string
+                            && request.resource.data.whatsapp_number.size() <= 15
+                            && request.resource.data.whatsapp_country_code is string
+                            && request.resource.data.whatsapp_country_code.size() <= 4
+                            && request.resource.data.whatsapp_local is string
+                            && request.resource.data.whatsapp_local.size() <= 15
+                            && request.resource.data.phone_number is string
+                            && request.resource.data.phone_number.size() <= 15
+                            && request.resource.data.phone_country_code is string
+                            && request.resource.data.phone_country_code.size() <= 4
+                            && request.resource.data.phone_local is string
+                            && request.resource.data.phone_local.size() <= 15
+                            && request.resource.data.logo_url is string
+                            && request.resource.data.logo_url.size() <= 2048
+                            && request.resource.data.cover_url is string
+                            && request.resource.data.cover_url.size() <= 2048
+                            && request.resource.data.created_at is number
+                            && request.resource.data.saved_at is number
+                            && (!('private_contact' in request.resource.data)
+                                || request.resource.data.private_contact == null
+                                || (request.resource.data.private_contact is map
+                                    && request.resource.data.private_contact.keys().hasOnly([
+                                      'whatsapp_number', 'whatsapp_country_code', 'whatsapp_local',
+                                      'phone_number', 'phone_country_code', 'phone_local'
+                                    ])
+                                    && request.resource.data.private_contact.whatsapp_number is string
+                                    && request.resource.data.private_contact.whatsapp_number.size() <= 15
+                                    && request.resource.data.private_contact.whatsapp_country_code is string
+                                    && request.resource.data.private_contact.whatsapp_country_code.size() <= 4
+                                    && request.resource.data.private_contact.whatsapp_local is string
+                                    && request.resource.data.private_contact.whatsapp_local.size() <= 15
+                                    && request.resource.data.private_contact.phone_number is string
+                                    && request.resource.data.private_contact.phone_number.size() <= 15
+                                    && request.resource.data.private_contact.phone_country_code is string
+                                    && request.resource.data.private_contact.phone_country_code.size() <= 4
+                                    && request.resource.data.private_contact.phone_local is string
+                                    && request.resource.data.private_contact.phone_local.size() <= 15))
+                            && request.resource.data.keys().hasOnly([
+                              'name', 'category', 'description', 'location', 'contact_mode',
+                              'whatsapp_number', 'whatsapp_country_code', 'whatsapp_local',
+                              'phone_number', 'phone_country_code', 'phone_local',
+                              'logo_url', 'cover_url', 'created_at', 'private_contact',
+                              'store_id', 'owner_uid', 'owner_email', 'saved_at'
+                            ]);
+      allow delete: if isAuth() && request.auth.uid == uid;
+    }
+
     // ═══════════════════════════════════════════════════════
     // 🚫 رفض كل ما لم يُذكر
     // ═══════════════════════════════════════════════════════
