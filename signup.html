@@ -1868,8 +1868,19 @@ $('submitBtn').addEventListener('click', async()=>{
       setButtonLoading(btn,true,'جارٍ إرسال رابط التحقق...','<i class="fas fa-rocket"></i><span>إنشاء المتجر الآن</span>');
       const acs = { url: window.location.origin + window.location.pathname + '?verified=1', handleCodeInApp: false };
       let sent = false;
-      try { await createdUser.sendEmailVerification(acs); sent = true; }
-      catch(e){ console.warn('[sendEmailVerification]', e); }
+      try {
+        await createdUser.sendEmailVerification(acs);
+        sent = true;
+      } catch(e) {
+        // If the custom continue URL is not authorized in Firebase, retry with Firebase's default handler.
+        console.warn('[sendEmailVerification:custom-url]', e);
+        try {
+          await createdUser.sendEmailVerification();
+          sent = true;
+        } catch(fallbackError) {
+          console.error('[sendEmailVerification:default]', fallbackError);
+        }
+      }
 
       state.pendingUser = createdUser;
       state.pendingEmail = email;
@@ -1967,8 +1978,19 @@ $('resendVerifyBtn').addEventListener('click',async()=>{
   if(!u){showToast('تعذر الإعادة','error');return;}
   const b=$('resendVerifyBtn');
   setButtonLoading(b,true,'جارٍ الإرسال...','<i class="fas fa-redo"></i><span>إعادة إرسال الرابط</span>');
-  try{ await u.sendEmailVerification({url:window.location.origin+window.location.pathname+'?verified=1',handleCodeInApp:false}); state.lastResendAt=Date.now(); showToast('📧 تم إعادة الإرسال','success'); }
-  catch(e){ showToast('تعذر — حاول لاحقًا','error'); }
+  try {
+    try {
+      await u.sendEmailVerification({url:window.location.origin+window.location.pathname+'?verified=1',handleCodeInApp:false});
+    } catch(e) {
+      console.warn('[resendVerification:custom-url]', e);
+      await u.sendEmailVerification();
+    }
+    state.lastResendAt=Date.now();
+    showToast('📧 تم إعادة الإرسال','success');
+  } catch(e) {
+    console.error('[resendVerification]', e);
+    showToast('تعذر — تأكد من البريد والرسائل غير المرغوب فيها ثم حاول لاحقًا','error');
+  }
   finally{ setButtonLoading(b,false,'','<i class="fas fa-redo"></i><span>إعادة إرسال الرابط</span>'); }
 });
 
