@@ -1951,12 +1951,10 @@ function stopVerifyPolling(){ if(state.pollTimer){ clearInterval(state.pollTimer
 async function onVerifiedSuccess(){
   stopVerifyPolling();
   haptic('heavy');
-  const s=$('verifiedSteps'); if(s) s.textContent='جارٍ التوجيه لتسجيل الدخول...';
-  showGate('gateVerified');
-  setTimeout(async()=>{
-    try{ if(auth.currentUser) await auth.signOut(); }catch(e){}
-    window.location.href='a.html?registered=1&email='+encodeURIComponent(state.pendingEmail||'');
-  },1800);
+  const email = state.pendingEmail || (auth.currentUser && auth.currentUser.email) || '';
+  try{ if(auth.currentUser) await auth.signOut(); }catch(e){ console.warn('[signOut after verification]', e); }
+  // بعد تأكيد البريد ينتقل المستخدم مباشرة إلى تسجيل الدخول، دون شاشة انتظار إضافية.
+  window.location.replace('a.html?registered=1&email='+encodeURIComponent(email));
 }
 
 $('checkVerifyBtn').addEventListener('click',async()=>{
