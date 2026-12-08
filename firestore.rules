@@ -96,7 +96,7 @@ service cloud.firestore {
           && d.category.size() >= 2
           && d.category.size() <= 40
           && d.contact_mode is string
-          && (d.contact_mode == 'platform' || d.contact_mode == 'seller')
+          && (d.contact_mode == 'platform' || d.contact_mode == 'direct')
           && d.whatsapp_number is string
           && (
             (d.contact_mode == 'platform' && d.whatsapp_number == '')

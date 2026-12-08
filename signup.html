@@ -1785,14 +1785,17 @@ $('submitBtn').addEventListener('click', async()=>{
   let createdUser = null;
   let outcome = null;       // 'success' | 'error'
   let outcomeData = null;
+  let registerStage = 'تهيئة العملية';
 
   try {
     // ── Step 1: Create account ──
+      registerStage = 'إنشاء حساب Firebase';
       setButtonLoading(btn,true,'جارٍ إنشاء الحساب...','<i class="fas fa-rocket"></i><span>إنشاء المتجر الآن</span>');
       const cred = await auth.createUserWithEmailAndPassword(email, password);
       createdUser = cred.user;
 
       // ── Step 3: Uniqueness checks ──
+      registerStage = 'فحص اسم المتجر';
       setButtonLoading(btn,true,'جارٍ التحقق من البيانات...','<i class="fas fa-rocket"></i><span>إنشاء المتجر الآن</span>');
       const nChk = await db.collection(STORES).where('name','==',storeName).limit(1).get();
       if(!nChk.empty){
@@ -1856,6 +1859,9 @@ $('submitBtn').addEventListener('click', async()=>{
         // This separate collection must be protected by admin-only read rules.
         batch.set(db.collection(PRIVATE_CONTACTS).doc(storeRef.id), privateContactData);
       }
+      registerStage = isPlatformMode
+        ? 'حفظ المتجر وواتساب المنصة في Firestore'
+        : 'حفظ المتجر في Firestore';
       try { await batch.commit(); }
       catch(bErr){
         try{ await createdUser.delete(); }catch(e){}
@@ -1865,6 +1871,7 @@ $('submitBtn').addEventListener('click', async()=>{
       state.pendingStoreId = storeRef.id;
 
       // ── Step 5: Send verification ──
+      registerStage = 'إرسال رسالة تأكيد البريد';
       setButtonLoading(btn,true,'جارٍ إرسال رابط التحقق...','<i class="fas fa-rocket"></i><span>إنشاء المتجر الآن</span>');
       const acs = { url: window.location.origin + window.location.pathname + '?verified=1', handleCodeInApp: false };
       let sent = false;
@@ -1889,9 +1896,17 @@ $('submitBtn').addEventListener('click', async()=>{
       outcome = 'success';
       outcomeData = { sent: sent, email: email };
   } catch(err) {
-    console.error('[Register]', err);
+    console.error('[Register]', {
+      stage: registerStage,
+      code: err && err.code,
+      message: err && err.message,
+      name: err && err.name,
+      error: err
+    });
     outcome = 'error';
-    outcomeData = err;
+    outcomeData = Object.assign(err || new Error('registration_failed'), {
+      registrationStage: registerStage
+    });
     if (createdUser) { try { await createdUser.delete(); } catch(e){} }
   }
 
@@ -1908,6 +1923,9 @@ $('submitBtn').addEventListener('click', async()=>{
     let msg = 'تعذر إنشاء المتجر — حاول مرة أخرى';
     if (outcomeData.message === 'store_name_exists') msg = 'اسم المتجر مستخدم بالفعل';
     else if (outcomeData.code) msg = mapFbError(outcomeData);
+    if (outcomeData.code === 'permission-denied' || outcomeData.code === 'PERMISSION_DENIED') {
+      msg += ' — المرحلة: ' + (outcomeData.registrationStage || 'غير محددة');
+    }
     const el = $('registerError');
     el.textContent = '❌ ' + msg;
     el.classList.add('show');
