@@ -95,9 +95,13 @@ service cloud.firestore {
           && d.category is string
           && d.category.size() >= 2
           && d.category.size() <= 40
+          && d.contact_mode is string
+          && (d.contact_mode == 'platform' || d.contact_mode == 'seller')
           && d.whatsapp_number is string
-          && d.whatsapp_number.size() >= 9
-          && d.whatsapp_number.size() <= 15
+          && (
+            (d.contact_mode == 'platform' && d.whatsapp_number == '')
+            || (d.whatsapp_number.size() >= 9 && d.whatsapp_number.size() <= 15)
+          )
           && d.owner_uid is string
           && d.owner_uid == request.auth.uid
           && d.owner_email is string
@@ -296,6 +300,18 @@ service cloud.firestore {
     match /categories/{catId} {
       allow read: if true;
       allow write: if isAdmin();
+    }
+
+    // 🔐 بيانات الاتصال الخاصة بوضع واتساب المنصة
+    // يسمح للمالك بإنشاء السجل ضمن نفس batch إنشاء متجره فقط.
+    // القراءة والتعديل والحذف للإدارة فقط لحماية أرقام الاتصال.
+    match /private_contacts/{storeId} {
+      allow read: if isAdmin();
+      allow create: if isAuth()
+                    && request.resource.data.store_id == storeId
+                    && request.resource.data.owner_uid == request.auth.uid
+                    && getAfter(/databases/$(database)/documents/stores/$(storeId)).data.owner_uid == request.auth.uid;
+      allow update, delete: if isAdmin();
     }
 
     // ═══════════════════════════════════════════════════════
