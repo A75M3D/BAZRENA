@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════════════
-   BranZar Service Worker v9.16.10
-   ✅ v9.16.10: refresh developer profile and cache updated CV
+   BranZar Service Worker v9.16.11
+   ✅ v9.16.11: recover abandoned email-verification sessions on signup
    ═══════════════════════════════════════════════════════════ */
-const SW_VERSION = '9.16.10';
+const SW_VERSION = '9.16.11';
 const CACHE_NAME = `branzar-${SW_VERSION}`;
 const STATIC_CACHE = `${CACHE_NAME}-static`;
 const RUNTIME_CACHE = `${CACHE_NAME}-runtime`;

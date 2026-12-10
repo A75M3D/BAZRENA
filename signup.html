@@ -787,21 +787,9 @@ input,textarea,select{outline:none}
       <!-- 3. التواصل مع العملاء -->
       <div class="bzr-card">
         <div class="bzr-card-head"><div class="bzr-card-head-icon"><i class="fas fa-address-book"></i></div><h2>طريقة التواصل مع العملاء</h2><span class="bzr-card-step">3 / 5</span></div>
-        <p class="contact-privacy-hint" style="margin:0 0 12px;">اختر كيف تريد استقبال استفسارات العملاء. رقم واتساب التاجر مطلوب للتحقق والتواصل في كلا الخيارين.</p>
-        <div class="contact-mode-grid" role="radiogroup" aria-label="طريقة التواصل مع العملاء">
-          <label class="contact-mode-option selected" data-contact-card="direct">
-            <input type="radio" name="contactMode" value="direct" checked aria-label="إظهار بيانات التواصل الخاصة بي">
-            <span class="contact-mode-radio" aria-hidden="true"></span>
-            <span class="contact-mode-copy"><b><i class="fab fa-whatsapp" style="color:#16A34A;"></i> تواصل مباشر</b><span>يظهر رقم واتساب الذي تدخله لزوار متجرك، ويتواصل العميل معك مباشرة.</span><span class="mode-tag">رقمك ظاهر للعملاء</span></span>
-          </label>
-          <label class="contact-mode-option" data-contact-card="platform">
-            <input type="radio" name="contactMode" value="platform" aria-label="استخدام واتساب المنصة وسيطًا">
-            <span class="contact-mode-radio" aria-hidden="true"></span>
-            <span class="contact-mode-copy"><b><i class="fas fa-shield-halved" style="color:var(--c-primary);"></i> واتساب المنصة وسيطًا</b><span>يظهر واتساب المنصة الثابت للعميل، بينما يبقى رقمك خاصًا ومحفوظًا لدى فريق BranZar.</span><span class="mode-tag">رقمك غير ظاهر للعميل</span></span>
-          </label>
-        </div>
-        <div class="contact-mode-note hidden" id="platformContactInfo" role="status" aria-live="polite">
-          <i class="fas fa-lock"></i><span><strong>خصوصيتك محفوظة:</strong> يجب إدخال رقم واتسابك ليتمكن فريق BranZar من تحويل استفسار العميل إليك باسم متجرك. لن يُحفظ رقمك في بيانات المتجر العامة ولن يظهر للزوار. يتطلب توجيه المحادثات تشغيل فريق استقبال أو تكامل واتساب للمنصة.</span>
+        <p class="contact-privacy-hint" style="margin:0 0 12px;">سيظهر رقم واتساب الذي تدخله لزوار متجرك، ويمكنهم التواصل معك مباشرة.</p>
+        <div class="contact-mode-note" role="note">
+          <i class="fab fa-whatsapp" aria-hidden="true"></i><span><strong>تواصل مباشر:</strong> يُعرض رقم متجرك في صفحة المتجر ليتواصل العملاء معك دون وسيط.</span>
         </div>
         <div class="form-row">
           <div class="form-field">
@@ -902,6 +890,7 @@ input,textarea,select{outline:none}
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js" crossorigin="anonymous"></script>
+<script src="js/registration-session.js"></script>
 <script>
 'use strict';
 
@@ -925,10 +914,7 @@ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
 
 const STORES = 'stores';
 const DEVICES = 'device_registry';
-const PRIVATE_CONTACTS = 'private_contacts'; // Must match the protected Firestore rules collection.
 const REGISTRATION_DRAFTS = 'registration_drafts'; // Private per-account recovery for email verification on another browser.
-// Fixed BranZar platform support WhatsApp (digits only; search for PLATFORM_WHATSAPP_E164 to find this setting).
-const PLATFORM_WHATSAPP_E164 = '249908280115';
 const CATEGORIES = 'categories';
 const CLOUDINARY_CLOUD_NAME = 'n4qu1xfh';
 const CLOUDINARY_UPLOAD_PRESET = 'branzar_unsigned';
@@ -1024,7 +1010,7 @@ const DEFAULT_CATEGORIES = [
 // 🌐 State
 // ═══════════════════════════════════════════════════════════
 const state = {
-  selectedCategory:null, contactMode:'direct',
+  selectedCategory:null,
   coverUrl:null, logoUrl:null, submitting:false, alreadyRegistered:false,
   pendingUser:null, pendingEmail:null, pendingStoreId:null, pendingDraft:null,
   finishingRegistration:false, verifiedRegistrationRetry:false,
@@ -1213,7 +1199,7 @@ function registrationErrorMessage(err,stage){
   if(err&&err.message==='store_name_exists')return 'اسم المتجر مستخدم بالفعل. اختر اسمًا آخر.';
   if(err&&err.message==='pending_registration_draft_missing')return 'تم تأكيد الحساب، لكن مسودة بيانات المتجر غير موجودة على هذا الجهاز. ارجع إلى الجهاز والمتصفح اللذين بدأت منهما التسجيل.';
   if(code==='permission-denied'||code==='PERMISSION_DENIED'||code==='firestore/permission-denied'){
-    return 'رفضت قواعد Firestore العملية في مرحلة «'+stage+'» (الرمز: '+code+'). لم تُحفظ دفعة المتجر. تحقّق من نشر firestore.rules وتطابق contact_mode، ومسار private_contacts، وowner_uid/owner_email، وأن رمز المستخدم يحمل email_verified=true.';
+    return 'رفضت قواعد Firestore العملية في مرحلة «'+stage+'» (الرمز: '+code+'). لم تُحفظ دفعة المتجر. تحقّق من نشر firestore.rules وتطابق بيانات التواصل المباشر، وowner_uid/owner_email، وأن رمز المستخدم يحمل email_verified=true.';
   }
   return mapFbError(err)+' — المرحلة: '+stage+' — رمز Firebase: '+code;
 }
@@ -1724,48 +1710,6 @@ document.addEventListener('keydown', (e) => {
 
 
 // ═══════════════════════════════════════════════════════════
-// ☎️ Store contact privacy mode
-// ═══════════════════════════════════════════════════════════
-function applyContactMode(mode) {
-  state.contactMode = mode === 'platform' ? 'platform' : 'direct';
-  document.querySelectorAll('input[name="contactMode"]').forEach((radio) => {
-    radio.checked = radio.value === state.contactMode;
-  });
-  document.querySelectorAll('[data-contact-card]').forEach((card) => {
-    const selected = card.dataset.contactCard === state.contactMode;
-    card.classList.toggle('selected', selected);
-    card.setAttribute('aria-checked', selected ? 'true' : 'false');
-  });
-  const platformInfo = $('platformContactInfo');
-  if (platformInfo) platformInfo.classList.toggle('hidden', state.contactMode !== 'platform');
-  const label = $('whatsappLabel');
-  if (label) label.textContent = state.contactMode === 'platform' ? 'رقم واتسابك الخاص' : 'رقم واتساب متجرك';
-  const help = $('whatsappHelp');
-  if (help) {
-    help.innerHTML = state.contactMode === 'platform'
-      ? 'هذا الرقم مطلوب للتحويل إليك، وسيُحفظ داخليًا فقط — بدون <b>0</b> وبدون <b>+</b>.'
-      : 'بدون <b>0</b> وبدون <b>+</b> — مثال: <code>912345678</code>';
-  }
-  const phoneHelp = $('phoneHelp');
-  if (phoneHelp) phoneHelp.innerHTML = state.contactMode === 'platform'
-    ? 'اختياري، وسيُحفظ داخليًا مع رقم واتسابك — بدون <b>0</b> وبدون <b>+</b>.'
-    : 'اختياري. بدون <b>0</b> وبدون <b>+</b> — مثال: <code>912345678</code>';
-  haptic('light');
-}
-
-document.querySelectorAll('input[name="contactMode"]').forEach((radio) => {
-  radio.addEventListener('change', () => { if (radio.checked) applyContactMode(radio.value); });
-});
-document.querySelectorAll('[data-contact-card]').forEach((card) => {
-  card.addEventListener('click', (event) => {
-    if (event.target.closest('input')) return;
-    const radio = card.querySelector('input[name="contactMode"]');
-    if (radio) { radio.checked = true; applyContactMode(radio.value); }
-  });
-});
-applyContactMode('direct');
-
-// ═══════════════════════════════════════════════════════════
 // ✅ Validation
 // ═══════════════════════════════════════════════════════════
 function validateForm(){
@@ -1857,18 +1801,17 @@ async function finishVerifiedRegistration(user,draft){
     if(!nameCheck.empty)throw Object.assign(new Error('store_name_exists'),{code:'registration/store-name-exists'});
 
     const createdAt=draft.created_at||Date.now();
-    const isPlatformMode=draft.contact_mode==='platform';
     const fingerprint='store:'+storeId;
     const storeData={
       name:draft.name, category:draft.category, categories:[],
       description:draft.description||'', location:draft.location||'',
-      contact_mode:isPlatformMode?'platform':'seller',
-      whatsapp_number:isPlatformMode?'':(draft.whatsapp_number||''),
-      whatsapp_country_code:isPlatformMode?'':(draft.whatsapp_country_code||''),
-      whatsapp_local:isPlatformMode?'':(draft.whatsapp_local||''),
-      phone_number:isPlatformMode?'':(draft.phone_number||''),
-      phone_country_code:(!isPlatformMode&&draft.phone_number)?(draft.phone_country_code||''):'',
-      phone_local:isPlatformMode?'':(draft.phone_local||''),
+      contact_mode:'seller',
+      whatsapp_number:draft.whatsapp_number||'',
+      whatsapp_country_code:draft.whatsapp_country_code||'',
+      whatsapp_local:draft.whatsapp_local||'',
+      phone_number:draft.phone_number||'',
+      phone_country_code:draft.phone_number?(draft.phone_country_code||''):'',
+      phone_local:draft.phone_local||'',
       logo_url:draft.logo_url||'', cover_url:draft.cover_url||'',
       owner_uid:user.uid, owner_email:user.email||state.pendingEmail,
       email_verified:true,
@@ -1887,22 +1830,8 @@ async function finishVerifiedRegistration(user,draft){
     batch.set(db.collection(DEVICES).doc(storeId),deviceData);
     batch.set(storeRef,storeData);
     if(remoteDraftExists)batch.delete(pendingDraftRef);
-    if(isPlatformMode){
-      const source=draft.private_contact||{};
-      batch.set(db.collection(PRIVATE_CONTACTS).doc(storeId),{
-        store_id:storeId, store_name:draft.name,
-        owner_uid:user.uid,
-        whatsapp_number:source.whatsapp_number||'',
-        whatsapp_country_code:source.whatsapp_country_code||'',
-        whatsapp_local:source.whatsapp_local||'',
-        phone_number:source.phone_number||'',
-        phone_country_code:source.phone_country_code||'',
-        phone_local:source.phone_local||'',
-        created_at:createdAt, updated_at:Date.now()
-      });
-    }
 
-    stage=isPlatformMode?'حفظ المتجر وبيانات الاتصال الخاصة في Firestore':'حفظ المتجر في Firestore';
+    stage='حفظ المتجر ورقم التواصل المباشر في Firestore';
     await batch.commit();
     state.pendingStoreId=storeId;
     clearPendingRegistrationDraft(user.uid);
@@ -1964,22 +1893,17 @@ $('submitBtn').addEventListener('click', async()=>{
   let outcomeData=null;
   let registerStage='تهيئة العملية';
   let remoteDraftSaved=false,remoteDraftSaveError=null;
-  const isPlatformMode=state.contactMode==='platform';
   const draft={
     name:storeName,category:category,description:description,location:location,
-    contact_mode:isPlatformMode?'platform':'seller',
-    whatsapp_number:isPlatformMode?'':whatsappFull,
-    whatsapp_country_code:isPlatformMode?'':waCode,
-    whatsapp_local:isPlatformMode?'':waLocal,
-    phone_number:isPlatformMode?'':phoneFull,
-    phone_country_code:(!isPlatformMode&&phoneLocal)?phCode:'',
-    phone_local:isPlatformMode?'':phoneLocal,
+    contact_mode:'seller',
+    whatsapp_number:whatsappFull,
+    whatsapp_country_code:waCode,
+    whatsapp_local:waLocal,
+    phone_number:phoneFull,
+    phone_country_code:phoneLocal?phCode:'',
+    phone_local:phoneLocal,
     logo_url:state.logoUrl||'',cover_url:state.coverUrl||'',
-    created_at:Date.now(),
-    private_contact:isPlatformMode?{
-      whatsapp_number:whatsappFull,whatsapp_country_code:waCode,whatsapp_local:waLocal,
-      phone_number:phoneFull,phone_country_code:phoneLocal?phCode:'',phone_local:phoneLocal
-    }:null
+    created_at:Date.now()
   };
 
   try{
@@ -2168,15 +2092,44 @@ async function bootstrap(){
     if(restoredUser){
       const user=restoredUser;
       let draft=loadPendingRegistrationDraft(user.uid);
-      if(!draft){try{draft=await loadRemotePendingRegistrationDraft(user.uid);}catch(draftError){console.warn('[Register] Remote draft restore failed:',draftError&&draftError.code);}}
+      let draftLookupFailed=false;
+      if(!draft){
+        try{draft=await loadRemotePendingRegistrationDraft(user.uid);}
+        catch(draftError){
+          draftLookupFailed=true;
+          console.warn('[Register] Remote draft restore failed:',draftError&&draftError.code);
+        }
+      }
       state.pendingUser=user;
       state.pendingEmail=user.email||'';
       state.pendingDraft=draft;
-      if(user.emailVerified){
-        if(draft){await finishVerifiedRegistration(user,draft);return;}
+      const sessionMode=classifySignupAuthSession(user,draft,draftLookupFailed);
+      if(sessionMode==='finalize'){
+        await finishVerifiedRegistration(user,draft);
+        return;
+      }
+      if(sessionMode==='existing-account'){
         updateGateStep('لديك حساب مؤكد — جارٍ التوجيه...');
         try{await auth.signOut();}catch(e){}
         window.location.href='a.html?already=1';
+        return;
+      }
+      if(sessionMode==='form'){
+        // A stale, unverified Firebase session without a registration draft must
+        // never lock the user on the email-verification gate. End this abandoned
+        // session and start a fresh store registration.
+        try{await auth.signOut();}catch(signOutError){console.warn('[Register] Could not clear stale auth session:',signOutError&&signOutError.code);}
+        updateGateStep('جارٍ استعادة نموذج إنشاء المتجر...');
+        showGate('appContainer');
+        renderCategories();
+        await initCategories();
+        showToast('تمت استعادة نموذج إنشاء متجر جديد بعد تسجيل سابق غير مكتمل','info');
+        return;
+      }
+      if(sessionMode==='blocked'){
+        const reason=$('errorReason');
+        if(reason)reason.textContent='تعذر استعادة بيانات التسجيل مؤقتاً. تحقق من الاتصال ثم اضغط «إعادة المحاولة». صيغة التسجيل لم تُحذف.';
+        showGate('gateError');
         return;
       }
       const emEl=$('waitingEmail'); if(emEl)emEl.textContent=user.email||'—';
@@ -2206,7 +2159,7 @@ async function bootstrap(){
 }
 
 document.addEventListener('DOMContentLoaded',bootstrap);
-console.log('[BZR] signup v11.2 — private platform contact routing enabled ✅');
+console.log('[BZR] signup v11.3 — direct customer contact only ✅');
 </script>
 </body>
 </html>
