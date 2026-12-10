@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════════════
-   BranZar Service Worker v9.16.9
-   ✅ v9.16.9: refresh developer profile and cache updated CV
+   BranZar Service Worker v9.16.10
+   ✅ v9.16.10: refresh developer profile and cache updated CV
    ═══════════════════════════════════════════════════════════ */
-const SW_VERSION = '9.16.9';
+const SW_VERSION = '9.16.10';
 const CACHE_NAME = `branzar-${SW_VERSION}`;
 const STATIC_CACHE = `${CACHE_NAME}-static`;
 const RUNTIME_CACHE = `${CACHE_NAME}-runtime`;
