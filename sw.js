@@ -2,7 +2,7 @@
    BranZar Service Worker v9.16.12
    ✅ v9.16.11: recover abandoned email-verification sessions on signup
    ═══════════════════════════════════════════════════════════ */
-const SW_VERSION = '9.16.13';
+const SW_VERSION = '9.16.14';
 const CACHE_NAME = `branzar-${SW_VERSION}`;
 const STATIC_CACHE = `${CACHE_NAME}-static`;
 const RUNTIME_CACHE = `${CACHE_NAME}-runtime`;
