@@ -2657,3 +2657,221 @@ body.theme-dark .acc-quick-btn.acc-quick-btn-create::after {
     padding: 0 6px;
   }
 }
+
+
+/* ═══════════════════════════════════════════════════════════
+   BRANZAR — Android app install invitation
+   ═══════════════════════════════════════════════════════════ */
+.bzr-install-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  place-items: center;
+  padding: max(20px, var(--safe-top, 0px)) 18px max(20px, var(--safe-bottom, 0px));
+  background: rgba(15, 23, 42, 0.64);
+  -webkit-backdrop-filter: blur(10px) saturate(125%);
+  backdrop-filter: blur(10px) saturate(125%);
+  animation: bzrInstallFadeIn 260ms ease-out both;
+}
+.bzr-install-overlay[hidden] { display: none !important; }
+.bzr-install-card {
+  position: relative;
+  width: min(100%, 420px);
+  max-height: min(92vh, 680px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 34px 26px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 30px;
+  background:
+    radial-gradient(ellipse at 50% -8%, rgba(255, 166, 77, 0.17), transparent 42%),
+    var(--c-surface, #fff);
+  color: var(--c-text, #0f172a);
+  text-align: center;
+  box-shadow: 0 32px 100px rgba(2, 8, 23, 0.3), 0 8px 26px rgba(255, 122, 0, 0.13);
+  animation: bzrInstallRise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.bzr-install-card:focus { outline: none; }
+.bzr-install-close {
+  position: absolute;
+  top: 14px;
+  inset-inline-start: 14px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--c-border, #e2e8f0);
+  border-radius: 50%;
+  background: var(--c-surface, #fff);
+  color: var(--c-text-soft, #64748b);
+  cursor: pointer;
+  transition: transform 180ms ease, background 180ms ease, color 180ms ease;
+}
+.bzr-install-close:hover { background: var(--c-primary-soft, #fff7ed); color: var(--c-primary, #ff7a00); }
+.bzr-install-close:active { transform: scale(0.92); }
+.bzr-install-close svg { width: 19px; height: 19px; fill: currentColor; }
+.bzr-install-brand-mark {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  margin: 4px 0 18px;
+  border: 1px solid rgba(255, 122, 0, 0.18);
+  border-radius: 28px;
+  background: linear-gradient(145deg, #fff8ef, #fff 72%);
+  box-shadow: 0 14px 32px rgba(255, 122, 0, 0.17), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transform: rotate(-3deg);
+}
+.bzr-install-brand-mark img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  border-radius: 20px;
+  transform: rotate(3deg);
+}
+.bzr-install-brand-spark {
+  position: absolute;
+  top: -8px;
+  inset-inline-end: -10px;
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--c-surface, #fff);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff7a00, #ffb454);
+  color: #fff;
+  font-size: 14px;
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.34);
+}
+.bzr-install-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 9px;
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 122, 0, 0.17);
+  border-radius: 999px;
+  background: var(--c-primary-soft, #fff7ed);
+  color: var(--c-primary-dark, #e06b00);
+  font-size: 0.73rem;
+  font-weight: 800;
+}
+.bzr-install-eyebrow::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff8b1f;
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.11);
+}
+.bzr-install-card h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 5vw, 1.6rem);
+  line-height: 1.45;
+  font-weight: 900;
+  letter-spacing: -0.35px;
+}
+.bzr-install-card p {
+  max-width: 330px;
+  margin: 10px 0 22px;
+  color: var(--c-text-soft, #64748b);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.9;
+}
+.bzr-install-primary {
+  position: relative;
+  width: 100%;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 12px 46px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #f66b00, #ff8b1f 54%, #ffa849);
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.98rem;
+  font-weight: 900;
+  box-shadow: 0 9px 22px rgba(255, 122, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+.bzr-install-primary:hover { filter: saturate(1.08); box-shadow: 0 12px 26px rgba(255, 122, 0, 0.38); transform: translateY(-1px); }
+.bzr-install-primary:active { transform: translateY(1px) scale(0.985); }
+.bzr-install-primary:focus-visible,
+.bzr-install-secondary:focus-visible,
+.bzr-install-close:focus-visible { outline: 3px solid rgba(255, 122, 0, 0.42); outline-offset: 3px; }
+.bzr-install-primary > svg { width: 22px; height: 22px; fill: currentColor; flex: 0 0 auto; }
+.bzr-install-primary > span:nth-child(2) { white-space: nowrap; }
+.bzr-install-arrow {
+  position: absolute;
+  inset-inline-end: 18px;
+  font-size: 1.2rem;
+  line-height: 1;
+  opacity: 0.88;
+}
+.bzr-install-secondary {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 9px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--c-text-soft, #64748b);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  transition: background 160ms ease, color 160ms ease;
+}
+.bzr-install-secondary:hover { background: var(--c-surface-2, #f1f5f9); color: var(--c-text, #0f172a); }
+.bzr-install-store-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px;
+  color: var(--c-text-soft, #64748b);
+  font-size: 0.7rem;
+  font-weight: 700;
+  opacity: 0.9;
+}
+.bzr-install-store-note > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.12);
+}
+body.bzr-install-prompt-open { overflow: hidden; }
+body.theme-dark .bzr-install-card {
+  border-color: rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(ellipse at 50% -8%, rgba(255, 122, 0, 0.16), transparent 42%),
+    var(--c-surface, #1e293b);
+  box-shadow: 0 32px 100px rgba(0, 0, 0, 0.55), 0 8px 26px rgba(255, 122, 0, 0.08);
+}
+body.theme-dark .bzr-install-brand-mark { background: linear-gradient(145deg, #3b2410, #1e293b 75%); border-color: rgba(255, 166, 77, 0.18); }
+body.theme-dark .bzr-install-close { background: #263449; border-color: #334155; }
+@keyframes bzrInstallFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bzrInstallRise { from { opacity: 0; transform: translateY(15px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (max-width: 420px) {
+  .bzr-install-overlay { padding-inline: 14px; }
+  .bzr-install-card { padding: 30px 21px 21px; border-radius: 26px; }
+  .bzr-install-brand-mark { width: 86px; height: 86px; border-radius: 25px; }
+  .bzr-install-brand-mark img { width: 65px; height: 65px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bzr-install-overlay,
+  .bzr-install-card { animation: none !important; }
+  .bzr-install-close,
+  .bzr-install-primary,
+  .bzr-install-secondary { transition: none !important; }
+}
