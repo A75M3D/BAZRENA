@@ -550,28 +550,6 @@ body.theme-dark .currency-badge {
   </div>
 </div>
 
-<div id="bzrAppInstallPrompt" class="bzr-install-overlay" hidden>
-  <section class="bzr-install-card" role="dialog" aria-modal="true" aria-labelledby="bzrInstallTitle" aria-describedby="bzrInstallDescription" tabindex="-1">
-    <button class="bzr-install-close" id="bzrInstallClose" type="button" aria-label="إغلاق التنبيه">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18.3 5.7-1.4-1.4L12 9.2 7.1 4.3 5.7 5.7l4.9 4.9-4.9 4.9 1.4 1.4 4.9-4.9 4.9 4.9 1.4-1.4-4.9-4.9z"/></svg>
-    </button>
-    <div class="bzr-install-brand-mark">
-      <img src="/b.webp" alt="" width="76" height="76" loading="lazy" decoding="async">
-      <span class="bzr-install-brand-spark" aria-hidden="true">✦</span>
-    </div>
-    <span class="bzr-install-eyebrow">تجربة بران زار على هاتفك</span>
-    <h2 id="bzrInstallTitle">تسوّقك المفضّل… أقرب إليك</h2>
-    <p id="bzrInstallDescription">ثبّت تطبيق بران زار لتستكشف المتاجر والمنتجات السودانية والعالمية بسهولة، وتعود إلى تجربتك المفضّلة بلمسة واحدة.</p>
-    <a id="bzrInstallButton" class="bzr-install-primary" href="https://play.google.com/store/apps/details?id=app.vercel.branzar.twa">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.18 23.76c.31.17.68.19 1.02.06l11.28-6.51-2.47-2.48-9.83 8.93zm-1.1-21.5C1.96 2.53 1.9 2.82 1.9 3.2v17.6c0 .38.06.67.18.94l9.56-9.55L2.08 2.26zM19.4 9.94l-2.87-1.66-2.75 2.75 2.75 2.75 2.9-1.67c.83-.48.83-1.69-.03-2.17zM4.2.18c-.34-.13-.71-.11-1.02.06l9.83 8.93 2.47-2.48L4.2.18z"/></svg>
-      <span>تثبيت التطبيق</span>
-      <span class="bzr-install-arrow" aria-hidden="true">←</span>
-    </a>
-    <button id="bzrInstallCancel" class="bzr-install-secondary" type="button">ليس الآن</button>
-    <div class="bzr-install-store-note"><span aria-hidden="true"></span> تحميل آمن من Google Play</div>
-  </section>
-</div>
-
 <header class="bzr-app-bar">
   <div class="bzr-app-bar-inner">
     <button class="bzr-logo-btn" id="logoMenuBtn" aria-label="الصفحة الرئيسية">
@@ -598,13 +576,20 @@ body.theme-dark .currency-badge {
 </header>
 
 <!-- ═══════════════════════════════════════════════════════════════
-     📢 البانر العلوي (Adstera
-  
-      
-═══════════════════════════════════════════════════════════════ -->
-
-      <div class="bzr-top-banner">
-     <script data-cfasync="false" src="https://bauval.org/14/6d45eca01a382dfd6d756cc2f8fc6a2e"></script> 
+     📢 البانر العلوي (Adsterra 320×50)
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="bzr-top-banner">
+      <script data-cfasync="false" src="https://bauval.org/14/6d45eca01a382dfd6d756cc2f8fc6a2e"></script>
+  <script>
+    atOptions = {
+      'key' : '1c31c2b7fca73a0fb4a587e001b24be5',
+      'format' : 'iframe',
+      'height' : 50,
+      'width' : 320,
+      'params' : {}
+    };
+  </script>
+  <script data-cfasync="false" src="https://bauval.org/22/1c31c2b7fca73a0fb4a587e001b24be5"></script>
 </div>
 
 <div id="bzrSearchOverlay" class="bzr-search-overlay hidden" role="dialog" aria-modal="true" aria-label="البحث">
@@ -1292,7 +1277,6 @@ window.__bzrPlayCinematic = function() {
 <script src="js/ui.js" defer></script>
 <script src="js/app.js" defer></script>
 <script src="js/ad.js" defer></script>
-<script src="js/app-install-prompt.js" defer></script>
 
 </body>
 </html>
