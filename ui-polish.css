@@ -265,3 +265,23 @@ th,td{vertical-align:middle}
 #signupForm .upload-cover:hover,#signupForm .upload-logo:hover{border-color:#f97316;background:#fff7ed}
 #signupForm .terms-wrap{border-radius:15px;background:#fff7ed}
 @media(max-width:520px){#signupForm .input-wrap{min-height:56px}#signupForm .input-icon{width:42px}#signupForm .country-btn{min-width:96px;padding:0 9px}}
+
+/* Bottom navigation: pressed/active item is clearly solid orange */
+#bzrBottomNav .bzr-nav-item.active,
+#bzrBottomNav .bzr-nav-item:active,
+body.theme-dark #bzrBottomNav .bzr-nav-item.active,
+body.theme-dark #bzrBottomNav .bzr-nav-item:active{
+  background:linear-gradient(180deg,#ff8a1e 0%,#ff7a00 55%,#ea580c 100%)!important;
+  color:#fff!important;
+  box-shadow:0 8px 18px -10px rgba(234,88,12,.85),inset 0 1px 0 rgba(255,255,255,.45)!important;
+}
+#bzrBottomNav .bzr-nav-item.active>span:not(.bzr-nav-badge),
+#bzrBottomNav .bzr-nav-item:active>span:not(.bzr-nav-badge),
+#bzrBottomNav .bzr-nav-item.active>svg,
+#bzrBottomNav .bzr-nav-item:active>svg,
+#bzrBottomNav .bzr-nav-item.active>.mi,
+#bzrBottomNav .bzr-nav-item:active>.mi{color:#fff!important;fill:currentColor!important}
+#bzrBottomNav .bzr-nav-item.active .bzr-nav-offers-icon,
+#bzrBottomNav .bzr-nav-item:active .bzr-nav-offers-icon{background:transparent!important;color:#fff!important;box-shadow:none!important}
+#bzrBottomNav .bzr-nav-item.active::after,
+#bzrBottomNav .bzr-nav-item:active::after{background:#fff!important}
