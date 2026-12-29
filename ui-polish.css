@@ -237,3 +237,31 @@ th,td{vertical-align:middle}
 .signup-submit-footer .submit-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 18px 32px -14px rgba(234,88,12,.8),inset 0 1px 0 rgba(255,255,255,.6)!important}
 .signup-submit-footer .submit-btn:active:not(:disabled){transform:translateY(3px);border-bottom-width:2px!important;box-shadow:0 8px 18px -12px rgba(234,88,12,.8),inset 0 1px 0 rgba(255,255,255,.45)!important}
 .signup-submit-footer .footer-note{margin-top:10px}
+
+/* Signup form fields: clear professional inputs, not search bars */
+#signupForm .form-label{font-size:.94rem;font-weight:900;margin-bottom:10px;color:#0f172a}
+#signupForm .form-label .label-icon{width:30px;height:30px;border-radius:9px;background:#fff1e6;color:#ea580c;font-size:.86rem}
+#signupForm .form-label .hint{background:#f1f5f9;color:#64748b;padding:4px 9px}
+#signupForm .input-wrap{min-height:58px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:15px;box-shadow:inset 0 1px 2px rgba(15,23,42,.04);overflow:hidden}
+#signupForm .input-wrap:hover{border-color:#94a3b8;background:#fff}
+#signupForm .input-wrap:focus-within{background:#fff;border-color:#f97316;box-shadow:0 0 0 4px rgba(249,115,22,.16),0 10px 24px -18px rgba(234,88,12,.55)}
+#signupForm .input-icon{width:46px;background:transparent;border:0;color:#ea580c;font-size:1rem}
+#signupForm .input-wrap:focus-within .input-icon{background:transparent;border:0;color:#ea580c}
+#signupForm .input{min-height:56px;padding:14px 6px 14px 16px;background:transparent;font-size:16px;font-weight:700;color:#0f172a;caret-color:#ea580c}
+#signupForm .input::placeholder{color:#94a3b8;font-size:.92rem;font-weight:600;opacity:1}
+#signupForm .input-wrap.error{background:#fff7f7;border-color:#f87171;box-shadow:0 0 0 3px rgba(248,113,113,.13)}
+#signupForm .input-wrap.error .input-icon{background:transparent;border:0;color:#dc2626}
+#signupForm .input-wrap.valid{background:#f7fef9;border-color:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.13)}
+#signupForm .input-wrap.valid .input-icon{background:transparent;border:0;color:#16a34a}
+#signupForm .textarea{min-height:112px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:15px;padding:16px;font-size:16px;font-weight:600;line-height:1.75;box-shadow:inset 0 1px 2px rgba(15,23,42,.04)}
+#signupForm .textarea:focus{background:#fff;border-color:#f97316;box-shadow:0 0 0 4px rgba(249,115,22,.16)}
+#signupForm .textarea::placeholder{color:#94a3b8;font-weight:600}
+#signupForm .country-btn{background:#fff7ed;border:0;border-inline-end:1px solid #fed7aa;min-width:104px;color:#9a3412}
+#signupForm .input-suffix{padding-inline-end:10px}
+#signupForm .input-icon-btn{width:38px;height:38px;background:#f1f5f9;color:#475569}
+#signupForm .cat-chip{border:1.5px solid #cbd5e1;border-radius:15px;background:#f8fafc;box-shadow:none}
+#signupForm .cat-chip:hover{background:#fff7ed;border-color:#fb923c}
+#signupForm .upload-cover,#signupForm .upload-logo{background:#f8fafc;border:2px dashed #cbd5e1;border-radius:16px}
+#signupForm .upload-cover:hover,#signupForm .upload-logo:hover{border-color:#f97316;background:#fff7ed}
+#signupForm .terms-wrap{border-radius:15px;background:#fff7ed}
+@media(max-width:520px){#signupForm .input-wrap{min-height:56px}#signupForm .input-icon{width:42px}#signupForm .country-btn{min-width:96px;padding:0 9px}}
