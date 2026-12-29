@@ -2,7 +2,7 @@
    BranZar Service Worker v9.16.12
    ✅ v9.16.11: recover abandoned email-verification sessions on signup
    ═══════════════════════════════════════════════════════════ */
-const SW_VERSION = '9.16.15';
+const SW_VERSION = '9.16.16';
 const CACHE_NAME = `branzar-${SW_VERSION}`;
 const STATIC_CACHE = `${CACHE_NAME}-static`;
 const RUNTIME_CACHE = `${CACHE_NAME}-runtime`;
@@ -55,7 +55,10 @@ const STATIC_ASSETS = [
   '/index.html',
   '/onboarding.html',
   '/manifest.json',
-  '/sw.js',
+  '/offline.html',
+  '/styles.css',
+  '/ui-polish.css',
+  '/b.webp',
   '/js/dexie.min.js',
   '/js/core.js',
   '/js/data.js',
@@ -65,8 +68,6 @@ const STATIC_ASSETS = [
   '/terms.html',
   '/about.html',
   '/dev.html',
-  '/assets/developer-ahmed.webp',
-  '/assets/ahmed-abdoelkreem-cv.pdf'
 ];
 
 function shouldBypass(url) {

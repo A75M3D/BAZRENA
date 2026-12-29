@@ -93,7 +93,7 @@
         body.exporting .preview-container { padding: 0 !important; overflow: visible !important; }
         body.exporting .invoice-paper { transform: scale(1) !important; box-shadow: none !important; margin: 0 !important; }
     </style>
-<link rel="stylesheet" href="ui-polish.css">
+  <link rel="stylesheet" href="ui-polish.css">
 </head>
 <body class="pb-20 md:pb-0">
 
@@ -344,7 +344,7 @@
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
                         <td>${validItemsCount}</td>
-                        <td class="text-right px-4">${name || '---'}</td>
+                        <td class="text-right px-4">${(name||'---').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</td>
                         <td>${qty}</td>
                         <td>${price > 0 ? price.toLocaleString('en-US') : '0'}</td>
                         <td>${rowTotal > 0 ? rowTotal.toLocaleString('en-US', {minimumFractionDigits: 2}) : '0.00'}</td>
@@ -370,6 +370,7 @@
             const element = document.getElementById('invoice-paper');
             const btn = document.getElementById('btn-download');
 
+            if(typeof html2pdf==='undefined'){alert('تعذر تحميل أداة PDF، تحقق من الاتصال');return;}
             document.body.classList.add('exporting');
             btn.innerHTML = 'جاري التحميل...';
             btn.disabled = true;

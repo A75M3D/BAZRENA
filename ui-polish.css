@@ -1,5 +1,5 @@
 /* BranZar shared UI polish — all app pages */
-:root{--bzr-orange:#f97316;--bzr-orange-2:#ea580c;--bzr-orange-3:#c2410c;--bzr-ink:#0f172a;--bzr-muted:#475569;--bzr-line:#e2e8f0;--bzr-radius:16px;--bzr-shadow:0 5px 0 #9a3412,0 14px 24px -12px rgba(194,65,12,.75),inset 0 1px 0 rgba(255,255,255,.55)}
+:root{--bzr-orange:#f97316;--bzr-orange-2:#ea580c;--bzr-orange-3:#c2410c;--bzr-ink:#0f172a;--bzr-muted:#475569;--bzr-line:#e2e8f0;--bzr-radius:16px;--bzr-shadow:0 1px 2px rgba(15,23,42,.08)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{max-width:100%;overflow-x:hidden;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
@@ -9,22 +9,22 @@ h1,h2,h3{line-height:1.3;text-wrap:balance}
 p,li{line-height:1.75}
 a,button{-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit}
-input,select,textarea{font-size:16px!important}
+@media(max-width:700px){input,select,textarea{font-size:16px!important}}
 input:focus,select:focus,textarea:focus{outline:3px solid rgba(249,115,22,.28)!important;outline-offset:2px;border-color:#ea580c!important}
 button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid rgba(249,115,22,.45);outline-offset:3px}
 
 /* Primary actions across every page */
-button:not(.bzr-slider-dot):not(.search-clear),.btn,.button,.cta,.cta-btn,.primary-btn,.btn-primary,.submit-btn,input[type="submit"],input[type="button"]{
-  min-height:44px;border-radius:14px;font-weight:800;cursor:pointer;
+.btn,.button,.cta,.cta-btn,.primary-btn,.btn-primary,.submit-btn,input[type="submit"],input[type="button"]{
+  min-height:40px;border-radius:10px;font-weight:700;cursor:pointer;
   transition:transform .16s ease,box-shadow .16s ease,filter .16s ease
 }
 .btn-primary,.primary-btn,.submit-btn,.cta,.cta-btn,input[type="submit"],button[type="submit"]{
   color:#fff!important;border:1px solid rgba(255,255,255,.55)!important;
-  background:linear-gradient(180deg,#fb923c,#ea580c 54%,#c2410c)!important;
-  box-shadow:var(--bzr-shadow)!important;text-shadow:0 1px 2px rgba(124,45,18,.3)
+  background:#ea580c!important;
+  box-shadow:var(--bzr-shadow)!important
 }
-.btn-primary:hover,.primary-btn:hover,.submit-btn:hover,.cta:hover,.cta-btn:hover,input[type="submit"]:hover,button[type="submit"]:hover{transform:translateY(-2px);filter:saturate(1.08)}
-.btn-primary:active,.primary-btn:active,.submit-btn:active,.cta:active,.cta-btn:active,input[type="submit"]:active,button[type="submit"]:active{transform:translateY(3px) scale(.985);box-shadow:0 2px 0 #7c2d12,0 8px 16px -10px rgba(194,65,12,.8),inset 0 2px 6px rgba(124,45,18,.3)!important}
+.btn-primary:hover,.primary-btn:hover,.submit-btn:hover,.cta:hover,.cta-btn:hover,input[type="submit"]:hover,button[type="submit"]:hover{background:#c2410c!important}
+.btn-primary:active,.primary-btn:active,.submit-btn:active,.cta:active,.cta-btn:active,input[type="submit"]:active,button[type="submit"]:active{transform:scale(.99);box-shadow:none!important}
 button:disabled,input:disabled{cursor:not-allowed;opacity:.58;transform:none!important}
 
 /* Compact, consistent surfaces without redesigning page logic */
@@ -33,7 +33,7 @@ button:disabled,input:disabled{cursor:not-allowed;opacity:.58;transform:none!imp
   box-shadow:0 10px 28px -20px rgba(15,23,42,.35)
 }
 header,nav{max-width:100%}
-table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table:not(.invoice-table){display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 th,td{vertical-align:middle}
 ::selection{background:#fed7aa;color:#7c2d12}
 
@@ -43,7 +43,7 @@ th,td{vertical-align:middle}
   h2{font-size:clamp(1.2rem,6vw,1.6rem)!important}
   section{padding-top:min(28px,7vw);padding-bottom:min(28px,7vw)}
   .container,.wrapper,.content,.page-container{width:100%!important;max-width:100%!important;padding-inline:14px!important}
-  button:not(.bzr-slider-dot),.btn,.button,.cta,.cta-btn{min-height:46px}
+  .btn,.button,.cta,.cta-btn{min-height:40px}
 }
 @media(min-width:1024px){
   .container,.wrapper,.page-container{max-width:1280px;margin-inline:auto}
@@ -56,11 +56,11 @@ th,td{vertical-align:middle}
 /* Page-specific primary actions discovered across the app */
 .admin-login-btn,.login-btn,.gate-btn-primary,.hero-cta.primary,.nav-cta,.gp-btn,.arrow-cta,.nav-btn-next,.state-btn{
  color:#fff!important;border:1px solid rgba(255,255,255,.55)!important;
- background:linear-gradient(180deg,#fb923c,#ea580c 54%,#c2410c)!important;
- box-shadow:var(--bzr-shadow)!important;text-shadow:0 1px 2px rgba(124,45,18,.3)
+ background:#ea580c!important;
+ box-shadow:var(--bzr-shadow)!important
 }
-.admin-login-btn:hover,.login-btn:hover,.gate-btn-primary:hover,.hero-cta.primary:hover,.nav-cta:hover,.gp-btn:hover,.arrow-cta:hover,.nav-btn-next:hover,.state-btn:hover{transform:translateY(-2px);filter:saturate(1.08)}
-.admin-login-btn:active,.login-btn:active,.gate-btn-primary:active,.hero-cta.primary:active,.nav-cta:active,.gp-btn:active,.arrow-cta:active,.nav-btn-next:active,.state-btn:active{transform:translateY(3px) scale(.985)}
+.admin-login-btn:hover,.login-btn:hover,.gate-btn-primary:hover,.hero-cta.primary:hover,.nav-cta:hover,.gp-btn:hover,.arrow-cta:hover,.nav-btn-next:hover,.state-btn:hover{background:#c2410c!important}
+.admin-login-btn:active,.login-btn:active,.gate-btn-primary:active,.hero-cta.primary:active,.nav-cta:active,.gp-btn:active,.arrow-cta:active,.nav-btn-next:active,.state-btn:active{transform:scale(.99)}
 .hero{padding-top:clamp(24px,5vw,52px)!important;padding-bottom:clamp(22px,4vw,44px)!important}
 .section,.section-block{margin-block:clamp(12px,2.5vw,24px)}
 .app-container{max-width:1440px;margin-inline:auto}
@@ -85,7 +85,7 @@ th,td{vertical-align:middle}
 /* Dashboard/admin/invoice safety */
 *,*::before,*::after{box-sizing:border-box}
 .icon-btn,.modal-close,.reminder-close,.password-toggle-btn,.toggle,.pwd-toggle{width:44px;height:44px;min-width:44px;min-height:44px}
-.tab-item,.logout-btn,.sub-action-btn,.currency-option{min-height:44px}
+.tab-item,.logout-btn,.sub-action-btn,.currency-option{min-height:40px}
 .login-overlay,.admin-login-overlay,.reminder-overlay,.modal-overlay{align-items:flex-start;padding:max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))}
 .modal-content{max-height:calc(100dvh - 2rem);overflow-y:auto;overscroll-behavior:contain}
 @media(max-width:560px){.item-card-inner,.product-row{flex-wrap:wrap}.item-actions,.product-actions{flex:1 1 100%;justify-content:flex-end}.actions{flex-direction:column}.actions .btn{width:100%}}
@@ -101,9 +101,17 @@ th,td{vertical-align:middle}
 #categories,#stores,#all-products,#followedStoresSection{scroll-margin-top:calc(var(--safe-top,0px) + 62px)}
 .bzr-slider:focus-within .bzr-slider-arrow{opacity:1}
 .store-categories-tabs{gap:8px;scroll-snap-type:x proximity}
-.store-cat-tab{min-height:44px;padding-inline:16px;scroll-snap-align:start}
+.store-cat-tab{min-height:38px;padding-inline:16px;scroll-snap-align:start}
 .store-card{display:flex;flex-direction:column}
 .store-card .store-name,.store-card .store-category{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(min-width:900px){.product-modal .product-modal-content{max-width:920px}.store-info-card,.store-products-section{width:min(100%,1180px);margin-inline:auto}}
-#allProductsGrid,.store-products-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))!important}
+#allProductsGrid,.store-products-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media(min-width:640px){#allProductsGrid,.store-products-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important}}
 @media(min-width:1024px){#allProductsGrid,.store-products-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important}}
+
+/* Category buttons only: 3D. All other buttons stay flat/elegant. */
+.store-cat-tab{color:#fff!important;background:linear-gradient(180deg,#ffb347,#ff7a00 52%,#f05a00)!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:0 4px 0 #b93f00,0 10px 18px -10px rgba(217,79,0,.7),inset 0 1px 0 rgba(255,255,255,.55)!important;font-weight:800}
+.store-cat-tab:active{transform:translateY(3px) scale(.98);box-shadow:0 1px 0 #a83a00,inset 0 2px 5px rgba(146,48,0,.25)!important}
+
+/* download card keeps designed width */
+@media(min-width:1024px){body:has(.gp-btn) .wrapper{max-width:520px}}
