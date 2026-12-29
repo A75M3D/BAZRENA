@@ -2982,3 +2982,11 @@ body.theme-dark{background:var(--c-bg)}
   #allProductsGrid{gap:14px!important}
 }
 @media(prefers-reduced-motion:reduce){.chip,.bzr-nav-item,.btn-primary,.load-more-btn,.scroll-btn{transition:none!important}}
+
+/* Accessibility polish from specialist review */
+.bzr-search-input input{font-size:16px}
+.search-clear{width:44px!important;height:44px!important;flex:0 0 44px}
+.categories-scroll-container .chip,.chip,.btn-primary,.load-more-btn,.install-floating-action{
+ background:linear-gradient(180deg,#f97316 0%,#ea580c 52%,#c2410c 100%)!important;
+}
+@media(max-width:899px){.bzr-nav-item,.bzr-nav-item.bzr-nav-offers,body.theme-dark .bzr-nav-item{background:linear-gradient(180deg,#f97316,#ea580c 54%,#c2410c)}}

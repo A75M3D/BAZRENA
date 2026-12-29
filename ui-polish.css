@@ -1,0 +1,73 @@
+/* BranZar shared UI polish — all app pages */
+:root{--bzr-orange:#f97316;--bzr-orange-2:#ea580c;--bzr-orange-3:#c2410c;--bzr-ink:#0f172a;--bzr-muted:#475569;--bzr-line:#e2e8f0;--bzr-radius:16px;--bzr-shadow:0 5px 0 #9a3412,0 14px 24px -12px rgba(194,65,12,.75),inset 0 1px 0 rgba(255,255,255,.55)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{max-width:100%;overflow-x:hidden;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+img,video,canvas,svg{max-width:100%}
+img{height:auto}
+h1,h2,h3{line-height:1.3;text-wrap:balance}
+p,li{line-height:1.75}
+a,button{-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit}
+input,select,textarea{font-size:16px!important}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(249,115,22,.28)!important;outline-offset:2px;border-color:#ea580c!important}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid rgba(249,115,22,.45);outline-offset:3px}
+
+/* Primary actions across every page */
+button:not(.bzr-slider-dot):not(.search-clear),.btn,.button,.cta,.cta-btn,.primary-btn,.btn-primary,.submit-btn,input[type="submit"],input[type="button"]{
+  min-height:44px;border-radius:14px;font-weight:800;cursor:pointer;
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease
+}
+.btn-primary,.primary-btn,.submit-btn,.cta,.cta-btn,input[type="submit"],button[type="submit"]{
+  color:#fff!important;border:1px solid rgba(255,255,255,.55)!important;
+  background:linear-gradient(180deg,#fb923c,#ea580c 54%,#c2410c)!important;
+  box-shadow:var(--bzr-shadow)!important;text-shadow:0 1px 2px rgba(124,45,18,.3)
+}
+.btn-primary:hover,.primary-btn:hover,.submit-btn:hover,.cta:hover,.cta-btn:hover,input[type="submit"]:hover,button[type="submit"]:hover{transform:translateY(-2px);filter:saturate(1.08)}
+.btn-primary:active,.primary-btn:active,.submit-btn:active,.cta:active,.cta-btn:active,input[type="submit"]:active,button[type="submit"]:active{transform:translateY(3px) scale(.985);box-shadow:0 2px 0 #7c2d12,0 8px 16px -10px rgba(194,65,12,.8),inset 0 2px 6px rgba(124,45,18,.3)!important}
+button:disabled,input:disabled{cursor:not-allowed;opacity:.58;transform:none!important}
+
+/* Compact, consistent surfaces without redesigning page logic */
+.card,.panel,.box,.form-card,.pricing-card,.plan-card,.feature-card,.stat-card,.modal-content,.sheet,.container-card{
+  border-radius:var(--bzr-radius);border-color:var(--bzr-line);
+  box-shadow:0 10px 28px -20px rgba(15,23,42,.35)
+}
+header,nav{max-width:100%}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+th,td{vertical-align:middle}
+::selection{background:#fed7aa;color:#7c2d12}
+
+@media(max-width:700px){
+  body{font-size:15px}
+  h1{font-size:clamp(1.55rem,8vw,2.2rem)!important}
+  h2{font-size:clamp(1.2rem,6vw,1.6rem)!important}
+  section{padding-top:min(28px,7vw);padding-bottom:min(28px,7vw)}
+  .container,.wrapper,.content,.page-container{width:100%!important;max-width:100%!important;padding-inline:14px!important}
+  button:not(.bzr-slider-dot),.btn,.button,.cta,.cta-btn{min-height:46px}
+}
+@media(min-width:1024px){
+  .container,.wrapper,.page-container{max-width:1280px;margin-inline:auto}
+  section{scroll-margin-top:84px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+/* Page-specific primary actions discovered across the app */
+.admin-login-btn,.login-btn,.gate-btn-primary,.hero-cta.primary,.nav-cta,.gp-btn,.arrow-cta,.nav-btn-next,.state-btn{
+ color:#fff!important;border:1px solid rgba(255,255,255,.55)!important;
+ background:linear-gradient(180deg,#fb923c,#ea580c 54%,#c2410c)!important;
+ box-shadow:var(--bzr-shadow)!important;text-shadow:0 1px 2px rgba(124,45,18,.3)
+}
+.admin-login-btn:hover,.login-btn:hover,.gate-btn-primary:hover,.hero-cta.primary:hover,.nav-cta:hover,.gp-btn:hover,.arrow-cta:hover,.nav-btn-next:hover,.state-btn:hover{transform:translateY(-2px);filter:saturate(1.08)}
+.admin-login-btn:active,.login-btn:active,.gate-btn-primary:active,.hero-cta.primary:active,.nav-cta:active,.gp-btn:active,.arrow-cta:active,.nav-btn-next:active,.state-btn:active{transform:translateY(3px) scale(.985)}
+.hero{padding-top:clamp(24px,5vw,52px)!important;padding-bottom:clamp(22px,4vw,44px)!important}
+.section,.section-block{margin-block:clamp(12px,2.5vw,24px)}
+.app-container{max-width:1440px;margin-inline:auto}
+.app-header{box-shadow:0 10px 28px -24px rgba(15,23,42,.55)}
+.admin-login-card,.login-card,.gate-card,.intro-card,.summary-card{border-radius:20px;box-shadow:0 18px 42px -28px rgba(15,23,42,.45)}
+@media(max-width:700px){
+ .hero{padding-inline:16px!important}
+ .app-header{padding-inline:12px!important}
+ .admin-login-card,.login-card,.gate-card{width:calc(100% - 24px)!important;max-width:460px;margin-inline:auto}
+}
