@@ -130,3 +130,26 @@ th,td{vertical-align:middle}
 .footer .footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px}
 @media(min-width:900px){.bzr-footer{margin-bottom:34px;padding:26px 32px}.bzr-footer-nav a{min-height:42px;padding-inline:20px}}
 @media(max-width:520px){.bzr-footer{width:calc(100% - 24px);padding:20px 14px;border-radius:20px}.bzr-footer-nav{gap:7px}.bzr-footer-nav a{flex:1 1 calc(50% - 7px);padding-inline:10px}}
+
+/* Final contrast fix: footer + الرئيسية navigation on PC and phone */
+.bzr-footer{background:#fff!important;color:#082f55!important;border:1px solid #e2e8f0!important;box-shadow:0 12px 32px -24px rgba(8,47,85,.35)!important}
+.bzr-footer-brand small,.bzr-footer-copy{color:#64748b!important}
+.bzr-footer-nav a{background:#f8fafc!important;border-color:#e2e8f0!important;color:#334155!important}
+.bzr-footer-nav a:hover{background:#ff7a00!important;border-color:#ff7a00!important;color:#fff!important}
+.footer{color:#334155}
+.footer a{color:#9a3412!important;font-weight:700;text-decoration:none}
+.footer a:hover{color:#c2410c!important;text-decoration:underline}
+@media(min-width:900px){
+  #bzrBottomNav{background:#fff!important;border:1px solid #e2e8f0!important;box-shadow:0 12px 32px -24px rgba(8,47,85,.4)!important}
+  #bzrBottomNav::before{display:none!important}
+  .bzr-nav-item,.bzr-nav-item.bzr-nav-offers,body.theme-dark .bzr-nav-item{color:#334155!important;font-size:.86rem!important}
+  .bzr-nav-item>span:not(.bzr-nav-badge):not(.bzr-nav-offers-icon){font-size:.86rem!important;font-weight:800!important;color:inherit!important}
+  .bzr-nav-item:hover,.bzr-nav-item.bzr-nav-offers:hover{background:#fff7ed!important;color:#9a3412!important}
+  .bzr-nav-item.active,body.theme-dark .bzr-nav-item.active{background:#ffedd5!important;color:#9a3412!important}
+  .bzr-nav-item.active::after{background:#ea580c!important}
+}
+@media(max-width:899px){
+  .bzr-nav-item,.bzr-nav-item.bzr-nav-offers{color:#334155!important}
+  .bzr-nav-item>span:not(.bzr-nav-badge):not(.bzr-nav-offers-icon){font-size:.7rem!important;font-weight:800!important;color:inherit!important}
+  .bzr-nav-item.active{color:#9a3412!important;background:#ffedd5!important}
+}
