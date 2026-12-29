@@ -717,6 +717,17 @@ input,textarea,select{outline:none}
     </section>
 
     <form id="signupForm" novalidate autocomplete="off">
+      <div class="bzr-card">
+        <button type="button" id="googleAuthBtn" class="bzr-google-btn" aria-describedby="googleAuthHint">
+          <span class="bzr-google-btn__icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.772 39.25 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg><span class="bzr-google-btn__spinner"></span></span>
+          <span class="bzr-google-btn__label" id="googleAuthLabel">المتابعة بقوقل</span>
+          <span class="bzr-google-btn__check" aria-hidden="true"><i class="fas fa-check"></i></span>
+        </button>
+        <p class="bzr-google-hint" id="googleAuthHint">بدون كلمة مرور وبدون رسالة تفعيل — أكمل بيانات متجرك بعد الدخول</p>
+        <button type="button" id="googleSwitchBtn" class="bzr-google-switch">استخدام حساب آخر</button>
+        <p class="bzr-google-error" id="googleAuthError" role="alert" hidden></p>
+        <div class="bzr-auth-divider" id="authDivider" aria-hidden="true"><span>أو أكمل بيانات متجرك ثم سجّل بالبريد الإلكتروني</span></div>
+      </div>
       <!-- 1. المعلومات الأساسية -->
       <div class="bzr-card">
         <div class="bzr-card-head"><div class="bzr-card-head-icon"><i class="fas fa-store"></i></div><h2>المعلومات الأساسية</h2><span class="bzr-card-step">1 / 5</span></div>
@@ -845,23 +856,23 @@ input,textarea,select{outline:none}
       <!-- 5. حساب الدخول -->
       <div class="bzr-card">
         <div class="bzr-card-head"><div class="bzr-card-head-icon"><i class="fas fa-lock"></i></div><h2>حساب الدخول</h2><span class="bzr-card-step">5 / 5</span></div>
-        <div class="form-field">
-          <label class="form-label" for="emailInput"><span class="label-icon"><i class="fas fa-envelope"></i></span><span>البريد الإلكتروني</span><span class="required">*</span><span class="hint">ستصلك رسالة تفعيل</span></label>
+        <div class="form-field" id="emailField">
+          <label class="form-label" for="emailInput"><span class="label-icon"><i class="fas fa-envelope"></i></span><span>البريد الإلكتروني</span><span class="required">*</span><span class="hint" id="emailHint">ستصلك رسالة تفعيل</span></label>
           <div class="input-wrap" id="emailWrap"><div class="input-icon"><i class="fas fa-envelope"></i></div><input class="input" type="email" id="emailInput" placeholder="example@email.com" dir="ltr" style="text-align:left;" spellcheck="false" maxlength="120" autocomplete="email"></div>
           <div class="error-msg" id="emailError"><i class="fas fa-exclamation-circle"></i><span>يرجى إدخال بريد صحيح</span></div>
         </div>
-        <div class="form-field">
+        <div class="form-field" id="passwordField">
           <label class="form-label" for="password"><span class="label-icon"><i class="fas fa-key"></i></span><span>كلمة المرور</span><span class="required">*</span><span class="hint">6 أحرف على الأقل</span></label>
           <div class="input-wrap" id="pwdWrap"><div class="input-icon"><i class="fas fa-lock"></i></div><input class="input" type="password" id="password" placeholder="••••••••" maxlength="128" autocomplete="new-password"><div class="input-suffix"><button type="button" class="input-icon-btn" id="togglePwd"><i class="fas fa-eye"></i></button></div></div>
           <div class="error-msg" id="pwdError"><i class="fas fa-exclamation-circle"></i><span>كلمة المرور 6 أحرف على الأقل</span></div>
           <div class="pwd-strength" id="pwdStrength"><div class="pwd-bars"><div class="pwd-bar"></div><div class="pwd-bar"></div><div class="pwd-bar"></div><div class="pwd-bar"></div></div><div class="pwd-strength-text" id="pwdStrengthText">قوة كلمة المرور</div></div>
         </div>
-        <div class="form-field">
+        <div class="form-field" id="confirmPasswordField">
           <label class="form-label" for="confirmPassword"><span class="label-icon"><i class="fas fa-shield-halved"></i></span><span>تأكيد كلمة المرور</span><span class="required">*</span></label>
           <div class="input-wrap" id="pwdConfirmWrap"><div class="input-icon"><i class="fas fa-shield-halved"></i></div><input class="input" type="password" id="confirmPassword" placeholder="••••••••" maxlength="128" autocomplete="new-password"><div class="input-suffix"><button type="button" class="input-icon-btn" id="togglePwdConfirm"><i class="fas fa-eye"></i></button></div></div>
           <div class="error-msg" id="pwdConfirmError"><i class="fas fa-exclamation-circle"></i><span>كلمتا المرور غير متطابقتين</span></div>
         </div>
-        <div style="padding:14px 16px;background:var(--c-primary-soft);border-radius:var(--radius-md);display:flex;gap:10px;align-items:flex-start;">
+        <div id="emailAuthInfo" style="padding:14px 16px;background:var(--c-primary-soft);border-radius:var(--radius-md);display:flex;gap:10px;align-items:flex-start;">
           <i class="fas fa-circle-info" style="color:var(--c-primary);font-size:.95rem;margin-top:2px;flex-shrink:0;"></i>
           <p style="font-size:.78rem;font-weight:600;color:#7c4a15;line-height:1.7;">ستسجّل الدخول بـ <b style="color:#5a3310;">البريد الإلكتروني + كلمة المرور</b>. سنرسل لك رابط تحقق لتفعيل الحساب.</p>
         </div>
@@ -1014,6 +1025,7 @@ const state = {
   selectedCategory:null,
   coverUrl:null, logoUrl:null, submitting:false, alreadyRegistered:false,
   pendingUser:null, pendingEmail:null, pendingStoreId:null, pendingDraft:null,
+  authUser:null, authIsGoogle:false, googleBusy:false,
   finishingRegistration:false, verifiedRegistrationRetry:false,
   pollTimer:null, lastResendAt:0,
   allCategories: [], categoriesUnsub: null,
@@ -1735,17 +1747,20 @@ function validateForm(){
   }
   if(!state.coverUrl){showErr('coverError');ok=false;first=first||'coverUpload';}else hideErr('coverError');
   if(!state.logoUrl){showErr('logoError');ok=false;first=first||'logoUpload';}else hideErr('logoError');
-  const email=($('emailInput').value||'').trim().toLowerCase();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){showErr('emailError');setFieldState('emailWrap','error');ok=false;first=first||'emailInput';}else{hideErr('emailError');setFieldState('emailWrap','valid');}
-  const pwd=$('password').value;
-  if(pwd.length<6||pwd.length>128){showErr('pwdError');setFieldState('pwdWrap','error');ok=false;first=first||'password';}else{hideErr('pwdError');setFieldState('pwdWrap','valid');}
-  if(pwd!==$('confirmPassword').value||!$('confirmPassword').value){showErr('pwdConfirmError');setFieldState('pwdConfirmWrap','error');ok=false;first=first||'confirmPassword';}else{hideErr('pwdConfirmError');setFieldState('pwdConfirmWrap','valid');}
+  if(!state.authUser){
+    const email=($('emailInput').value||'').trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){showErr('emailError');setFieldState('emailWrap','error');ok=false;first=first||'emailInput';}else{hideErr('emailError');setFieldState('emailWrap','valid');}
+    const pwd=$('password').value;
+    if(pwd.length<6||pwd.length>128){showErr('pwdError');setFieldState('pwdWrap','error');ok=false;first=first||'password';}else{hideErr('pwdError');setFieldState('pwdWrap','valid');}
+    if(pwd!==$('confirmPassword').value||!$('confirmPassword').value){showErr('pwdConfirmError');setFieldState('pwdConfirmWrap','error');ok=false;first=first||'confirmPassword';}else{hideErr('pwdConfirmError');setFieldState('pwdConfirmWrap','valid');}
+  }
   if(!$('termsCheck').checked){showErr('termsError');ok=false;first=first||'termsCheck';}else hideErr('termsError');
   if(first){const el=$(first);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});haptic('heavy');}
   return ok;
 }
 
-async function finishVerifiedRegistration(user,draft){
+async function finishVerifiedRegistration(user,draft,options){
+  const keepSession=!!(options&&options.keepSession);
   if(state.finishingRegistration)return false;
   state.finishingRegistration=true;
   let stage='استعادة مسودة المتجر';
@@ -1792,6 +1807,7 @@ async function finishVerifiedRegistration(user,draft){
       clearPendingRegistrationDraft(user.uid);
       try{await db.collection(REGISTRATION_DRAFTS).doc(user.uid).delete();}catch(cleanupError){console.warn('[Register] Could not clear remote draft:',cleanupError&&cleanupError.code);}
       state.pendingDraft=null;
+      if(keepSession){window.location.replace('a.html');return true;}
       try{await auth.signOut();}catch(signOutError){console.warn('[Register] Sign-out after existing store failed:',signOutError&&signOutError.code);}
       window.location.replace('a.html?registered=1&email='+encodeURIComponent(state.pendingEmail));
       return true;
@@ -1839,6 +1855,7 @@ async function finishVerifiedRegistration(user,draft){
     state.pendingDraft=null;
     state.verifiedRegistrationRetry=false;
     const verifiedEmail=user.email||state.pendingEmail||'';
+    if(keepSession){showGate('gateVerified');window.location.replace('a.html');return true;}
     try{await auth.signOut();}catch(signOutError){console.warn('[Register] Sign-out after registration failed:',signOutError&&signOutError.code);}
     showGate('gateVerified');
     window.location.replace('a.html?registered=1&email='+encodeURIComponent(verifiedEmail));
@@ -1856,6 +1873,116 @@ async function finishVerifiedRegistration(user,draft){
 }
 
 // ═══════════════════════════════════════════════════════════
+// 🔐 Google sign-in — choose Google or email, then complete store data
+// ═══════════════════════════════════════════════════════════
+async function findOwnStore(uid){
+  const snap=await db.collection(STORES).where('owner_uid','==',uid).limit(1).get();
+  return snap.empty?null:snap.docs[0];
+}
+function setGoogleBusy(busy){
+  state.googleBusy=busy;
+  const btn=$('googleAuthBtn'); if(!btn)return;
+  btn.disabled=busy||!!state.authUser; btn.classList.toggle('is-loading',busy);
+  btn.setAttribute('aria-busy',busy?'true':'false');
+  const label=$('googleAuthLabel');
+  if(label)label.textContent=busy?'جارٍ الاتصال بقوقل…':(state.authUser?(state.authIsGoogle?'متصل بقوقل':'متصل بحسابك'):'المتابعة بقوقل');
+  const submit=$('submitBtn'); if(submit)submit.disabled=busy;
+}
+function showGoogleError(msg){
+  const el=$('googleAuthError'); if(!el)return;
+  el.textContent=msg||''; el.hidden=!msg;
+}
+function applyAuthUserMode(user){
+  state.authUser=user;
+  state.authIsGoogle=(user.providerData||[]).some(pr=>pr&&pr.providerId==='google.com');
+  state.pendingUser=user;
+  state.pendingEmail=user.email||'';
+  const emailInput=$('emailInput');
+  if(emailInput){emailInput.value=user.email||'';emailInput.readOnly=true;}
+  ['passwordField','confirmPasswordField','emailAuthInfo','authDivider','emailHint'].forEach(id=>{const el=$(id);if(el)el.style.display='none';});
+  const btn=$('googleAuthBtn'); if(btn){btn.classList.add('is-selected');btn.disabled=true;}
+  const sw=$('googleSwitchBtn'); if(sw)sw.classList.add('show');
+  const hint=$('googleAuthHint');
+  if(hint)hint.textContent=(state.authIsGoogle?'سجّلت الدخول بقوقل':'سجّلت الدخول بحسابك')+' — أكمل بيانات متجرك ثم اضغط «إنشاء المتجر الآن»';
+  setGoogleBusy(false);
+}
+function clearAuthUserMode(){
+  state.authUser=null; state.authIsGoogle=false;
+  state.pendingUser=null; state.pendingDraft=null;
+  const emailInput=$('emailInput');
+  if(emailInput){emailInput.value='';emailInput.readOnly=false;}
+  ['passwordField','confirmPasswordField','emailAuthInfo','authDivider','emailHint'].forEach(id=>{const el=$(id);if(el)el.style.display='';});
+  const btn=$('googleAuthBtn'); if(btn){btn.classList.remove('is-selected');btn.disabled=false;}
+  const sw=$('googleSwitchBtn'); if(sw)sw.classList.remove('show');
+  const hint=$('googleAuthHint');
+  if(hint)hint.textContent='بدون كلمة مرور وبدون رسالة تفعيل — أكمل بيانات متجرك بعد الدخول';
+  setGoogleBusy(false);
+}
+async function onGoogleSignIn(){
+  if(state.googleBusy||state.submitting)return;
+  showGoogleError('');
+  setGoogleBusy(true);
+  try{
+    const provider=new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({prompt:'select_account'});
+    const cred=await auth.signInWithPopup(provider);
+    const user=cred.user;
+    if(!user||!user.email||!user.emailVerified){
+      showGoogleError('حساب قوقل هذا لا يحمل بريدًا موثّقًا — جرّب حسابًا آخر أو تابع بالبريد الإلكتروني');
+      try{await auth.signOut();}catch(e){}
+      return;
+    }
+    let existing=null;
+    try{existing=await findOwnStore(user.uid);}
+    catch(lookupError){console.warn('[GoogleSignIn] Own-store lookup failed:',lookupError&&lookupError.code);}
+    if(existing){
+      showToast('لديك متجر بالفعل — جارٍ توجيهك للوحة التحكم','info');
+      window.location.href='a.html?already=1';
+      return;
+    }
+    applyAuthUserMode(user);
+    showToast('تم الدخول بقوقل ✅ أكمل بيانات متجرك','success');
+    const nameEl=$('storeName');
+    if(nameEl&&!nameEl.value)nameEl.scrollIntoView({behavior:'smooth',block:'center'});
+  }catch(err){
+    console.error('[GoogleSignIn]',{code:err&&err.code,message:err&&err.message});
+    const msg=googleSignInErrorMessage(err&&err.code);
+    if(msg)showGoogleError(msg);
+  }finally{
+    setGoogleBusy(false);
+    const gBtn=$('googleAuthBtn'); if(gBtn&&state.authUser)gBtn.disabled=true;
+  }
+}
+$('googleAuthBtn').addEventListener('click',onGoogleSignIn);
+$('googleSwitchBtn').addEventListener('click',async()=>{
+  try{await auth.signOut();}catch(e){}
+  clearAuthUserMode();
+  showGoogleError('');
+});
+
+function buildStoreDraft(){
+  const waLocal=sanitizeLocalDigits($('whatsapp').value);
+  const waCode=state.countryCode.replace(/\D/g,'');
+  const phoneLocal=sanitizeLocalDigits($('phone').value);
+  const phCode=state.phoneCountryCode.replace(/\D/g,'');
+  return {
+    name:sanitize($('storeName').value),
+    category:state.selectedCategory,
+    description:sanitize($('storeDescription').value).slice(0,500),
+    location:sanitize($('locationInput').value).replace(/\s*-\s*$/,'').trim(),
+    contact_mode:'seller',
+    whatsapp_number:waCode+waLocal,
+    whatsapp_country_code:waCode,
+    whatsapp_local:waLocal,
+    phone_number:phoneLocal?(phCode+phoneLocal):'',
+    phone_country_code:phoneLocal?phCode:'',
+    phone_local:phoneLocal,
+    logo_url:state.logoUrl||'',cover_url:state.coverUrl||'',
+    created_at:Date.now()
+  };
+}
+
+// ═══════════════════════════════════════════════════════════
 // 🚀 Submit — With Cinematic Ignition Animation
 // ═══════════════════════════════════════════════════════════
 $('submitBtn').addEventListener('click', async()=>{
@@ -1863,6 +1990,46 @@ $('submitBtn').addEventListener('click', async()=>{
   if(state.submitting)return;
   if(!state.categoriesLoaded){showToast('جارٍ تحميل الفئات، لحظة...','info');return;}
   if(!validateForm()){showToast('يرجى تصحيح الحقول المطلوبة','error');return;}
+
+  if(state.authUser){
+    const user=state.authUser;
+    state.submitting=true;
+    const gBtn=$('submitBtn');
+    setButtonLoading(gBtn,true,'جارٍ إنشاء المتجر...','<i class="fas fa-rocket"></i><span>إنشاء المتجر الآن</span>');
+    const switchBtn=$('googleSwitchBtn'); if(switchBtn)switchBtn.disabled=true;
+    try{
+      const existing=await findOwnStore(user.uid);
+      if(existing){window.location.href='a.html';return;}
+      const gDraft=buildStoreDraft();
+      const nameCheck=await db.collection(STORES).where('name','==',gDraft.name).limit(1).get();
+      if(!nameCheck.empty){
+        const msg='اسم المتجر مستخدم بالفعل — اختر اسمًا آخر';
+        const el=$('registerError');
+        if(el){el.textContent='❌ '+msg;el.classList.add('show');}
+        showErr('nameError');setFieldState('nameWrap','error');
+        $('storeName').scrollIntoView({behavior:'smooth',block:'center'});
+        showToast(msg,'error');
+        return;
+      }
+      gDraft.store_id=db.collection(STORES).doc().id;
+      state.pendingDraft=gDraft;
+      state.pendingUser=user;
+      state.pendingEmail=user.email||'';
+      savePendingRegistrationDraft(user.uid,gDraft);
+      await finishVerifiedRegistration(user,gDraft,{keepSession:true});
+    }catch(err){
+      console.error('[Register:google]',{code:err&&err.code,message:err&&err.message});
+      const msg=registrationErrorMessage(err,'إنشاء المتجر بعد الدخول بقوقل');
+      const el=$('registerError');
+      if(el){el.textContent='❌ '+msg;el.classList.add('show');el.scrollIntoView({behavior:'smooth',block:'center'});}
+      showToast(msg,'error');
+    }finally{
+      state.submitting=false;
+      const sw=$('googleSwitchBtn'); if(sw)sw.disabled=false;
+      setButtonLoading(gBtn,false,'','<i class="fas fa-rocket"></i><span>إنشاء المتجر الآن</span>');
+    }
+    return;
+  }
 
   const email=($('emailInput').value||'').trim().toLowerCase();
   const password=$('password').value;
@@ -2058,7 +2225,7 @@ $('resendVerifyBtn').addEventListener('click',async()=>{
 // ═══════════════════════════════════════════════════════════
 $('retryCheckBtn').addEventListener('click',()=>{
   if(state.verifiedRegistrationRetry&&auth.currentUser&&auth.currentUser.emailVerified){
-    finishVerifiedRegistration(auth.currentUser,state.pendingDraft||loadPendingRegistrationDraft(auth.currentUser.uid));
+    finishVerifiedRegistration(auth.currentUser,state.pendingDraft||loadPendingRegistrationDraft(auth.currentUser.uid),{keepSession:(auth.currentUser.providerData||[]).some(pr=>pr&&pr.providerId==='google.com')});
     return;
   }
   showGate('gateCheck');setTimeout(bootstrap,400);
@@ -2110,9 +2277,27 @@ async function bootstrap(){
         return;
       }
       if(sessionMode==='existing-account'){
-        updateGateStep('لديك حساب مؤكد — جارٍ التوجيه...');
-        try{await auth.signOut();}catch(e){}
-        window.location.href='a.html?already=1';
+        let ownStore=null, ownStoreLookupFailed=false;
+        try{ownStore=await findOwnStore(user.uid);}
+        catch(storeError){ownStoreLookupFailed=true;console.warn('[Register] Own-store lookup failed:',storeError&&storeError.code);}
+        if(ownStore){
+          updateGateStep('لديك متجر بالفعل — جارٍ التوجيه...');
+          window.location.href='a.html?already=1';
+          return;
+        }
+        if(ownStoreLookupFailed){
+          const reason=$('errorReason');
+          if(reason)reason.textContent='تعذر التحقق من وجود متجر لحسابك مؤقتاً. تحقق من الاتصال ثم اضغط «إعادة المحاولة».';
+          showGate('gateError');
+          return;
+        }
+        // Verified account (e.g. Google) without a store: complete store data here.
+        updateGateStep('جارٍ تجهيز نموذج إكمال بيانات المتجر...');
+        showGate('appContainer');
+        renderCategories();
+        await initCategories();
+        applyAuthUserMode(user);
+        showToast('أكمل بيانات متجرك لإنشاء المتجر','info');
         return;
       }
       if(sessionMode==='form'){

@@ -284,8 +284,13 @@ textarea.form-input{resize:vertical;min-height:80px;line-height:1.6}
   <div class="login-card">
     <div class="login-logo"><img id="loginLogoImg" src="https://branzar.com/b.webp" alt="BranZar"></div>
     <h1 class="login-title">لوحة تحكم المتجر</h1>
-    <p class="login-subtitle">سجّل دخولك بالبريد الإلكتروني وكلمة المرور<br>التي استخدمتها عند إنشاء المتجر</p>
+    <p class="login-subtitle">سجّل دخولك بقوقل أو بالبريد الإلكتروني وكلمة المرور<br>التي استخدمتها عند إنشاء المتجر</p>
     <form id="loginForm" autocomplete="off">
+      <button type="button" id="googleLoginBtn" class="bzr-google-btn">
+        <span class="bzr-google-btn__icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.772 39.25 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg><span class="bzr-google-btn__spinner"></span></span>
+        <span class="bzr-google-btn__label" id="googleLoginLabel">المتابعة بقوقل</span>
+      </button>
+      <div class="bzr-auth-divider" aria-hidden="true"><span>أو بالبريد الإلكتروني</span></div>
       <div class="login-field">
         <input type="email" id="loginEmail" class="login-input" placeholder=" " required autocomplete="email" dir="ltr" style="text-align:right;">
         <label for="loginEmail" class="login-field-label">البريد الإلكتروني</label>
@@ -455,6 +460,7 @@ textarea.form-input{resize:vertical;min-height:80px;line-height:1.6}
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="js/registration-session.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
 'use strict';
@@ -1011,6 +1017,29 @@ window.downloadSubscriptionInvoice=downloadSubscriptionInvoice;
 /* ═══════════════════════════════════════════════════════════════
    🔐 LOGIN
    ═══════════════════════════════════════════════════════════════ */
+$('googleLoginBtn').addEventListener('click',async()=>{
+  const btn=$('googleLoginBtn'),label=$('googleLoginLabel');
+  if(btn.disabled)return;
+  hideMsg('loginError');hideMsg('loginSuccess');
+  btn.disabled=true;btn.classList.add('is-loading');btn.setAttribute('aria-busy','true');
+  if(label)label.textContent='جارٍ الاتصال بقوقل…';
+  isExplicitLoginAttempt=true;lastLoginAttemptAt=Date.now();hasPlayedIgnition=false;
+  try{
+    const provider=new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({prompt:'select_account'});
+    await auth.signInWithPopup(provider);
+    // onAuthStateChanged routes to the dashboard, or to signup to complete store data.
+  }catch(err){
+    console.error('[GoogleLogin]',{code:err&&err.code,message:err&&err.message});
+    isExplicitLoginAttempt=false;
+    const msg=googleSignInErrorMessage(err&&err.code);
+    if(msg)showMsg('loginError','❌ '+msg);
+  }finally{
+    btn.disabled=false;btn.classList.remove('is-loading');btn.setAttribute('aria-busy','false');
+    if(label)label.textContent='المتابعة بقوقل';
+  }
+});
+
 $('loginForm').addEventListener('submit',async(e)=>{e.preventDefault();hideMsg('loginError');hideMsg('loginSuccess');const email=sanitize($('loginEmail').value).toLowerCase();const password=$('loginPassword').value;if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){showMsg('loginError','⚠️ البريد الإلكتروني غير صحيح');return;}if(!password||password.length<6){showMsg('loginError','⚠️ كلمة المرور غير صحيحة');return;}isExplicitLoginAttempt=true;lastLoginAttemptAt=Date.now();hasPlayedIgnition=false;setBtnLoad($('loginSubmitBtn'),true,'جارٍ التحقق...','<i class="fas fa-sign-in-alt"></i> <span>تسجيل الدخول</span>');try{const cred=await auth.signInWithEmailAndPassword(email,password);if(!cred.user.emailVerified){try{await cred.user.sendEmailVerification();}catch(e){}showMsg('loginError','⚠️ يجب تأكيد بريدك الإلكتروني أولاً');await auth.signOut();isExplicitLoginAttempt=false;}}catch(err){console.error('[Login]',err);isExplicitLoginAttempt=false;let msg='❌ البريد أو كلمة المرور غير صحيحة';if(err.code==='auth/too-many-requests')msg='🔒 طلبات كثيرة — حاول لاحقاً';if(err.code==='auth/network-request-failed')msg='⚠️ تحقق من اتصالك بالإنترنت';showMsg('loginError',msg);$('loginPassword').value='';}finally{setBtnLoad($('loginSubmitBtn'),false,'','<i class="fas fa-sign-in-alt"></i> <span>تسجيل الدخول</span>');}});
 
 $('logoutBtn').addEventListener('click',async()=>{if(!confirm('هل أنت متأكد من تسجيل الخروج؟'))return;if(productsUnsubscribe){productsUnsubscribe();productsUnsubscribe=null;}if(storeUnsubscribe){storeUnsubscribe();storeUnsubscribe=null;}try{await auth.signOut();}catch(e){}hasPlayedIgnition=false;$('loginOverlay').style.display='';$('dashboard').classList.add('hidden');});
@@ -1043,6 +1072,11 @@ auth.onAuthStateChanged(async(user)=>{
       if(hasPendingRegistration){
         isExplicitLoginAttempt=false;
         window.location.replace('signup.html?resume=1');
+        return;
+      }
+      if(user.emailVerified){
+        isExplicitLoginAttempt=false;
+        window.location.replace('signup.html');
         return;
       }
       const wasExplicitLogin=isExplicitLoginAttempt&&(Date.now()-lastLoginAttemptAt<20000);

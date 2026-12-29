@@ -39,3 +39,22 @@ test('does not discard a session when the remote draft lookup failed', () => {
     'blocked'
   );
 });
+
+const { googleSignInErrorMessage } = require('../js/registration-session.js');
+
+test('treats closing the Google popup as a silent cancellation', () => {
+  assert.equal(googleSignInErrorMessage('auth/popup-closed-by-user'), '');
+  assert.equal(googleSignInErrorMessage('auth/cancelled-popup-request'), '');
+});
+
+test('explains an existing password account for the same email', () => {
+  assert.match(
+    googleSignInErrorMessage('auth/account-exists-with-different-credential'),
+    /مسجل من قبل/
+  );
+});
+
+test('explains a blocked popup and a disabled Google provider', () => {
+  assert.match(googleSignInErrorMessage('auth/popup-blocked'), /النافذة المنبثقة/);
+  assert.match(googleSignInErrorMessage('auth/operation-not-allowed'), /غير مفعّلة/);
+});

@@ -331,3 +331,36 @@ body.theme-dark #bzrBottomNav .bzr-nav-item{background:linear-gradient(180deg,#1
   #bzrBottomNav .bzr-nav-item{width:56px;height:56px;min-height:56px}
   #bzrBottomNav .bzr-nav-item>span:not(.bzr-nav-badge):not(.bzr-nav-offers-icon){font-size:.6rem!important}
 }
+
+/* Google sign-in: quiet secondary action beside email (signup + login) */
+.bzr-google-btn{position:relative;width:100%;min-height:52px;padding:0 20px;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#082f55;border:1.5px solid #7a8ca3;border-radius:15px;font:inherit;font-size:.95rem;font-weight:800;cursor:pointer;box-shadow:0 1px 2px rgba(8,47,85,.06);transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.bzr-google-btn__icon{position:relative;width:20px;height:20px;flex:0 0 20px}
+.bzr-google-btn__icon svg{display:block;width:100%;height:100%}
+.bzr-google-btn__spinner{display:none;position:absolute;inset:1px;border-radius:50%;border:2.5px solid rgba(8,47,85,.18);border-top-color:#ff7a00;animation:bzrGoogleSpin .8s linear infinite}
+@keyframes bzrGoogleSpin{to{transform:rotate(360deg)}}
+.bzr-google-btn__check{display:none;position:absolute;inset-inline-end:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:#ff7a00;color:#fff;font-size:.6rem;align-items:center;justify-content:center}
+.bzr-google-hint{margin-top:8px;text-align:center;font-size:.78rem;font-weight:600;color:#64748b}
+.bzr-google-error{margin-top:8px;text-align:center;font-size:.8rem;font-weight:700;color:#b91c1c}
+.bzr-auth-divider{display:flex;align-items:center;gap:12px;margin:18px 0}
+.bzr-auth-divider::before,.bzr-auth-divider::after{content:"";flex:1;height:1px;background:#e2e8f0}
+.bzr-auth-divider span{font-size:.8rem;font-weight:700;color:#64748b;line-height:1}
+@media(hover:hover) and (pointer:fine){.bzr-google-btn:hover:not(:disabled){background:#fff7ed;border-color:#e66900;box-shadow:0 6px 16px -8px rgba(8,47,85,.28);transform:translateY(-1px)}}
+.bzr-google-btn:active:not(:disabled){transform:scale(.99);box-shadow:none}
+.bzr-google-btn:focus-visible{border-color:#082f55;outline:3px solid rgba(255,122,0,.35);outline-offset:2px}
+.bzr-google-btn:disabled{cursor:not-allowed;opacity:.65}
+.bzr-google-btn.is-loading{cursor:progress}
+.bzr-google-btn.is-loading .bzr-google-btn__icon svg{opacity:0}
+.bzr-google-btn.is-loading .bzr-google-btn__spinner{display:block}
+.bzr-google-btn.is-selected{background:#fff7ed;border-color:#ff7a00}
+.bzr-google-btn.is-selected .bzr-google-btn__check{display:flex}
+.bzr-google-switch{display:none;margin:2px auto 0;padding:10px 14px;min-height:44px;background:none;border:0;color:#9a3412;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer;text-decoration:underline}
+.bzr-google-switch.show{display:block}
+@media(max-width:520px){.bzr-google-btn{min-height:50px;padding:0 16px;font-size:.92rem}.bzr-google-btn__icon{width:19px;height:19px;flex-basis:19px}}
+body.theme-dark .bzr-google-btn{background:#082f55;color:#fff;border-color:#46617e;box-shadow:none}
+body.theme-dark .bzr-google-btn:hover:not(:disabled){background:#0d3a66;border-color:#ffa64d}
+body.theme-dark .bzr-google-btn__spinner{border-color:rgba(255,255,255,.25);border-top-color:#ffa64d}
+body.theme-dark .bzr-google-hint{color:#94a3b8}
+body.theme-dark .bzr-google-error{color:#fca5a5}
+body.theme-dark .bzr-auth-divider::before,body.theme-dark .bzr-auth-divider::after{background:#334155}
+body.theme-dark .bzr-auth-divider span{color:#94a3b8}
+@media(prefers-reduced-motion:reduce){.bzr-google-btn{transition:none}.bzr-google-btn__spinner{animation:none}}
