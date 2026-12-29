@@ -71,3 +71,13 @@ th,td{vertical-align:middle}
  .app-header{padding-inline:12px!important}
  .admin-login-card,.login-card,.gate-card{width:calc(100% - 24px)!important;max-width:460px;margin-inline:auto}
 }
+
+/* Critical specialist fixes */
+.gp-btn{pointer-events:auto!important}
+@media(max-width:1023px){body:has(.sticky){padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
+.appbar-back,.footer-links a,.skip-btn,.nav-cta{min-width:44px;min-height:44px}
+.footer-links a{display:inline-flex;align-items:center;padding-inline:8px}
+.back-top{bottom:calc(20px + env(safe-area-inset-bottom,0px))!important}
+@media(max-width:480px){.cta-buttons-row,.contact-buttons{flex-direction:column;align-items:stretch}.cta-btn,.contact-btn{width:100%;white-space:normal;text-align:center}}
+@media(max-width:360px){.values-grid,.stats-grid,.data-grid,.prohibited-grid{grid-template-columns:1fr!important}}
+@media(hover:none){.card:hover,.stat-card:hover,.vm-card:hover,.feat-card:hover,.value-card:hover,.step-card:hover{transform:none!important}}

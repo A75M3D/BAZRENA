@@ -370,7 +370,7 @@ html, body {
     if (index < 0 || index >= totalSlides) return;
     currentIndex = index;
 
-    wrapper.style.transform = `translateY(-${index * 100}vh)`;
+    wrapper.style.transform = `translateY(-${index * carouselEl.clientHeight}px)`;
 
     slides.forEach((slide, i) => slide.classList.toggle('active', i === index));
     dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
