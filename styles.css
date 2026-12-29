@@ -2118,7 +2118,7 @@ body.theme-dark .install-guide-popover { border-color: rgba(255, 122, 0, .28); }
 @media print {
   body * { display: none !important; }
   body::before {
-    content: '© 2026 BranZar | المحتوى محمي';
+    content: '© 2027 BranZar | المحتوى محمي';
     display: block !important;
     font-family: 'Cairo', sans-serif;
     color: #FF7A00; text-align: center;
