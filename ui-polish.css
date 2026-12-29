@@ -81,3 +81,12 @@ th,td{vertical-align:middle}
 @media(max-width:480px){.cta-buttons-row,.contact-buttons{flex-direction:column;align-items:stretch}.cta-btn,.contact-btn{width:100%;white-space:normal;text-align:center}}
 @media(max-width:360px){.values-grid,.stats-grid,.data-grid,.prohibited-grid{grid-template-columns:1fr!important}}
 @media(hover:none){.card:hover,.stat-card:hover,.vm-card:hover,.feat-card:hover,.value-card:hover,.step-card:hover{transform:none!important}}
+
+/* Dashboard/admin/invoice safety */
+*,*::before,*::after{box-sizing:border-box}
+.icon-btn,.modal-close,.reminder-close,.password-toggle-btn,.toggle,.pwd-toggle{width:44px;height:44px;min-width:44px;min-height:44px}
+.tab-item,.logout-btn,.sub-action-btn,.currency-option{min-height:44px}
+.login-overlay,.admin-login-overlay,.reminder-overlay,.modal-overlay{align-items:flex-start;padding:max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))}
+.modal-content{max-height:calc(100dvh - 2rem);overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:560px){.item-card-inner,.product-row{flex-wrap:wrap}.item-actions,.product-actions{flex:1 1 100%;justify-content:flex-end}.actions{flex-direction:column}.actions .btn{width:100%}}
+@media(max-width:480px){.tab-item{min-width:0;padding-inline:.45rem}.card-body{padding:1.25rem 1rem}}
