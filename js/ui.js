@@ -157,10 +157,10 @@ function _autoScrollLoop(ts) {
   if (ts - _lastScrollFrame < CONFIG.AUTO_SCROLL_INTERVAL) { _scrollRAFId = requestAnimationFrame(_autoScrollLoop); return; }
   _lastScrollFrame = ts;
   var max = getStoresMaxScroll(); if (max <= 0) { _scrollRAFId = null; return; }
-  if (c.scrollLeft <= 1) c.scrollLeft = max; else c.scrollLeft -= CONFIG.SCROLL_STEP;
+  if (c.scrollLeft >= max - 1) c.scrollLeft = 0; else c.scrollLeft += CONFIG.SCROLL_STEP;
   _scrollRAFId = requestAnimationFrame(_autoScrollLoop);
 }
-function startAutoScroll() { stopAutoScroll(); var c = document.getElementById('storesScrollContainer'); if (!c) return; requestAnimationFrame(function(){ c.scrollLeft = getStoresMaxScroll(); _scrollRAFId = requestAnimationFrame(_autoScrollLoop); }); }
+function startAutoScroll() { stopAutoScroll(); var c = document.getElementById('storesScrollContainer'); if (!c) return; requestAnimationFrame(function(){ c.scrollLeft = 0; _scrollRAFId = requestAnimationFrame(_autoScrollLoop); }); }
 function stopAutoScroll() { if (_scrollRAFId) { cancelAnimationFrame(_scrollRAFId); _scrollRAFId = null; } }
 function _categoriesAutoScrollLoop(ts) {
   var c = document.getElementById('categoriesContainer'); if (!c) { _catScrollRAFId = null; return; }
@@ -588,7 +588,7 @@ function displayCategories() {
     btn.addEventListener('click', function(){ haptic('light'); filterStoresByCategory(cat); highlightCategory(btn); applyProductsFilter(cat); });
     frag.appendChild(btn);
   });
-  c.appendChild(frag); startCategoriesAutoScroll();
+  c.appendChild(frag); c.scrollLeft = 0;
 }
 function highlightCategory(active) { document.getElementById('categoriesContainer').querySelectorAll('button').forEach(function(b){ b.classList.remove('active'); }); active.classList.add('active'); }
 
