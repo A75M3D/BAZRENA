@@ -229,3 +229,11 @@ th,td{vertical-align:middle}
   .scroll-btn .mi,.scroll-btn svg{width:12px!important;height:12px!important}
   .bzr-slider-dots{bottom:6px!important;padding:2px 6px!important}
 }
+
+/* Signup submit: professional 3D, in normal flow (never covers fields) */
+.signup-submit-footer{position:static!important;inset:auto!important;width:min(780px,100%)!important;margin:0 auto!important;padding:4px 16px calc(36px + env(safe-area-inset-bottom,0px))!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-align:center}
+.signup-submit-footer .bzr-footer-inner{max-width:100%;margin:0 auto}
+.signup-submit-footer .submit-btn{min-height:58px;padding:15px 24px;border:1px solid rgba(255,255,255,.55)!important;border-bottom:5px solid #9a3412!important;border-radius:16px!important;background:linear-gradient(180deg,#ff8a1e 0%,#f97316 55%,#ea580c 100%)!important;box-shadow:0 14px 28px -14px rgba(234,88,12,.75),inset 0 1px 0 rgba(255,255,255,.55)!important;font-size:1.02rem;font-weight:900;transition:transform .14s ease,box-shadow .14s ease,border-bottom-width .14s ease}
+.signup-submit-footer .submit-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 18px 32px -14px rgba(234,88,12,.8),inset 0 1px 0 rgba(255,255,255,.6)!important}
+.signup-submit-footer .submit-btn:active:not(:disabled){transform:translateY(3px);border-bottom-width:2px!important;box-shadow:0 8px 18px -12px rgba(234,88,12,.8),inset 0 1px 0 rgba(255,255,255,.45)!important}
+.signup-submit-footer .footer-note{margin-top:10px}
