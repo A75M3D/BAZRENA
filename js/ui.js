@@ -527,23 +527,38 @@ function setCardFollowState(btn, following) {
   btn.style.cssText = 'background:#FF7A00;color:#fff;border:1.5px solid #FF7A00;border-radius:9999px;padding:0.35rem 0.75rem;font-size:0.72rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex-shrink:0;font-family:inherit;';
   if (following) { btn.style.background = 'transparent'; btn.style.color = '#FF7A00'; btn.style.borderColor = '#FF7A00'; }
 }
-async function toggleFollowFromCard(store, btn) {
-  var storeId = String(getStoreId(store)); if (btn.disabled) return;
-  var guardCheck = FollowGuard.canFollow(storeId);
-  if (!guardCheck.allowed) { haptic('heavy'); showToast(guardCheck.message); return; }
-  btn.disabled = true; haptic('light');
-  try {
-    var result = await performFollowToggle(store); FollowGuard.recordAction(storeId);
-    var wasFollowing = (result.action === 'unfollowed');
-    if (wasFollowing) _followedFromServer.delete(storeId); else _followedFromServer.add(storeId);
-    var list = getFollowedStores();
-    if (wasFollowing) { var i = list.indexOf(storeId); if (i > -1) list.splice(i, 1); store.followers = Math.max(0, (parseInt(store.followers) || 0) - 1); }
-    else { if (list.indexOf(storeId) === -1) list.push(storeId); store.followers = (parseInt(store.followers) || 0) + 1; }
-    saveFollowedStores(list); updateCardFollowButtons(storeId); renderFollowedStores();
-    if (currentStoreId === storeId) { isFollowing = !wasFollowing; currentFollowersCount = store.followers; updateFollowersDisplay(); updateFollowButtonUI(); }
-    showToast(wasFollowing ? 'تم إلغاء المتابعة' : 'تمت المتابعة بنجاح!'); haptic('medium');
-  } catch(err) { showToast('حدث خطأ، حاول مرة أخرى'); } finally { btn.disabled = false; }
+function applyLocalFollowState(store, desired) {
+  var storeId = String(getStoreId(store));
+  var list = getFollowedStores().map(String);
+  var was = list.indexOf(storeId) > -1;
+  if (desired && !was) { list.push(storeId); store.followers = (parseInt(store.followers) || 0) + 1; }
+  if (!desired && was) { list.splice(list.indexOf(storeId), 1); store.followers = Math.max(0, (parseInt(store.followers) || 0) - 1); }
+  saveFollowedStores(list);
+  if (desired) _followedFromServer.add(storeId); else _followedFromServer.delete(storeId);
+  updateCardFollowButtons(storeId); renderFollowedStores();
+  if (currentStoreId === storeId) { isFollowing = desired; currentFollowersCount = parseInt(store.followers) || 0; updateFollowersDisplay(); updateFollowButtonUI(); }
 }
+async function toggleFollowDesired(store, btn) {
+  var storeId = String(getStoreId(store));
+  if (btn && btn.disabled) return false;
+  var desired = !isStoreFollowed(storeId);
+  var guardCheck = FollowGuard.canFollow(storeId);
+  if (!guardCheck.allowed) { haptic('heavy'); showToast(guardCheck.message); return false; }
+  if (btn) btn.disabled = true;
+  // استجابة فورية كما يتوقع المستخدم، ثم مزامنة الخادم بالحالة المطلوبة نفسها.
+  applyLocalFollowState(store, desired);
+  setPendingFollow(storeId, desired);
+  showToast(desired ? 'تمت المتابعة بنجاح!' : 'تم إلغاء المتابعة'); haptic('medium');
+  try {
+    await performFollowToggle(store, desired);
+    setPendingFollow(storeId, null); FollowGuard.recordAction(storeId);
+  } catch(err) {
+    // تبقى الحالة المحلية وطلب المزامنة محفوظًا ليُطبق عند عودة الاتصال/الدخول.
+    console.warn('[Follow] queued for sync', err && err.code);
+  } finally { if (btn) btn.disabled = false; }
+  return true;
+}
+async function toggleFollowFromCard(store, btn) { return toggleFollowDesired(store, btn); }
 function updateCardFollowButtons(storeId) {
   var following = isStoreFollowed(storeId);
   document.querySelectorAll('.store-card .bzr-follow-btn').forEach(function(btn){ if (String(btn.dataset.storeId) === String(storeId)) setCardFollowState(btn, following); });
@@ -783,21 +798,9 @@ function updateFollowersDisplay() { var el = document.getElementById('storeFollo
 function updateFollowButtonUI() { var btn = document.getElementById('storeFollowButton'); var txt = document.getElementById('storeFollowText'); if (!btn || !txt) return; if (isFollowing) { btn.classList.add('following'); txt.textContent = 'متابَع'; } else { btn.classList.remove('following'); txt.textContent = 'متابعة'; } }
 document.getElementById('storeFollowButton')?.addEventListener('click', async function () {
   if (!currentStoreId || isUpdatingFollow || !currentStore) return;
-  var guardCheck = FollowGuard.canFollow(currentStoreId);
-  if (!guardCheck.allowed) { haptic('heavy'); showToast(guardCheck.message); return; }
-  isUpdatingFollow = true; var btn = document.getElementById('storeFollowButton'); btn.disabled = true; var wasFollowing = isFollowing;
-  var followTxt = document.getElementById('storeFollowText'); if (followTxt) followTxt.textContent = 'جاري...'; haptic('light');
-  try {
-    var result = await performFollowToggle(currentStore); FollowGuard.recordAction(currentStoreId);
-    var nowFollowing = (result.action === 'followed'); isFollowing = nowFollowing;
-    if (nowFollowing) _followedFromServer.add(currentStoreId); else _followedFromServer.delete(currentStoreId);
-    var list = getFollowedStores();
-    if (!nowFollowing) { var i = list.indexOf(currentStoreId); if (i > -1) list.splice(i, 1); currentFollowersCount = Math.max(0, currentFollowersCount - 1); }
-    else { if (list.indexOf(currentStoreId) === -1) list.push(currentStoreId); currentFollowersCount = currentFollowersCount + 1; }
-    saveFollowedStores(list); updateFollowersDisplay(); updateFollowButtonUI(); updateCardFollowButtons(currentStoreId); renderFollowedStores();
-    showToast(nowFollowing ? 'تمت المتابعة بنجاح!' : 'تم إلغاء المتابعة'); if (currentStore) currentStore.followers = currentFollowersCount;
-  } catch(err) { showToast('حدث خطأ'); isFollowing = wasFollowing; updateFollowButtonUI(); updateFollowersDisplay(); }
-  finally { isUpdatingFollow = false; btn.disabled = false; }
+  isUpdatingFollow = true;
+  try { await toggleFollowDesired(currentStore, document.getElementById('storeFollowButton')); }
+  finally { isUpdatingFollow = false; }
 });
 
 /* ═══ STORE PRODUCTS (By Store ID) ═══ */

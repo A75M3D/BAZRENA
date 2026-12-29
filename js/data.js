@@ -394,20 +394,35 @@ async function loadCategories(force) {
 }
 
 /* ═══ FOLLOW SYSTEM ═══ */
+const FOLLOW_PENDING_KEY = 'branzar_follow_pending_v1';
+function getPendingFollows() { try { return JSON.parse(localStorage.getItem(FOLLOW_PENDING_KEY) || '{}') || {}; } catch(e){ return {}; } }
+function setPendingFollow(storeId, desired) {
+  const pending = getPendingFollows();
+  if (desired === null) delete pending[String(storeId)]; else pending[String(storeId)] = !!desired;
+  try { localStorage.setItem(FOLLOW_PENDING_KEY, JSON.stringify(pending)); } catch(e){}
+}
 async function syncFollowedStoresFromServer() {
   try {
     if (!await ensureAuth()) return;
     const userId = getUserIdentity(); if (!userId) return;
+    // طبّق أولًا أي متابعة/إلغاء تم محليًا أثناء ضعف الاتصال.
+    const pending = getPendingFollows();
+    for (const [storeId, desired] of Object.entries(pending)) {
+      try { await performFollowToggle({ id: storeId }, desired); setPendingFollow(storeId, null); } catch(e) {}
+    }
     const snapshot = await db.collection('store_follows').where('fingerprint', '==', userId).get();
     const serverIds = new Set(); snapshot.docs.forEach(doc => { if (doc.data()?.storeId) serverIds.add(String(doc.data().storeId)); });
     _followedFromServer = serverIds;
-    const merged = new Set([...getFollowedStores().map(String), ...serverIds]);
+    const stillPending = getPendingFollows();
+    const merged = new Set(serverIds);
+    Object.entries(stillPending).forEach(([storeId, desired]) => { if (desired) merged.add(String(storeId)); else merged.delete(String(storeId)); });
     saveFollowedStores(Array.from(merged));
+    document.querySelectorAll('.store-card .bzr-follow-btn').forEach(btn => setCardFollowState(btn, isStoreFollowed(btn.dataset.storeId)));
     renderFollowedStores();
   } catch (error) {}
 }
 
-async function performFollowToggle(store) {
+async function performFollowToggle(store, desired) {
   const storeId = String(getStoreId(store));
   await ensureAuth(); const userId = getUserIdentity();
   if (!userId) throw new Error('no_auth_identity');
@@ -415,19 +430,24 @@ async function performFollowToggle(store) {
   const storeRef = db.collection('stores').doc(storeId);
   return await db.runTransaction(async (transaction) => {
     const followDoc = await transaction.get(followRef);
-    if (followDoc.exists) {
-      transaction.delete(followRef);
-      transaction.set(storeRef, { followers: firebase.firestore.FieldValue.increment(-1) }, { merge: true });
-      return { action: 'unfollowed', storeId };
+    const currentlyFollowing = followDoc.exists;
+    // desired يجعل العملية idempotent حتى لو اختلفت الحالة المحلية عن الخادم
+    // بسبب تغيّر جلسة الدخول؛ بدونها كانت الضغطة تعكس النتيجة المطلوبة.
+    const want = typeof desired === 'boolean' ? desired : !currentlyFollowing;
+    if (want === currentlyFollowing) return { action: want ? 'followed' : 'unfollowed', storeId, unchanged: true };
+    if (want) {
+      transaction.set(followRef, { storeId, fingerprint: userId, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      transaction.set(storeRef, { followers: firebase.firestore.FieldValue.increment(1) }, { merge: true });
+      return { action: 'followed', storeId };
     }
-    transaction.set(followRef, { storeId, fingerprint: userId, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-    transaction.set(storeRef, { followers: firebase.firestore.FieldValue.increment(1) }, { merge: true });
-    return { action: 'followed', storeId };
+    transaction.delete(followRef);
+    transaction.set(storeRef, { followers: firebase.firestore.FieldValue.increment(-1) }, { merge: true });
+    return { action: 'unfollowed', storeId };
   });
 }
 
 async function checkFollowStatusFromServer(storeId) {
-  try { const userId = getUserIdentity(); if (!userId) return false; return (await db.collection('store_follows').doc(String(storeId) + '_' + userId).get()).exists; } catch (error) { return false; }
+  try { const userId = getUserIdentity(); if (!userId) return isStoreFollowed(storeId); return (await db.collection('store_follows').doc(String(storeId) + '_' + userId).get()).exists; } catch (error) { return isStoreFollowed(storeId); }
 }
 
 function setupRealtimeStores() { startStoresLiveListener(); }

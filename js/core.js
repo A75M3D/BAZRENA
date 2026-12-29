@@ -529,8 +529,17 @@ document.addEventListener('visibilitychange', () => {
 
 /* ═══ AUTH ═══ */
 let authReady = false;
-const authPromise = firebase.auth().signInAnonymously().then(uc => { authReady = true; return uc.user; }).catch(err => { console.error('Auth:', err); throw err; });
-async function ensureAuth() { if (authReady) return true; try { await authPromise; return true; } catch(e){ return false; } }
+const authPromise = new Promise((resolve, reject) => {
+  const unsub = firebase.auth().onAuthStateChanged(async (user) => {
+    unsub();
+    try {
+      // لا تستبدل جلسة تاجر مسجّل بجلسة مجهولة؛ هذا كان يغيّر هوية المتابعة.
+      const current = user || (await firebase.auth().signInAnonymously()).user;
+      authReady = true; resolve(current);
+    } catch (err) { console.error('Auth:', err); reject(err); }
+  }, reject);
+});
+async function ensureAuth() { if (authReady && firebase.auth().currentUser) return true; try { await authPromise; return !!firebase.auth().currentUser; } catch(e){ return false; } }
 function getUserIdentity() { try { const user = firebase.auth().currentUser; return user ? user.uid : null; } catch(e) { return null; } }
 
 /* ═══ SPLASH CONTROL ═══ */

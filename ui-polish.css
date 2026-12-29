@@ -285,3 +285,7 @@ body.theme-dark #bzrBottomNav .bzr-nav-item:active{
 #bzrBottomNav .bzr-nav-item:active .bzr-nav-offers-icon{background:transparent!important;color:#fff!important;box-shadow:none!important}
 #bzrBottomNav .bzr-nav-item.active::after,
 #bzrBottomNav .bzr-nav-item:active::after{background:#fff!important}
+
+/* Core actions must always receive taps above decorative/card layers */
+.bzr-follow-btn,.bzr-card-share,#storeFollowButton{position:relative;z-index:5;pointer-events:auto!important;touch-action:manipulation}
+.bzr-follow-btn{min-height:40px}
