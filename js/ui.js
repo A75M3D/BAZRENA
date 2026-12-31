@@ -334,60 +334,6 @@ window.addEventListener('pageshow', refreshInstallStatusOnReturn);
 window.addEventListener('focus', refreshInstallStatusOnReturn);
 document.addEventListener('visibilitychange', refreshInstallStatusOnReturn);
 
-/* ═══ NOTIFICATIONS ═══ */
-var messaging = null;
-var NOTIF_PROMPT_KEY = 'branzarNotifPromptShownAt';
-var NOTIF_DISMISS_KEY = 'branzarNotifDismissed';
-var NOTIF_DELAY_DAYS = 7;
-function isNotificationSupported() { return 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window; }
-function getNotifLastActionTime() { try { return Math.max(Number(localStorage.getItem(NOTIF_PROMPT_KEY) || 0), Number(localStorage.getItem(NOTIF_DISMISS_KEY) || 0)); } catch (error) { return 0; } }
-function shouldShowNotifBanner() { if (!isNotificationSupported() || Notification.permission === 'granted' || Notification.permission === 'denied') return false; var lastAction = getNotifLastActionTime(); if (lastAction && Date.now() - lastAction < NOTIF_DELAY_DAYS * 24 * 60 * 60 * 1000) return false; return true; }
-function markNotifPromptShown() { try { localStorage.setItem(NOTIF_PROMPT_KEY, Date.now().toString()); } catch (error) {} }
-function markNotifDismissed() { try { localStorage.setItem(NOTIF_DISMISS_KEY, Date.now().toString()); } catch (error) {} }
-function showNotifBanner() { var banner = document.getElementById('notifPermissionBanner'); if (!banner) return; markNotifPromptShown(); banner.classList.remove('hidden'); requestAnimationFrame(function(){ setTimeout(function(){ banner.classList.add('show'); }, 50); }); }
-function hideNotifBanner() { var banner = document.getElementById('notifPermissionBanner'); if (!banner) return; banner.classList.remove('show'); setTimeout(function(){ banner.classList.add('hidden'); }, 600); }
-async function registerFCMToken(reg) {
-  try {
-    var token = await messaging.getToken({ vapidKey: CONFIG.VAPID, serviceWorkerRegistration: reg });
-    if (!token) return null;
-    localStorage.setItem(KEYS.FCM_TOKEN, token);
-    var previousToken = localStorage.getItem(KEYS.FCM_TOKEN + '_saved');
-    if (previousToken !== token) {
-      await db.collection('fcm_tokens').doc(token).set({ token: token, createdAt: firebase.firestore.FieldValue.serverTimestamp(), lastSeen: firebase.firestore.FieldValue.serverTimestamp(), active: true }, { merge: true });
-      localStorage.setItem(KEYS.FCM_TOKEN + '_saved', token);
-    }
-    return token;
-  } catch (error) { return null; }
-}
-async function initFCM() {
-  try {
-    if (!isNotificationSupported()) return;
-    messaging = firebase.messaging(); var reg = await navigator.serviceWorker.ready;
-    messaging.onMessage(function (payload) {
-      var title = (payload.notification && payload.notification.title) || 'إشعار جديد';
-      var body = (payload.notification && payload.notification.body) || 'لديك جديد في BranZar';
-      showPushToast(title, body);
-    });
-    if (Notification.permission === 'granted') await registerFCMToken(reg);
-    else if (shouldShowNotifBanner()) setTimeout(function(){ if (shouldShowNotifBanner()) showNotifBanner(); }, 12000);
-  } catch (error) {}
-}
-function showPushToast(title, body) {
-  var toast = document.getElementById('pushToast'); if (!toast) return;
-  var titleEl = document.getElementById('pushToastTitle'), bodyEl = document.getElementById('pushToastBody');
-  if (titleEl) titleEl.textContent = title; if (bodyEl) bodyEl.textContent = body;
-  toast.classList.add('show'); setTimeout(function(){ toast.classList.remove('show'); }, 5000);
-}
-document.getElementById('enableNotifBtn')?.addEventListener('click', async function () {
-  var button = document.getElementById('enableNotifBtn'); if (!button) return; button.disabled = true;
-  try {
-    var permission = await Notification.requestPermission();
-    if (permission === 'granted') { await registerFCMToken(await navigator.serviceWorker.ready); hideNotifBanner(); showToast('✅ تم تفعيل الإشعارات'); haptic('medium'); }
-    else { markNotifDismissed(); hideNotifBanner(); }
-  } catch (error) { markNotifDismissed(); hideNotifBanner(); } finally { button.disabled = false; }
-});
-document.getElementById('dismissNotifBtn')?.addEventListener('click', function () { markNotifDismissed(); hideNotifBanner(); });
-
 /* ═══ SEARCH ═══ */
 var searchInput = document.getElementById('searchInput');
 var searchWrapper = document.getElementById('bzrSearchWrapper');
@@ -443,7 +389,7 @@ function createSectionTitle(txt) { var p = document.createElement('p'); p.style.
 function createSearchStoreRow(store) {
   var row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;cursor:pointer;';
   row.onmouseover = function(){ row.style.background = 'var(--c-surface-2)'; }; row.onmouseout = function(){ row.style.background = ''; };
-  var img = document.createElement('img'); img.style.cssText = 'width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--c-surface-2);flex-shrink:0;'; img.src = optimizeCloudinaryUrl(store.logo_url) || 'https://via.placeholder.com/150/FF7A00/FFFFFF?text=Store';
+  var img = document.createElement('img'); img.style.cssText = 'width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--c-surface-2);flex-shrink:0;'; img.src = optimizeImageUrl(store.logo_url) || 'https://via.placeholder.com/150/FF7A00/FFFFFF?text=Store';
   var info = document.createElement('div'); info.style.cssText = 'flex:1;min-width:0;';
   var nm = document.createElement('div'); nm.style.cssText = 'font-weight:800;font-size:0.88rem;color:var(--c-text);display:flex;align-items:center;gap:4px;';
   if (store.is_verified) { var v = document.createElement('span'); v.className = 'verified-icon'; v.innerHTML = VERIFIED_BADGE_SVG; nm.appendChild(v); }
@@ -458,7 +404,7 @@ function createSearchStoreRow(store) {
 function createSearchProductRow(product) {
   var row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;cursor:pointer;';
   row.onmouseover = function(){ row.style.background = 'var(--c-surface-2)'; }; row.onmouseout = function(){ row.style.background = ''; };
-  var img = document.createElement('img'); img.style.cssText = 'width:42px;height:42px;border-radius:10px;object-fit:contain;background:var(--c-surface-2);padding:4px;flex-shrink:0;'; img.src = optimizeCloudinaryUrl(product.img_url) || 'https://via.placeholder.com/100';
+  var img = document.createElement('img'); img.style.cssText = 'width:42px;height:42px;border-radius:10px;object-fit:contain;background:var(--c-surface-2);padding:4px;flex-shrink:0;'; img.src = optimizeImageUrl(product.img_url) || 'https://via.placeholder.com/100';
   var info = document.createElement('div'); info.style.cssText = 'flex:1;min-width:0;';
   var nm = document.createElement('div'); nm.style.cssText = 'font-weight:800;font-size:0.88rem;color:var(--c-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'; nm.textContent = product.name || '';
   var meta = document.createElement('div'); meta.style.cssText = 'font-size:0.72rem;color:#FF7A00;margin-top:2px;font-weight:800;'; meta.textContent = bzrSafeFormatPrice(parseFloat(product.price) || 0, bzrResolveProductCurrency(product).symbol);
@@ -499,8 +445,8 @@ function createStoreCard(store) {
   var storeId = getStoreId(store); var followed = isStoreFollowed(storeId);
   var card = document.createElement('div'); card.className = 'store-card';
   card.dataset.storeId = String(storeId);
-  var cover = document.createElement('img'); cover.className = 'cover-image'; cover.loading = 'lazy'; cover.alt = store.name || ''; cover.src = optimizeCloudinaryUrl(store.cover_url) || 'https://via.placeholder.com/600x300/FF7A00/FFFFFF?text=Cover';
-  var logo = document.createElement('img'); logo.className = 'store-logo'; logo.loading = 'lazy'; logo.alt = ''; logo.src = optimizeCloudinaryUrl(store.logo_url) || 'https://via.placeholder.com/150/FF7A00/FFFFFF?text=Store';
+  var cover = document.createElement('img'); cover.className = 'cover-image'; cover.loading = 'lazy'; cover.alt = store.name || ''; cover.src = optimizeImageUrl(store.cover_url) || 'https://via.placeholder.com/600x300/FF7A00/FFFFFF?text=Cover';
+  var logo = document.createElement('img'); logo.className = 'store-logo'; logo.loading = 'lazy'; logo.alt = ''; logo.src = optimizeImageUrl(store.logo_url) || 'https://via.placeholder.com/150/FF7A00/FFFFFF?text=Store';
   var info = document.createElement('div'); info.className = 'store-info';
   var nameRow = document.createElement('div'); nameRow.className = 'store-name';
   if (store.is_verified) { var v = document.createElement('span'); v.className = 'verified-icon'; v.innerHTML = VERIFIED_BADGE_SVG; nameRow.appendChild(v); }
@@ -574,7 +520,7 @@ function renderFollowedStores() {
   followed.forEach(function(store){
     var item = document.createElement('div'); item.className = 'followed-store-item';
     var avatar = document.createElement('div'); avatar.className = 'followed-store-avatar';
-    var img = document.createElement('img'); img.loading = 'lazy'; img.alt = ''; img.draggable = false; img.src = optimizeCloudinaryUrl(store.logo_url) || 'https://via.placeholder.com/150/FF7A00/FFFFFF?text=Store';
+    var img = document.createElement('img'); img.loading = 'lazy'; img.alt = ''; img.draggable = false; img.src = optimizeImageUrl(store.logo_url) || 'https://via.placeholder.com/150/FF7A00/FFFFFF?text=Store';
     avatar.appendChild(img);
     var nm = document.createElement('div'); nm.className = 'followed-store-name'; nm.textContent = store.name || '';
     item.appendChild(avatar); item.appendChild(nm);
@@ -666,8 +612,8 @@ function scheduleStoreExpiryRefresh() {
 function updateStoreModalDetails(store) {
   var cover = document.getElementById('storeCoverImage');
   var logo = document.getElementById('storeLogo');
-  if (cover) cover.src = optimizeCloudinaryUrl(store.cover_url) || 'https://via.placeholder.com/1200x600/FF7A00/FFFFFF?text=Cover';
-  if (logo) logo.src = optimizeCloudinaryUrl(store.logo_url) || 'https://via.placeholder.com/150/FF7A00/FFFFFF?text=Store';
+  if (cover) cover.src = optimizeImageUrl(store.cover_url) || 'https://via.placeholder.com/1200x600/FF7A00/FFFFFF?text=Cover';
+  if (logo) logo.src = optimizeImageUrl(store.logo_url) || 'https://via.placeholder.com/150/FF7A00/FFFFFF?text=Store';
   var description = document.getElementById('storeDescription');
   if (description) description.textContent = store.description || 'متجر مميز';
   var name = document.getElementById('storeName');
@@ -755,8 +701,8 @@ function openStoreModal(store) {
   currentStore = store; currentStoreId = String(getStoreId(store));
   currentFollowersCount = parseInt(store.followers) || 0; isFollowing = isStoreFollowed(currentStoreId);
   currentStoreCategoryForProducts = (store.category && String(store.category).trim()) ? String(store.category).trim() : null;
-  document.getElementById('storeCoverImage').src = optimizeCloudinaryUrl(store.cover_url) || 'https://via.placeholder.com/1200x600/FF7A00/FFFFFF?text=Cover';
-  document.getElementById('storeLogo').src = optimizeCloudinaryUrl(store.logo_url) || 'https://via.placeholder.com/150/FF7A00/FFFFFF?text=Store';
+  document.getElementById('storeCoverImage').src = optimizeImageUrl(store.cover_url) || 'https://via.placeholder.com/1200x600/FF7A00/FFFFFF?text=Cover';
+  document.getElementById('storeLogo').src = optimizeImageUrl(store.logo_url) || 'https://via.placeholder.com/150/FF7A00/FFFFFF?text=Store';
   document.getElementById('storeDescription').textContent = store.description || 'متجر مميز';
   var catEl = document.getElementById('storeCategory');
   if (catEl) { catEl.innerHTML = ''; catEl.appendChild(bzrSvgIcon('mi-tag', 'mi mi-xs')); var sp = document.createElement('span'); sp.textContent = (store.category && String(store.category).trim()) ? store.category : 'عام'; catEl.appendChild(sp); }
@@ -943,7 +889,7 @@ function buildProductCard(product, showStoreName) {
   });
 
   var imgWrap = document.createElement('div'); imgWrap.className = 'store-product-img-wrap';
-  var img = document.createElement('img'); img.loading = 'lazy'; img.alt = product.name || ''; img.src = optimizeCloudinaryUrl(product.img_url) || 'https://via.placeholder.com/300'; imgWrap.appendChild(img);
+  var img = document.createElement('img'); img.loading = 'lazy'; img.alt = product.name || ''; img.src = optimizeImageUrl(product.img_url) || 'https://via.placeholder.com/300'; imgWrap.appendChild(img);
 
   var info = document.createElement('div'); info.className = 'store-product-info';
   var nameEl = document.createElement('div'); nameEl.className = 'store-product-name'; nameEl.textContent = product.name || ''; info.appendChild(nameEl);
@@ -1003,7 +949,7 @@ var currentModalProduct = null, selectedColorVariant = null;
 function openProductModal(product) {
   if (!window.bzrCanDisplayProduct(product, stores, currentStore)) { showToast('هذا المنتج غير متاح قبل تجديد اشتراك المتجر'); return; }
   currentModalProduct = product; selectedColorVariant = null;
-  var defaultImg = optimizeCloudinaryUrl(product.img_url) || 'https://via.placeholder.com/600';
+  var defaultImg = optimizeImageUrl(product.img_url) || 'https://via.placeholder.com/600';
   var imgEl = document.getElementById('productModalImage'); imgEl.src = defaultImg; imgEl.style.opacity = '1';
   document.getElementById('productModalName').textContent = product.name;
   // ✅ Live store name
@@ -1034,7 +980,7 @@ function openProductModal(product) {
       swatch.className = 'color-swatch ' + (isLight ? 'light-color' : ''); swatch.style.backgroundColor = hex; swatch.title = String((color && color.name) || '');
       swatch.addEventListener('click', function () {
         if (selectedColorVariant && selectedColorVariant.name === color.name) return; haptic('light'); imgEl.style.opacity = '0';
-        setTimeout(function(){ selectedColorVariant = color; imgEl.src = optimizeCloudinaryUrl(color.image) || defaultImg; imgEl.onload = function(){ imgEl.style.opacity = '1'; }; }, 200);
+        setTimeout(function(){ selectedColorVariant = color; imgEl.src = optimizeImageUrl(color.image) || defaultImg; imgEl.onload = function(){ imgEl.style.opacity = '1'; }; }, 200);
         document.querySelectorAll('.color-swatch').forEach(function(el){ el.classList.remove('active'); }); swatch.classList.add('active'); selColorName.textContent = color.name; updateModalActionButtons();
       });
       frag.appendChild(swatch);
@@ -1112,7 +1058,7 @@ function updateCartUI() {
       var div = document.createElement('div'); div.style.cssText = 'display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--c-border);'; var itemId = item.cartItemId || item.id;
       var colorBadge = item.selectedColor ? '<span style="font-size:0.7rem;color:var(--c-text-soft);font-weight:700;background:var(--c-surface-2);padding:2px 8px;border-radius:6px;display:inline-block;margin-top:4px;">اللون: ' + sanitizeHTML(item.selectedColor) + '</span>' : '';
       var storeLine = liveName ? '<span style="font-size:0.72rem;color:#FF7A00;font-weight:800;display:block;">' + sanitizeHTML(liveName) + '</span>' : '';
-      div.innerHTML = '<img src="' + sanitizeHTML(optimizeCloudinaryUrl(item.img_url) || 'https://via.placeholder.com/80') + '" class="cart-item-image" alt="" loading="lazy"><div style="flex:1;min-width:0;"><h5 style="font-weight:800;font-size:0.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--c-text);margin:0;">' + sanitizeHTML(item.name) + '</h5>' + storeLine + colorBadge + '<div style="display:flex;align-items:center;gap:8px;margin-top:6px;"><button class="decrease-btn" data-id="' + itemId + '" style="width:26px;height:26px;border-radius:50%;background:var(--c-surface-2);border:none;font-weight:800;cursor:pointer;color:var(--c-text);">−</button><span style="font-weight:800;color:var(--c-text);min-width:20px;text-align:center;">' + item.quantity + '</span><button class="increase-btn" data-id="' + itemId + '" style="width:26px;height:26px;border-radius:50%;background:var(--c-surface-2);border:none;font-weight:800;cursor:pointer;color:var(--c-text);">+</button></div></div><div style="text-align:left;flex-shrink:0;"><div style="font-weight:900;color:#FF7A00;white-space:nowrap;">' + sanitizeHTML(lineTotalStr) + '</div><button class="remove-btn" data-id="' + itemId + '" style="color:#EF4444;margin-top:4px;background:none;border:none;cursor:pointer;padding:0;display:inline-flex;"></button></div>';
+      div.innerHTML = '<img src="' + sanitizeHTML(optimizeImageUrl(item.img_url) || 'https://via.placeholder.com/80') + '" class="cart-item-image" alt="" loading="lazy"><div style="flex:1;min-width:0;"><h5 style="font-weight:800;font-size:0.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--c-text);margin:0;">' + sanitizeHTML(item.name) + '</h5>' + storeLine + colorBadge + '<div style="display:flex;align-items:center;gap:8px;margin-top:6px;"><button class="decrease-btn" data-id="' + itemId + '" style="width:26px;height:26px;border-radius:50%;background:var(--c-surface-2);border:none;font-weight:800;cursor:pointer;color:var(--c-text);">−</button><span style="font-weight:800;color:var(--c-text);min-width:20px;text-align:center;">' + item.quantity + '</span><button class="increase-btn" data-id="' + itemId + '" style="width:26px;height:26px;border-radius:50%;background:var(--c-surface-2);border:none;font-weight:800;cursor:pointer;color:var(--c-text);">+</button></div></div><div style="text-align:left;flex-shrink:0;"><div style="font-weight:900;color:#FF7A00;white-space:nowrap;">' + sanitizeHTML(lineTotalStr) + '</div><button class="remove-btn" data-id="' + itemId + '" style="color:#EF4444;margin-top:4px;background:none;border:none;cursor:pointer;padding:0;display:inline-flex;"></button></div>';
       var rmBtn = div.querySelector('.remove-btn'); if (rmBtn) rmBtn.appendChild(bzrSvgIcon('mi-trash', 'mi mi-xs')); frag.appendChild(div);
     });
     items.appendChild(frag);
@@ -1192,7 +1138,7 @@ function updateMetaTagsForStore(store) {
   if (!store) return;
   var storeName = store.name || 'BranZar';
   var storeDesc = (store.description && String(store.description).trim()) ? store.description : 'اكتشف أفضل المتاجر والبراندات السودانية والعالمية في مكان واحد. تسوق الآن🛒🛍️';
-  var storeImage = optimizeCloudinaryUrl(store.cover_url) || optimizeCloudinaryUrl(store.logo_url) || CONFIG.DEFAULT_OG_IMAGE;
+  var storeImage = optimizeImageUrl(store.cover_url) || optimizeImageUrl(store.logo_url) || CONFIG.DEFAULT_OG_IMAGE;
   var storeUrl = getPublicStoreUrl(getStoreId(store));
   var ogTitle = document.querySelector('meta[property="og:title"]'); if (ogTitle) ogTitle.setAttribute('content', storeName + ' | BranZar');
   var ogDesc = document.querySelector('meta[property="og:description"]'); if (ogDesc) ogDesc.setAttribute('content', storeDesc);

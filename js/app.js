@@ -46,7 +46,6 @@ async function initApp() {
       ensureAuth().then(ok => {
         if (!ok) return;
         updateCartUI();
-        initFCM().catch(() => {});
         getDeviceFingerprint().catch(() => {});
         syncFollowedStoresFromServer().catch(() => {});
       }).catch(() => {});
@@ -66,10 +65,9 @@ async function initApp() {
       if (!ok) throw new Error('Auth failed');
 
       updateCartUI();
-      initFCM().catch(() => {});
       getDeviceFingerprint().catch(() => {});
 
-      // 3. جلب البيانات من Firebase
+      // 3. جلب البيانات من Neon
       await loadStores();
       await Promise.all([loadCategories(), loadAllProducts()]);
 

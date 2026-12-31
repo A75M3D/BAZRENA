@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════
    BranZar v9.17.0 — core.js
    Layer 1: Config + Utils + Security + Fingerprint + Cache
-            + Firebase + Dexie (IndexedDB) + Auth + State
+            + Neon + Dexie (IndexedDB) + Auth + State
    ✅ v9.17.0: Full store-rename support across Dexie layer
                 - _bzrMillis() helper for Timestamp normalization
                 - dexieBulkUpsertProducts auto-fills missing store_id
@@ -34,9 +34,7 @@ const CONFIG = Object.freeze({
   STORES_REFRESH_INTERVAL_MS: 30 * 60 * 1000,
   UPDATE_CHECK_INTERVAL_MS: 30 * 60 * 1000,
   UPDATE_CHECK_THROTTLE_MS: 10 * 60 * 1000,
-  NOTIF_DISMISS_DAYS: 7,
   HAPTIC: { light: 8, medium: 15, heavy: [20, 30, 20] },
-  VAPID: "BMwiHlrJ0w3ElDwAUgza1CPpKGS2JG6uabbYEITwwdZtb17cHndUcos7s9627B1NPtcb_LAZd5hLhdrACGegdOw",
   FIXED_WHATSAPP: "249908280115",
   DEFAULT_OG_IMAGE: "https://i.ibb.co/fG8PmHV2/file-0000000072408210b10e441c56a8683e.png",
   FP_STORAGE_KEY: 'branzar_device_id_v2',
@@ -58,16 +56,6 @@ const CONFIG = Object.freeze({
   FOLLOW_LONG_BLOCK_MS: 30 * 60 * 1000
 });
 
-const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyDUfiHqBPQuFKrsHxoSDdR0j7DMvekfYiA",
-  authDomain: "bazarena-725e4.firebaseapp.com",
-  databaseURL: "https://bazarena-725e4-default-rtdb.firebaseio.com",
-  projectId: "bazarena-725e4",
-  storageBucket: "bazarena-725e4.firebasestorage.app",
-  messagingSenderId: "977750898059",
-  appId: "1:977750898059:web:247e8513b48490ed622b8e",
-  measurementId: "G-JFL1RLKST6"
-};
 
 const KEYS = Object.freeze({
   THEME: 'branzar_theme',
@@ -75,8 +63,6 @@ const KEYS = Object.freeze({
   CART: 'myStoresCart',
   FOLLOWED: 'branzarFollowedStores',
   FAVS: 'branzarProductFavs',
-  FCM_TOKEN: 'branzarFcmToken',
-  NOTIF_DISMISS: 'branzarNotifDismissed',
   VISITED: 'branzarVisitedBefore',
   INSTALLED: 'branzarInstalled',
   FOLLOW_DAILY: 'branzar_follow_daily_stats'
@@ -114,8 +100,10 @@ function debounce(fn, wait) {
   return function (...args) { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), wait); };
 }
 function $$(sel, root = document) { return Array.from(root.querySelectorAll(sel)); }
-function optimizeCloudinaryUrl(url) {
+function optimizeImageUrl(url) {
   if (!url || typeof url !== 'string') return url;
+  // Legacy images still hosted on Cloudinary keep their CDN transform;
+  // Neon images (/api/image?key=…) are already compressed at upload.
   if (!url.includes('cloudinary.com')) return url;
   if (url.includes('/upload/q_auto')) return url;
   return url.replace('/upload/', '/upload/q_auto,f_auto,w_800,c_limit/');
@@ -127,7 +115,7 @@ function truncateText(text, max) {
   return str.length <= max ? str : str.slice(0, max);
 }
 
-/* ✅ v9.17.0 — Normalize Firestore Timestamp/Date/number/string to milliseconds */
+/* ✅ v9.17.0 — Normalize Timestamp/Date/number/string to milliseconds */
 function _bzrMillis(v) {
   if (v == null) return 0;
   if (typeof v === 'number') return v;
@@ -393,9 +381,9 @@ let _followedCache = null, _favsCache = null;
 let _followedFromServer = new Set();
 let _lastFollowAction = 0;
 
-/* ═══ FIREBASE ═══ */
-firebase.initializeApp(FIREBASE_CONFIG);
-const db = firebase.firestore();
+/* ═══ NEON ═══ */
+BZR.initializeApp();
+const db = BZR.database();
 try {
   db.enablePersistence({ synchronizeTabs: true }).catch(err => {
     if (err && err.code === 'failed-precondition') console.warn('[BZR] Persistence: multi-tab');
@@ -530,17 +518,17 @@ document.addEventListener('visibilitychange', () => {
 /* ═══ AUTH ═══ */
 let authReady = false;
 const authPromise = new Promise((resolve, reject) => {
-  const unsub = firebase.auth().onAuthStateChanged(async (user) => {
+  const unsub = BZR.auth().onAuthStateChanged(async (user) => {
     unsub();
     try {
       // لا تستبدل جلسة تاجر مسجّل بجلسة مجهولة؛ هذا كان يغيّر هوية المتابعة.
-      const current = user || (await firebase.auth().signInAnonymously()).user;
+      const current = user || (await BZR.auth().signInAnonymously()).user;
       authReady = true; resolve(current);
     } catch (err) { console.error('Auth:', err); reject(err); }
   }, reject);
 });
-async function ensureAuth() { if (authReady && firebase.auth().currentUser) return true; try { await authPromise; return !!firebase.auth().currentUser; } catch(e){ return false; } }
-function getUserIdentity() { try { const user = firebase.auth().currentUser; return user ? user.uid : null; } catch(e) { return null; } }
+async function ensureAuth() { if (authReady && BZR.auth().currentUser) return true; try { await authPromise; return !!BZR.auth().currentUser; } catch(e){ return false; } }
+function getUserIdentity() { try { const user = BZR.auth().currentUser; return user ? user.uid : null; } catch(e) { return null; } }
 
 /* ═══ SPLASH CONTROL ═══ */
 let _splashHidden = false;

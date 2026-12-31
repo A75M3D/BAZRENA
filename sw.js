@@ -2,52 +2,12 @@
    BranZar Service Worker v9.16.12
    ✅ v9.16.11: recover abandoned email-verification sessions on signup
    ═══════════════════════════════════════════════════════════ */
-const SW_VERSION = '9.16.31';
+const SW_VERSION = '9.16.32';
 const CACHE_NAME = `branzar-${SW_VERSION}`;
 const STATIC_CACHE = `${CACHE_NAME}-static`;
 const RUNTIME_CACHE = `${CACHE_NAME}-runtime`;
 const IMAGE_CACHE = `${CACHE_NAME}-images`;
 
-let messaging = null;
-try {
-  importScripts('https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js');
-  importScripts('https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js');
-  firebase.initializeApp({
-    apiKey: "AIzaSyDUfiHqBPQuFKrsHxoSDdR0j7DMvekfYiA",
-    authDomain: "bazarena-725e4.firebaseapp.com",
-    databaseURL: "https://bazarena-725e4-default-rtdb.firebaseio.com",
-    projectId: "bazarena-725e4",
-    storageBucket: "bazarena-725e4.firebasestorage.app",
-    messagingSenderId: "977750898059",
-    appId: "1:977750898059:web:247e8513b48490ed622b8e"
-  });
-
-  messaging = firebase.messaging();
-
-  messaging.onBackgroundMessage((payload) => {
-    if (payload && payload.notification && payload.notification.title) {
-      if (!(payload.data && payload.data.bzr_force_show === 'true')) return;
-    }
-
-    const data = payload.data || {};
-    const notif = payload.notification || {};
-    const title = notif.title || data.title || 'BranZar';
-
-    const options = {
-      body: notif.body || data.body || 'لديك إشعار جديد',
-      icon: notif.icon || data.icon || 'https://branzar.com/b.webp',
-      dir: 'rtl',
-      lang: 'ar',
-      tag: data.tag || 'branzar-bg',
-      renotify: false,
-      data: { url: data.url || './' }
-    };
-
-    return self.registration.showNotification(title, options);
-  });
-} catch (e) {
-  console.warn('[SW] FCM init failed (non-fatal):', e);
-}
 
 /* 🆕 v9.15.0: Dexie مضاف، store-limits محذوف */
 const STATIC_ASSETS = [
@@ -60,6 +20,7 @@ const STATIC_ASSETS = [
   '/ui-polish.css',
   '/b.webp',
   '/js/dexie.min.js',
+  '/js/neon-client.js',
   '/js/core.js',
   '/js/data.js',
   '/js/ui.js',
@@ -73,15 +34,9 @@ const STATIC_ASSETS = [
 function shouldBypass(url) {
   const h = url.hostname;
 
-  return h.includes('firestore.googleapis.com') ||
-         h.includes('firebaseio.com') ||
-         h.includes('identitytoolkit.googleapis.com') ||
-         h.includes('securetoken.googleapis.com') ||
-         h.includes('fcmregistrations.googleapis.com') ||
-         h.includes('fcm.googleapis.com') ||
+  return h.endsWith('.neon.tech') ||
          h.includes('google-analytics.com') ||
-         h.includes('googletagmanager.com') ||
-         h === 'www.gstatic.com';
+         h.includes('googletagmanager.com');
 }
 
 self.addEventListener('install', (event) => {

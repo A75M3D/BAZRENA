@@ -9,7 +9,9 @@
    ═══════════════════════════════════════════════════════════ */
 'use strict';
 
-const STORE_FIELDS = Object.freeze({ EDITABLE: ['login_password'], READONLY: ['name', 'whatsapp_number', 'phone_number', 'logo_url', 'cover_url', 'description', 'location', 'category', 'categories'] });
+/* Store login passwords are never stored, read or edited client-side;
+   owners sign in via Neon Auth only. */
+const STORE_FIELDS = Object.freeze({ EDITABLE: [], READONLY: ['name', 'whatsapp_number', 'phone_number', 'logo_url', 'cover_url', 'description', 'location', 'category', 'categories'] });
 const PRODUCT_FIELDS = Object.freeze({ DESCRIPTION_MAX: 100, DESCRIPTION_MIN: 0, DEFAULT_LOCATION: '' });
 const SUPPORT_WHATSAPP = '249908280115';
 const SUPPORT_MESSAGES = Object.freeze({
@@ -436,12 +438,12 @@ async function performFollowToggle(store, desired) {
     const want = typeof desired === 'boolean' ? desired : !currentlyFollowing;
     if (want === currentlyFollowing) return { action: want ? 'followed' : 'unfollowed', storeId, unchanged: true };
     if (want) {
-      transaction.set(followRef, { storeId, fingerprint: userId, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-      transaction.set(storeRef, { followers: firebase.firestore.FieldValue.increment(1) }, { merge: true });
+      transaction.set(followRef, { storeId, fingerprint: userId, createdAt: BZR.database.FieldValue.serverTimestamp() });
+      transaction.set(storeRef, { followers: BZR.database.FieldValue.increment(1) }, { merge: true });
       return { action: 'followed', storeId };
     }
     transaction.delete(followRef);
-    transaction.set(storeRef, { followers: firebase.firestore.FieldValue.increment(-1) }, { merge: true });
+    transaction.set(storeRef, { followers: BZR.database.FieldValue.increment(-1) }, { merge: true });
     return { action: 'unfollowed', storeId };
   });
 }
@@ -461,7 +463,7 @@ async function resolveDeepLinkedStore(storeId) {
   const cached = findInMemory();
   if (cached) return cached;
 
-  // عند فتح الرابط داخل التطبيق قد تسبق التهيئة أول لقطة Firestore، لذلك
+  // عند فتح الرابط داخل التطبيق قد تسبق التهيئة أول لقطة من الخادم، لذلك
   // نجلب الوثيقة مباشرة بدل انتظار اكتمال قائمة المتاجر بالكامل.
   try {
     if (typeof db !== 'undefined' && db && db.collection) {

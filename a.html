@@ -457,9 +457,7 @@ textarea.form-input{resize:vertical;min-height:80px;line-height:1.6}
 
 <datalist id="colorList"><option value="أسود"></option><option value="أبيض"></option><option value="رمادي"></option><option value="أحمر"></option><option value="أزرق"></option><option value="أخضر"></option><option value="أصفر"></option><option value="برتقالي"></option><option value="بنفسجي"></option><option value="وردي"></option><option value="بني"></option><option value="ذهبي"></option><option value="فضي"></option><option value="كحلي"></option><option value="بيج"></option><option value="تركواز"></option><option value="نبيتي"></option><option value="خمري"></option></datalist>
 
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="js/neon-client.js"></script>
 <script src="js/registration-session.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
@@ -472,17 +470,15 @@ function applyImageFallback(img){if(!img||img.dataset.fallbackApplied==='1')retu
 function setupImageFallbacks(){document.querySelectorAll('img').forEach(img=>{if(img.dataset.fallbackSetup==='1')return;img.dataset.fallbackSetup='1';img.addEventListener('error',()=>applyImageFallback(img));if(img.complete&&img.naturalWidth===0&&img.src)applyImageFallback(img);});}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',()=>{setupImageFallbacks();setTimeout(setupImageFallbacks,500);});}else{setupImageFallbacks();setTimeout(setupImageFallbacks,500);}
 
-const firebaseConfig={apiKey:"AIzaSyDUfiHqBPQuFKrsHxoSDdR0j7DMvekfYiA",authDomain:"bazarena-725e4.firebaseapp.com",databaseURL:"https://bazarena-725e4-default-rtdb.firebaseio.com",projectId:"bazarena-725e4",storageBucket:"bazarena-725e4.firebasestorage.app",messagingSenderId:"977750898059",appId:"1:977750898059:web:247e8513b48490ed622b8e"};
-firebase.initializeApp(firebaseConfig);
-const db=firebase.firestore();const auth=firebase.auth();
+BZR.initializeApp();
+const db=BZR.database();const auth=BZR.auth();
 db.settings({ignoreUndefinedProperties:true});
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+auth.setPersistence(BZR.auth.Auth.Persistence.LOCAL).catch(()=>{});
 
 const STORES='stores',PRODUCTS='products';
-const CLOUDINARY_CLOUD_NAME='n4qu1xfh',CLOUDINARY_UPLOAD_PRESET='branzar_unsigned';
 const WHATSAPP_SUPPORT='249908280115',INVOICE_APP_URL='invoice.html',PRODUCT_DESC_MAX=100;
 const PRODUCT_LIMITS={MAIN_CATEGORY_MAX:15,ADDITIONAL_CATEGORY_MAX:50,WARN_THRESHOLD:3};
-const COOLDOWN_NAME_MS=30*24*60*60*1000,COOLDOWN_DATA_MS=7*24*60*60*1000,FIRESTORE_BATCH_LIMIT=450;
+const COOLDOWN_NAME_MS=30*24*60*60*1000,COOLDOWN_DATA_MS=7*24*60*60*1000,BATCH_LIMIT=450;
 const FIXED_CATEGORIES=['إلكترونيات وتقنية','أزياء وموضة','جمال وعناية','منزل وديكور','أطعمة ومشروبات','سوبرماركت ومواد','سيارات وقطع','أطفال ومواليد','هدايا وإكسسوارات','رياضة ولياقة','بناء ومعدات','زراعة ومنتجات','تعليم وكتب','تعليم وتطوير','خدمات وأعمال','نقل وتوصيل','سفر وسياحة'];
 const CURRENCIES={SDG:{code:'SDG',name:'جنيه سوداني',symbol:'SDG',flag:'🇸🇩'},USD:{code:'USD',name:'دولار أمريكي',symbol:'USD',flag:'🇺🇸'}};
 const DEFAULT_CURRENCY_CODE='SDG';
@@ -556,7 +552,7 @@ function setConn(ok,msg){const dot=$('connectionStatusDot'),txt=$('connectionSta
 function showMsg(id,msg){const el=$(id);if(el){el.textContent=msg;el.classList.add('show');}}
 function hideMsg(id){const el=$(id);if(el)el.classList.remove('show');}
 if(new URLSearchParams(window.location.search).get('resume')==='1')showMsg('loginSuccess','تم تأكيد البريد الإلكتروني. سجّل الدخول بنفس البريد وكلمة المرور لإكمال إنشاء متجرك.');
-function mapFbError(err){
+function mapAuthError(err){
   const c=err&&err.code?String(err.code):'';
   const m={'auth/email-already-in-use':'البريد الإلكتروني مستخدم بالفعل','auth/invalid-email':'البريد الإلكتروني غير صحيح','auth/weak-password':'كلمة المرور ضعيفة','auth/wrong-password':'البريد أو كلمة المرور غير صحيحة','auth/invalid-credential':'البريد أو كلمة المرور غير صحيحة','auth/user-not-found':'البريد أو كلمة المرور غير صحيحة','auth/user-disabled':'هذا الحساب معطّل','auth/too-many-requests':'محاولات كثيرة، حاول لاحقاً','auth/network-request-failed':'تعذر الاتصال بالشبكة','permission-denied':'لا تملك صلاحية تنفيذ هذه العملية','unavailable':'الخدمة غير متاحة مؤقتاً','deadline-exceeded':'انتهت مهلة الاتصال','not-found':'العنصر غير موجود','resource-exhausted':'تم استنفاد الحصة'};
   return m[c]||(err&&err.message)||'حدث خطأ غير متوقع';
@@ -1025,7 +1021,7 @@ $('googleLoginBtn').addEventListener('click',async()=>{
   if(label)label.textContent='جارٍ الاتصال بقوقل…';
   isExplicitLoginAttempt=true;lastLoginAttemptAt=Date.now();hasPlayedIgnition=false;
   try{
-    const provider=new firebase.auth.GoogleAuthProvider();
+    const provider=new BZR.auth.GoogleAuthProvider();
     provider.setCustomParameters({prompt:'select_account'});
     await auth.signInWithPopup(provider);
     // onAuthStateChanged routes to the dashboard, or to signup to complete store data.
@@ -1092,7 +1088,7 @@ auth.onAuthStateChanged(async(user)=>{
     if(wasExplicitLogin){await playIgnitionSequenceReal();}else{$('loginOverlay').style.display='none';$('dashboard').classList.remove('hidden');}
   }catch(err){
     console.error('[AuthState]',err);isExplicitLoginAttempt=false;
-    showToast('تعذر تحميل المتجر: '+mapFbError(err),'error');
+    showToast('تعذر تحميل المتجر: '+mapAuthError(err),'error');
     try{await auth.signOut();}catch(e){}
   }
 });
@@ -1151,7 +1147,7 @@ function setupStoreListener(){
 
 function fillStoreForm(store){if(!store)return;$('store_id').value=store.id||'';$('store_name').value=store.name||'';$('store_category').value=store.category||'';$('store_description').value=store.description||'';$('store_location').value=store.location||'';$('store_whatsapp').value=store.whatsapp_number||'';$('store_phone').value=store.phone_number||'';$('store_logo').value=store.logo_url||'';$('store_cover').value=store.cover_url||'';$('welcomeStoreName').textContent=store.name||'—';$('product_store_name').value=store.name||'';$('product_store_name_display').value=store.name||'';$('ro_followers').textContent=(parseInt(store.followers)||0).toLocaleString();$('ro_products_count').textContent=parseInt(store.products_count)||0;$('ro_verified').innerHTML=store.is_verified?'<i class="fas fa-check-circle" style="color:#10B981;"></i> موثّق':'<i class="fas fa-circle-xmark" style="color:#9CA3AF;"></i> غير موثّق';const lp=$('store_logo_preview');if(store.logo_url){lp.src=store.logo_url;lp.classList.remove('hidden');lp.onerror=()=>{lp.src=FALLBACK_ICON_SVG;lp.onerror=null;};}else lp.classList.add('hidden');const cp=$('store_cover_preview');if(store.cover_url){cp.src=store.cover_url;cp.classList.remove('hidden');cp.onerror=()=>{cp.src=FALLBACK_ICON_SVG;cp.onerror=null;};}else cp.classList.add('hidden');updateHeaderLogo(store);updateCooldownUI();setTimeout(setupImageFallbacks,100);}
 
-$('storeForm').addEventListener('submit',async(e)=>{e.preventDefault();if(!currentStore||!currentUser){showToast('يجب تسجيل الدخول','error');return;}const newName=sanitize($('store_name').value);const newCategory=sanitize($('store_category').value);const newDescription=sanitize($('store_description').value).slice(0,500);const newLocation=sanitize($('store_location').value).slice(0,100);const newWhatsapp=sanitize($('store_whatsapp').value).replace(/[^\d+]/g,'');const newPhone=sanitize($('store_phone').value).replace(/[^\d+]/g,'');const newLogo=sanitize($('store_logo').value);const newCover=sanitize($('store_cover').value);if(newName.length<3||newName.length>60){showToast('اسم المتجر بين 3 و 60 حرف','error');return;}if(!newCategory){showToast('اختر فئة صحيحة','error');return;}if(newWhatsapp.replace(/\D/g,'').length<9){showToast('رقم الواتساب غير صحيح','error');return;}const nameChanged=newName!==(currentStore.name||'');const otherChanged=newCategory!==(currentStore.category||'')||newDescription!==(currentStore.description||'')||newLocation!==(currentStore.location||'')||newWhatsapp!==(currentStore.whatsapp_number||'')||newPhone!==(currentStore.phone_number||'')||newLogo!==(currentStore.logo_url||'')||newCover!==(currentStore.cover_url||'');if(!nameChanged&&!otherChanged){showToast('لم يتم إجراء أي تغيير','info');return;}const status=getCooldownStatus();if(nameChanged&&!status.canUpdateName){showToast('⏱️ لا يمكن تغيير اسم المتجر إلا بعد '+formatDuration(status.nameRemaining),'error');return;}if(otherChanged&&!status.canUpdateData){showToast('⏱️ لا يمكن تعديل بيانات المتجر إلا بعد '+formatDuration(status.dataRemaining),'error');return;}const updates={};if(nameChanged)updates.name=newName;if(newCategory!==(currentStore.category||''))updates.category=newCategory;if(newDescription!==(currentStore.description||''))updates.description=newDescription;if(newLocation!==(currentStore.location||''))updates.location=newLocation;if(newWhatsapp!==(currentStore.whatsapp_number||''))updates.whatsapp_number=newWhatsapp;if(newPhone!==(currentStore.phone_number||''))updates.phone_number=newPhone;if(newLogo!==(currentStore.logo_url||''))updates.logo_url=newLogo;if(newCover!==(currentStore.cover_url||''))updates.cover_url=newCover;const now=Date.now();if(nameChanged)updates.last_name_update=now;if(otherChanged)updates.last_data_update=now;const submitBtn=$('storeSubmitBtn');submitBtn.dataset.saving='1';setBtnLoad(submitBtn,true,'جارٍ الحفظ...','<i class="fas fa-save"></i> <span>حفظ التعديلات</span>');try{let updatedProductsCount=0;if(nameChanged){const productsSnap=await db.collection(PRODUCTS).where('store_id','==',currentStore.id).get();const productDocs=productsSnap.docs;updatedProductsCount=productDocs.length;const firstChunkSize=Math.min(FIRESTORE_BATCH_LIMIT-1,productDocs.length);const batch1=db.batch();batch1.update(db.collection(STORES).doc(currentStore.id),updates);for(let i=0;i<firstChunkSize;i++){batch1.update(productDocs[i].ref,{store_name:newName});}await batch1.commit();for(let i=firstChunkSize;i<productDocs.length;i+=FIRESTORE_BATCH_LIMIT){const batch=db.batch();const end=Math.min(i+FIRESTORE_BATCH_LIMIT,productDocs.length);for(let j=i;j<end;j++){batch.update(productDocs[j].ref,{store_name:newName});}await batch.commit();}}else{await db.collection(STORES).doc(currentStore.id).update(updates);}currentStore={...currentStore,...updates};updateHeaderLogo(currentStore);$('welcomeStoreName').textContent=currentStore.name||'—';$('product_store_name').value=currentStore.name||'';$('product_store_name_display').value=currentStore.name||'';if(nameChanged){productsData=productsData.map(p=>({...p,store_name:newName}));updateProductsUI();showToast('✅ تم تحديث الاسم و'+updatedProductsCount+' منتج بنجاح');}else{showToast('✅ تم حفظ التعديلات بنجاح');}updateCooldownUI();}catch(err){console.error('[Save]',err);showToast('فشل الحفظ: '+mapFbError(err),'error');}finally{submitBtn.dataset.saving='';setBtnLoad(submitBtn,false,'','<i class="fas fa-save"></i> <span>حفظ التعديلات</span>');updateCooldownUI();}});
+$('storeForm').addEventListener('submit',async(e)=>{e.preventDefault();if(!currentStore||!currentUser){showToast('يجب تسجيل الدخول','error');return;}const newName=sanitize($('store_name').value);const newCategory=sanitize($('store_category').value);const newDescription=sanitize($('store_description').value).slice(0,500);const newLocation=sanitize($('store_location').value).slice(0,100);const newWhatsapp=sanitize($('store_whatsapp').value).replace(/[^\d+]/g,'');const newPhone=sanitize($('store_phone').value).replace(/[^\d+]/g,'');const newLogo=sanitize($('store_logo').value);const newCover=sanitize($('store_cover').value);if(newName.length<3||newName.length>60){showToast('اسم المتجر بين 3 و 60 حرف','error');return;}if(!newCategory){showToast('اختر فئة صحيحة','error');return;}if(newWhatsapp.replace(/\D/g,'').length<9){showToast('رقم الواتساب غير صحيح','error');return;}const nameChanged=newName!==(currentStore.name||'');const otherChanged=newCategory!==(currentStore.category||'')||newDescription!==(currentStore.description||'')||newLocation!==(currentStore.location||'')||newWhatsapp!==(currentStore.whatsapp_number||'')||newPhone!==(currentStore.phone_number||'')||newLogo!==(currentStore.logo_url||'')||newCover!==(currentStore.cover_url||'');if(!nameChanged&&!otherChanged){showToast('لم يتم إجراء أي تغيير','info');return;}const status=getCooldownStatus();if(nameChanged&&!status.canUpdateName){showToast('⏱️ لا يمكن تغيير اسم المتجر إلا بعد '+formatDuration(status.nameRemaining),'error');return;}if(otherChanged&&!status.canUpdateData){showToast('⏱️ لا يمكن تعديل بيانات المتجر إلا بعد '+formatDuration(status.dataRemaining),'error');return;}const updates={};if(nameChanged)updates.name=newName;if(newCategory!==(currentStore.category||''))updates.category=newCategory;if(newDescription!==(currentStore.description||''))updates.description=newDescription;if(newLocation!==(currentStore.location||''))updates.location=newLocation;if(newWhatsapp!==(currentStore.whatsapp_number||''))updates.whatsapp_number=newWhatsapp;if(newPhone!==(currentStore.phone_number||''))updates.phone_number=newPhone;if(newLogo!==(currentStore.logo_url||''))updates.logo_url=newLogo;if(newCover!==(currentStore.cover_url||''))updates.cover_url=newCover;const now=Date.now();if(nameChanged)updates.last_name_update=now;if(otherChanged)updates.last_data_update=now;const submitBtn=$('storeSubmitBtn');submitBtn.dataset.saving='1';setBtnLoad(submitBtn,true,'جارٍ الحفظ...','<i class="fas fa-save"></i> <span>حفظ التعديلات</span>');try{let updatedProductsCount=0;if(nameChanged){const productsSnap=await db.collection(PRODUCTS).where('store_id','==',currentStore.id).get();const productDocs=productsSnap.docs;updatedProductsCount=productDocs.length;const firstChunkSize=Math.min(BATCH_LIMIT-1,productDocs.length);const batch1=db.batch();batch1.update(db.collection(STORES).doc(currentStore.id),updates);for(let i=0;i<firstChunkSize;i++){batch1.update(productDocs[i].ref,{store_name:newName});}await batch1.commit();for(let i=firstChunkSize;i<productDocs.length;i+=BATCH_LIMIT){const batch=db.batch();const end=Math.min(i+BATCH_LIMIT,productDocs.length);for(let j=i;j<end;j++){batch.update(productDocs[j].ref,{store_name:newName});}await batch.commit();}}else{await db.collection(STORES).doc(currentStore.id).update(updates);}currentStore={...currentStore,...updates};updateHeaderLogo(currentStore);$('welcomeStoreName').textContent=currentStore.name||'—';$('product_store_name').value=currentStore.name||'';$('product_store_name_display').value=currentStore.name||'';if(nameChanged){productsData=productsData.map(p=>({...p,store_name:newName}));updateProductsUI();showToast('✅ تم تحديث الاسم و'+updatedProductsCount+' منتج بنجاح');}else{showToast('✅ تم حفظ التعديلات بنجاح');}updateCooldownUI();}catch(err){console.error('[Save]',err);showToast('فشل الحفظ: '+mapAuthError(err),'error');}finally{submitBtn.dataset.saving='';setBtnLoad(submitBtn,false,'','<i class="fas fa-save"></i> <span>حفظ التعديلات</span>');updateCooldownUI();}});
 
 function getMainCat(){return currentStore&&currentStore.category?String(currentStore.category).trim():'';}
 function getExtraCats(){if(!currentStore)return[];const main=getMainCat();const arr=Array.isArray(currentStore.categories)?currentStore.categories:[];return arr.map(c=>String(c||'').trim()).filter(c=>c&&c.toLowerCase()!==main.toLowerCase());}
@@ -1169,7 +1165,7 @@ function populateProductCategories(preserve){
   if(cur&&Array.from(sel.options).some(o=>o.value===cur&&!o.disabled))sel.value=cur;else sel.value=main||'';
 }
 
-async function loadMyProducts(){if(!currentStore)return;try{const snap=await db.collection(PRODUCTS).where('store_id','==',currentStore.id).get();productsData=snap.docs.map(d=>({id:d.id,...d.data()}));productsData.sort((a,b)=>(b.created_at?.seconds||0)-(a.created_at?.seconds||0));updateProductsUI();setupProductsListener();}catch(err){console.error('[Products]',err);$('productsList').innerHTML='<div class="empty-state"><div class="empty-state-title" style="color:#EF4444;">تعذر تحميل المنتجات: '+escapeHtml(mapFbError(err))+'</div></div>';}}
+async function loadMyProducts(){if(!currentStore)return;try{const snap=await db.collection(PRODUCTS).where('store_id','==',currentStore.id).get();productsData=snap.docs.map(d=>({id:d.id,...d.data()}));productsData.sort((a,b)=>(b.created_at?.seconds||0)-(a.created_at?.seconds||0));updateProductsUI();setupProductsListener();}catch(err){console.error('[Products]',err);$('productsList').innerHTML='<div class="empty-state"><div class="empty-state-title" style="color:#EF4444;">تعذر تحميل المنتجات: '+escapeHtml(mapAuthError(err))+'</div></div>';}}
 function setupProductsListener(){if(!currentStore)return;if(productsUnsubscribe){productsUnsubscribe();productsUnsubscribe=null;}productsUnsubscribe=db.collection(PRODUCTS).where('store_id','==',currentStore.id).onSnapshot((snap)=>{const fresh=snap.docs.map(d=>({id:d.id,...d.data()}));fresh.sort((a,b)=>(b.created_at?.seconds||0)-(a.created_at?.seconds||0));const fp=getFp(fresh);if(fp===lastProductsFingerprint)return;lastProductsFingerprint=fp;productsData=fresh;updateProductsUI();},(err)=>console.warn('Products listener:',err));}
 function updateProductsUI(){$('productsCount').textContent=productsData.length;$('productsCountBadge').textContent=productsData.length;$('ro_products_count').textContent=productsData.length;updateLimitsUI();renderProductsList();}
 
@@ -1291,7 +1287,7 @@ $('productForm').addEventListener('submit',async(e)=>{
       await db.collection(PRODUCTS).doc(id).update(data);
       showToast('✅ تم تعديل المنتج «'+name+'» بنجاح');
     }else{
-      data.created_at=firebase.firestore.FieldValue.serverTimestamp();
+      data.created_at=BZR.database.FieldValue.serverTimestamp();
       await db.collection(PRODUCTS).add(data);
       showToast('✅ تمت إضافة المنتج «'+name+'» بنجاح');
     }
@@ -1303,7 +1299,7 @@ $('productForm').addEventListener('submit',async(e)=>{
     else if(err&&err.code==='unavailable')msg='❌ تعذر الاتصال';
     else if(err&&err.code==='unauthenticated')msg='❌ انتهت جلستك';
     else if(err&&err.message)msg='❌ '+err.message;
-    else msg='❌ '+mapFbError(err);
+    else msg='❌ '+mapAuthError(err);
     showToast(msg,'error');
   }finally{
     isSavingProduct=false;
@@ -1356,12 +1352,12 @@ window.editProduct=async(id)=>{
     $('cancelEditProduct').classList.remove('hidden');
     $('productForm').scrollIntoView({behavior:'smooth',block:'start'});
     updateLimitsUI();
-  }catch(err){showToast('فشل: '+mapFbError(err),'error');}
+  }catch(err){showToast('فشل: '+mapAuthError(err),'error');}
 };
 
 window.deleteProduct=async(id)=>{
   if(!confirm('هل أنت متأكد من حذف هذا المنتج؟'))return;
-  try{const s=await db.collection(PRODUCTS).doc(id).get();if(!s.exists||s.data().store_id!==currentStore.id)throw new Error('no_permission');await db.collection(PRODUCTS).doc(id).delete();showToast('🗑️ تم حذف المنتج بنجاح');}catch(err){showToast('فشل: '+mapFbError(err),'error');}
+  try{const s=await db.collection(PRODUCTS).doc(id).get();if(!s.exists||s.data().store_id!==currentStore.id)throw new Error('no_permission');await db.collection(PRODUCTS).doc(id).delete();showToast('🗑️ تم حذف المنتج بنجاح');}catch(err){showToast('فشل: '+mapAuthError(err),'error');}
 };
 
 $('tabStore').addEventListener('click',()=>{$('tabStore').classList.add('active');$('tabProducts').classList.remove('active');$('storeSection').classList.remove('hidden');$('productsSection').classList.add('hidden');});
@@ -1369,7 +1365,7 @@ $('tabProducts').addEventListener('click',()=>{$('tabProducts').classList.add('a
 
 ['store_logo','store_cover'].forEach((id)=>{const inp=$(id);if(!inp)return;inp.addEventListener('input',(e)=>{const p=$(id+'_preview');if(!p)return;if(e.target.value){p.src=e.target.value;p.classList.remove('hidden');}else p.classList.add('hidden');});});
 
-document.addEventListener('click',(e)=>{const btn=e.target.closest('[data-upload-target]');if(!btn)return;e.preventDefault();const targetId=btn.getAttribute('data-upload-target');const target=document.getElementById(targetId);if(!target)return;const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.style.display='none';fi.addEventListener('change',async()=>{const file=fi.files&&fi.files[0];if(!file){fi.remove();return;}if(!file.type.startsWith('image/')){showToast('❌ يجب اختيار صورة','error');fi.remove();return;}if(file.size>8*1024*1024){showToast('❌ الحجم أكبر من 8 ميجا','error');fi.remove();return;}const origHTML=btn.innerHTML;btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i>';try{const fd=new FormData();fd.append('file',file);fd.append('upload_preset',CLOUDINARY_UPLOAD_PRESET);fd.append('folder','branzar/stores');const res=await fetch('https://api.cloudinary.com/v1_1/'+CLOUDINARY_CLOUD_NAME+'/image/upload',{method:'POST',body:fd});if(!res.ok)throw new Error('upload_failed');const data=await res.json();if(!data.secure_url)throw new Error('no_url');target.value=data.secure_url;target.dispatchEvent(new Event('input',{bubbles:true}));showToast('✅ تم رفع الصورة');}catch(err){console.error('[Upload]',err);showToast('❌ فشل رفع الصورة','error');}finally{btn.disabled=false;btn.innerHTML=origHTML;fi.remove();}});document.body.appendChild(fi);fi.click();});
+document.addEventListener('click',(e)=>{const btn=e.target.closest('[data-upload-target]');if(!btn)return;e.preventDefault();const targetId=btn.getAttribute('data-upload-target');const target=document.getElementById(targetId);if(!target)return;const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.style.display='none';fi.addEventListener('change',async()=>{const file=fi.files&&fi.files[0];if(!file){fi.remove();return;}if(!file.type.startsWith('image/')){showToast('❌ يجب اختيار صورة','error');fi.remove();return;}const origHTML=btn.innerHTML;btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i>';try{target.value=await BZR.images.upload(file,{kind:BZR.images.kindForTarget(targetId)});target.dispatchEvent(new Event('input',{bubbles:true}));showToast('✅ تم رفع الصورة');}catch(err){console.error('[Upload]',err);showToast('❌ فشل رفع الصورة','error');}finally{btn.disabled=false;btn.innerHTML=origHTML;fi.remove();}});document.body.appendChild(fi);fi.click();});
 
 if($('supportFloat'))$('supportFloat').addEventListener('click',()=>openSupportChat('general'));
 
