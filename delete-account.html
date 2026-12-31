@@ -362,8 +362,10 @@
 
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 
-<script src="js/neon-client.js"></script>
 <script>
 'use strict';
 
@@ -386,13 +388,22 @@
 try { if (window.name) window.name = ''; } catch (e) {}
 
 /* ═══════════════════════════════════════════════════════════════
-   🗄️ Neon Init
+   🔥 Firebase Init
    ═══════════════════════════════════════════════════════════════ */
-BZR.initializeApp();
-const db = BZR.database();
-const auth = BZR.auth();
+const firebaseConfig = {
+    apiKey: "AIzaSyDUfiHqBPQuFKrsHxoSDdR0j7DMvekfYiA",
+    authDomain: "bazarena-725e4.firebaseapp.com",
+    databaseURL: "https://bazarena-725e4-default-rtdb.firebaseio.com",
+    projectId: "bazarena-725e4",
+    storageBucket: "bazarena-725e4.firebasestorage.app",
+    messagingSenderId: "977750898059",
+    appId: "1:977750898059:web:247e8513b48490ed622b8e"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
 db.settings({ ignoreUndefinedProperties: true });
-auth.setPersistence(BZR.auth.Auth.Persistence.LOCAL).catch(() => {});
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
 
 const STORES = 'stores';
 const PRODUCTS = 'products';
@@ -435,7 +446,7 @@ function hideSuccess() {
     if (box) { box.classList.remove('show'); box.textContent = ''; }
 }
 
-function mapAuthError(err) {
+function mapFbError(err) {
     const c = err && err.code ? String(err.code) : '';
     const m = {
         'auth/wrong-password': 'كلمة المرور غير صحيحة',
@@ -554,7 +565,7 @@ async function performDelete() {
 
     try {
         // 1) إعادة مصادقة المستخدم
-        const cred = BZR.auth.EmailAuthProvider.credential(userEmail, pwd);
+        const cred = firebase.auth.EmailAuthProvider.credential(userEmail, pwd);
         await currentUser.reauthenticateWithCredential(cred);
 
         // 2) حذف المنتجات
@@ -597,7 +608,7 @@ async function performDelete() {
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-trash-can"></i> <span>حذف نهائي</span>';
 
-        let msg = '❌ فشل الحذف: ' + mapAuthError(err);
+        let msg = '❌ فشل الحذف: ' + mapFbError(err);
         if (err.code === 'auth/requires-recent-login') {
             msg = '🔒 لأمانك، يجب إعادة تسجيل الدخول ثم المحاولة مجدداً.\nجاري تحويلك لصفحة الدخول...';
             setTimeout(async () => {

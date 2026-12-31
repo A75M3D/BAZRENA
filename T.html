@@ -225,6 +225,13 @@ body { background: #F5F7FA; direction: rtl; margin: 0; padding: 0; min-height: 1
 .upload-btn { padding: 0 1.05rem; background: linear-gradient(135deg, #FF7A00 0%, #FFA64D 100%); color: #fff; border: none; border-radius: 0.9rem; font-weight: 800; font-size: 0.85rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-family: 'Cairo', sans-serif; white-space: nowrap; }
 @media (max-width: 480px) { .upload-btn span { display: none; } .upload-btn { padding: 0 0.85rem; } }
 
+.password-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.password-label { font-size: 0.72rem; color: #6B7280; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; }
+.password-badge { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #FFF7ED, #FFEDD5); color: #C2410C; border: 1.5px solid #FFE0BD; padding: 0.2rem 0.35rem 0.2rem 0.55rem; border-radius: 0.55rem; font-weight: 800; font-size: 0.78rem; font-family: 'Courier New', monospace; }
+.password-badge .pwd-value { transition: filter 0.2s; }
+.password-badge.blurred .pwd-value { filter: blur(5px); }
+.password-badge button { background: rgba(194,65,12,0.1); border: none; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #C2410C; font-size: 0.62rem; }
+.password-badge.copied { background: #D1FAE5 !important; border-color: #A7F3D0 !important; color: #059669 !important; }
 
 .cat-emoji-thumb { width: 56px; height: 56px; border-radius: 0.9rem; background: linear-gradient(135deg, #FFF7ED, #FFEDD5); display: flex; align-items: center; justify-content: center; font-size: 1.85rem; flex-shrink: 0; border: 1.5px solid #FFE0BD; }
 </style>
@@ -432,6 +439,10 @@ body { background: #F5F7FA; direction: rtl; margin: 0; padding: 0; min-height: 1
                 <input type="text" id="store_name" class="form-input" required maxlength="100">
             </div>
             <div class="form-group">
+                <label class="form-label"><i class="fas fa-key"></i><span>كلمة مرور الدخول</span></label>
+                <input type="text" id="store_login_password" class="form-input" maxlength="64" style="font-family: 'Courier New', monospace;">
+            </div>
+            <div class="form-group">
                 <label class="form-label"><i class="fas fa-map-marker-alt"></i><span>الموقع</span></label>
                 <input type="text" id="store_location" class="form-input" maxlength="100" list="sudanStatesList">
                 <datalist id="sudanStatesList">
@@ -603,18 +614,30 @@ body { background: #F5F7FA; direction: rtl; margin: 0; padding: 0; min-height: 1
     </div>
 </div>
 
-<!-- ═══ Neon + html2pdf ═══ -->
-<script src="js/neon-client.js"></script>
+<!-- ═══ Firebase + html2pdf ═══ -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
 <script>
 'use strict';
 
 /* ═══════════════════════════════════════════════════════════
-   🗄️ Neon
+   🔥 Firebase
    ═══════════════════════════════════════════════════════════ */
-BZR.initializeApp();
-const db = BZR.database();
+const firebaseConfig = {
+    apiKey: "AIzaSyDUfiHqBPQuFKrsHxoSDdR0j7DMvekfYiA",
+    authDomain: "bazarena-725e4.firebaseapp.com",
+    databaseURL: "https://bazarena-725e4-default-rtdb.firebaseio.com",
+    projectId: "bazarena-725e4",
+    storageBucket: "bazarena-725e4.firebasestorage.app",
+    messagingSenderId: "977750898059",
+    appId: "1:977750898059:web:247e8513b48490ed622b8e",
+    measurementId: "G-JFL1RLKST6"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
 
 const STORES_COLLECTION = 'stores';
 const PRODUCTS_COLLECTION = 'products';
@@ -656,6 +679,8 @@ const DEFAULT_CATEGORIES = [
     { id: 'travel', name: 'سفر وسياحة', emoji: '✈️' }
 ];
 
+const CLOUDINARY_CLOUD_NAME = 'n4qu1xfh';
+const CLOUDINARY_UPLOAD_PRESET = 'branzar_unsigned';
 const SUDAN_STATES = ['الخرطوم','الجزيرة','البحر الأحمر','كسلا','القضارف','سنار','النيل الأبيض','النيل الأزرق','نهر النيل','الشمالية','شمال كردفان','جنوب كردفان','غرب كردفان','شمال دارفور','جنوب دارفور','غرب دارفور','شرق دارفور','وسط دارفور'];
 
 /* ═══════════════════════════════════════════════════════════
@@ -801,10 +826,10 @@ $('adminLoginForm').addEventListener('submit', async (e) => {
     if (!email || !password) { errEl.textContent = '⚠️ أدخل البريد وكلمة المرور'; errEl.classList.add('show'); return; }
     setBtnLoading($('adminLoginBtn'), true, 'جارٍ التحقق...', '<i class="fas fa-sign-in-alt"></i> <span>دخول آمن</span>');
     try {
-        const cred = await BZR.auth().signInWithEmailAndPassword(email, password);
+        const cred = await firebase.auth().signInWithEmailAndPassword(email, password);
         adminUser = cred.user.email;
         const isAdmin = await verifyAdminAccess();
-        if (!isAdmin) { await BZR.auth().signOut(); throw new Error('هذا الحساب غير مصرّح'); }
+        if (!isAdmin) { await firebase.auth().signOut(); throw new Error('هذا الحساب غير مصرّح'); }
         showToast(`مرحباً ${adminUser} ✅`);
         await enterDashboard();
     } catch (err) {
@@ -828,7 +853,7 @@ $('adminLogoutBtn').addEventListener('click', async () => {
     if (storesUnsubscribe) { storesUnsubscribe(); storesUnsubscribe = null; }
     if (productsUnsubscribe) { productsUnsubscribe(); productsUnsubscribe = null; }
     if (categoriesUnsubscribe) { categoriesUnsubscribe(); categoriesUnsubscribe = null; }
-    try { await BZR.auth().signOut(); } catch (e) {}
+    try { await firebase.auth().signOut(); } catch (e) {}
     location.reload();
 });
 
@@ -1015,6 +1040,18 @@ function renderStoresList() {
             : `<div class="item-thumb item-thumb-placeholder"><i class="fas fa-store"></i></div>`;
 
         const verifiedBadge = s.is_verified ? `<span class="meta-pill meta-pill-verified"><i class="fas fa-check"></i> موثّق</span>` : '';
+        const pwd = s.login_password ? String(s.login_password) : '';
+        const pwdEsc = escapeHtml(pwd).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const passwordHtml = pwd ? `
+            <div class="password-row">
+                <span class="password-label"><i class="fas fa-key"></i> كلمة المرور:</span>
+                <span class="password-badge blurred">
+                    <span class="pwd-value">${escapeHtml(pwd)}</span>
+                    <button type="button" onclick="event.stopPropagation(); toggleStorePasswordVisibility(this);"><i class="fas fa-eye"></i></button>
+                    <button type="button" onclick="event.stopPropagation(); copyStorePassword('${pwdEsc}', this);"><i class="fas fa-copy"></i></button>
+                </span>
+            </div>` : '';
+
         html += `
         <div class="item-card ${cardClass}">
             <div class="item-card-inner">
@@ -1029,6 +1066,7 @@ function renderStoresList() {
                     <div style="font-size:0.72rem;color:#6B7280;font-weight:700;">
                         ${s.whatsapp_number ? `<a href="https://wa.me/${cleanPhone(s.whatsapp_number)}" target="_blank" rel="noopener" style="color:#25D366;text-decoration:none;font-weight:800;"><i class="fab fa-whatsapp"></i> ${escapeHtml(s.whatsapp_number)}</a>` : ''}
                     </div>
+                    ${passwordHtml}
                 </div>
                 <div class="item-actions">
                     <button class="icon-btn icon-btn-crown" onclick="openSubscriptionModal('${s.id}')" title="إدارة الاشتراك"><i class="fas fa-crown"></i></button>
@@ -1457,8 +1495,18 @@ window.downloadSubscriptionInvoiceFromModal = () => {
 /* ═══════════════════════════════════════════════════════════
    📤 Upload Image
    ═══════════════════════════════════════════════════════════ */
-async function uploadImageToHost(file, targetInput) {
-    return BZR.images.upload(file, { kind: BZR.images.kindForTarget(targetInput && targetInput.id) });
+async function uploadImageToHost(file) {
+    if (!file) throw new Error('لم يتم اختيار ملف');
+    if (!file.type || !file.type.startsWith('image/')) throw new Error('ليس صورة');
+    if (file.size > 10 * 1024 * 1024) throw new Error('أكبر من 10 ميجا');
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/upload`, { method: 'POST', body: fd });
+    if (!res.ok) throw new Error('فشل الاتصال');
+    const data = await res.json();
+    if (!data.secure_url) throw new Error('لم يُستلم الرابط');
+    return data.secure_url;
 }
 
 function openFilePickerAndUpload(button, targetInput) {
@@ -1471,7 +1519,7 @@ function openFilePickerAndUpload(button, targetInput) {
         button.disabled = true;
         button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
         try {
-            const url = await uploadImageToHost(file, targetInput);
+            const url = await uploadImageToHost(file);
             targetInput.value = url;
             targetInput.dispatchEvent(new Event('input', { bubbles: true }));
             showToast('✅ تم رفع الصورة');
@@ -1495,6 +1543,27 @@ document.addEventListener('click', (e) => {
     const target = document.getElementById(id);
     if (target) openFilePickerAndUpload(btn, target);
 });
+
+window.copyStorePassword = async (text, btnEl) => {
+    try {
+        if (navigator.clipboard) await navigator.clipboard.writeText(text);
+        else {
+            const ta = document.createElement('textarea');
+            ta.value = text; document.body.appendChild(ta); ta.select();
+            document.execCommand('copy'); document.body.removeChild(ta);
+        }
+        showToast('📋 تم النسخ');
+        if (btnEl) { const b = btnEl.closest('.password-badge'); if (b) { b.classList.add('copied'); setTimeout(() => b.classList.remove('copied'), 1200); } }
+    } catch (e) { showToast('❌ فشل النسخ', 'error'); }
+};
+
+window.toggleStorePasswordVisibility = (el) => {
+    const wrap = el.closest('.password-badge');
+    if (!wrap) return;
+    wrap.classList.toggle('blurred');
+    const icon = el.querySelector('i');
+    if (icon) icon.className = wrap.classList.contains('blurred') ? 'fas fa-eye' : 'fas fa-eye-slash';
+};
 
 /* ═══════════════════════════════════════════════════════════
    📦 Products Rendering
@@ -1741,6 +1810,7 @@ function openStoreModal(store) {
     $('store_id').value = store.id;
     $('store_original_name').value = store.name || '';
     $('store_name').value = store.name || '';
+    $('store_login_password').value = store.login_password || '';
     $('store_location').value = store.location || '';
     $('store_description').value = store.description || '';
     $('store_whatsapp').value = store.whatsapp_number || '';
@@ -1777,10 +1847,12 @@ $('storeForm').addEventListener('submit', async (e) => {
     const id = $('store_id').value;
     if (!id) return;
     const name = sanitize($('store_name').value);
+    const password = $('store_login_password').value.trim();
     const whatsapp = cleanPhone($('store_whatsapp').value);
     const mainCat = sanitize($('store_category').value);
     const locationValue = sanitizeLocation($('store_location').value);
     if (!name) { showToast('اسم المتجر مطلوب', 'error'); return; }
+    if (password && password.length < 4) { showToast('كلمة المرور 4 أحرف على الأقل', 'error'); return; }
     if (!whatsapp || whatsapp.length < 10) { showToast('رقم واتساب غير صحيح', 'error'); return; }
     const originalName = ($('store_original_name').value || '').trim().toLowerCase();
     const nameChanged = originalName !== String(name).trim().toLowerCase();
@@ -1790,7 +1862,7 @@ $('storeForm').addEventListener('submit', async (e) => {
     }
     const cleanCats = currentEditingCategories.map(c => sanitize(c)).filter(Boolean).filter((c, i, a) => a.indexOf(c) === i).filter(c => c.toLowerCase() !== mainCat.toLowerCase());
     const data = {
-        name, category: mainCat, categories: cleanCats,
+        name, login_password: password || null, category: mainCat, categories: cleanCats,
         location: locationValue || null, description: sanitize($('store_description').value),
         whatsapp_number: whatsapp, phone_number: cleanPhone($('store_phone').value) || null,
         logo_url: sanitize($('store_logo').value), cover_url: sanitize($('store_cover').value),
@@ -1999,7 +2071,7 @@ window.closeCategoryModal = closeCategoryModal;
 /* ═══════════════════════════════════════════════════════════
    🚀 Auth State
    ═══════════════════════════════════════════════════════════ */
-BZR.auth().onAuthStateChanged(async (user) => {
+firebase.auth().onAuthStateChanged(async (user) => {
     if (!user) {
         $('adminLoginOverlay').classList.remove('hidden');
         $('adminDashboard').classList.add('hidden');
@@ -2008,7 +2080,7 @@ BZR.auth().onAuthStateChanged(async (user) => {
     }
     const isAdmin = await verifyAdminAccess();
     if (!isAdmin) {
-        try { await BZR.auth().signOut(); } catch (e) {}
+        try { await firebase.auth().signOut(); } catch (e) {}
         $('adminLoginOverlay').classList.remove('hidden');
         $('adminDashboard').classList.add('hidden');
         return;

@@ -4,7 +4,7 @@
    ═══════════════════════════════════════════════════════════ */
 'use strict';
 
-/* ═══ أسماء الفئات (يجب أن تطابق ما في قاعدة البيانات) ═══ */
+/* ═══ أسماء الفئات (يجب أن تطابق ما في Firestore) ═══ */
 async function getCategoryProductCount(storeId, category, isMainCategory) {
   try {
     /* ✅ 1. اقرأ وثيقة المتجر للحصول على الاسم */
@@ -120,7 +120,7 @@ async function addProductWithLimitCheck(productData) {
       store_id: storeId,
       store_name: storeData.name,
       owner_uid: getUserIdentity() || null,
-      created_at: BZR.database.FieldValue.serverTimestamp()
+      created_at: firebase.firestore.FieldValue.serverTimestamp()
     };
     
     const ref = await db.collection('products').add(product);

@@ -899,24 +899,37 @@ input,textarea,select{outline:none}
   </div>
 </div>
 
-<script src="js/neon-client.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js" crossorigin="anonymous"></script>
 <script src="js/registration-session.js"></script>
 <script>
 'use strict';
 
 // ═══════════════════════════════════════════════════════════
-// 🗄️ Neon
+// 🔥 Firebase
 // ═══════════════════════════════════════════════════════════
-BZR.initializeApp();
-const db = BZR.database();
-const auth = BZR.auth();
+const firebaseConfig = {
+  apiKey: "AIzaSyDUfiHqBPQuFKrsHxoSDdR0j7DMvekfYiA",
+  authDomain: "bazarena-725e4.firebaseapp.com",
+  databaseURL: "https://bazarena-725e4-default-rtdb.firebaseio.com",
+  projectId: "bazarena-725e4",
+  storageBucket: "bazarena-725e4.firebasestorage.app",
+  messagingSenderId: "977750898059",
+  appId: "1:977750898059:web:247e8513b48490ed622b8e"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
 db.settings({ ignoreUndefinedProperties: true });
-auth.setPersistence(BZR.auth.Auth.Persistence.LOCAL).catch(()=>{});
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
 
 const STORES = 'stores';
 const DEVICES = 'device_registry';
 const REGISTRATION_DRAFTS = 'registration_drafts'; // Private per-account recovery for email verification on another browser.
 const CATEGORIES = 'categories';
+const CLOUDINARY_CLOUD_NAME = 'n4qu1xfh';
+const CLOUDINARY_UPLOAD_PRESET = 'branzar_unsigned';
 const RESEND_COOLDOWN_MS = 60*1000;
 const IGNITION_DURATION_MS = 5000;
 const PENDING_REGISTRATION_PREFIX = 'bzr_pending_registration:';
@@ -1142,7 +1155,7 @@ function showErr(id){const el=$(id);if(el)el.classList.add('show');}
 function hideErr(id){const el=$(id);if(el)el.classList.remove('show');}
 function setFieldState(w,st){const el=$(w);if(!el)return;el.classList.remove('error','valid');if(st==='error')el.classList.add('error');else if(st==='valid')el.classList.add('valid');}
 
-function mapAuthError(err){
+function mapFbError(err){
   const c = err&&err.code?String(err.code):'';
   const m = {
     'auth/email-already-in-use':'البريد الإلكتروني مستخدم بالفعل',
@@ -1150,12 +1163,13 @@ function mapAuthError(err){
     'auth/weak-password':'كلمة المرور ضعيفة (6 أحرف على الأقل)',
     'auth/network-request-failed':'تحقق من اتصالك بالإنترنت',
     'auth/too-many-requests':'طلبات كثيرة، حاول لاحقاً',
-    'auth/operation-not-allowed':'طريقة التسجيل غير مفعّلة في إعدادات المصادقة',
+    'auth/operation-not-allowed':'طريقة التسجيل غير مفعّلة في إعدادات Firebase Authentication',
     'auth/invalid-credential':'بيانات تسجيل الدخول غير صحيحة',
     'auth/invalid-action-code':'رابط التأكيد غير صالح أو استُخدم من قبل',
     'auth/expired-action-code':'انتهت صلاحية رابط التأكيد؛ أرسل رابطًا جديدًا',
     'auth/quota-exceeded':'تجاوز المشروع حد إرسال رسائل التحقق',
-    'permission-denied':'رفضت صلاحيات قاعدة البيانات العملية',
+    'permission-denied':'رفضت قواعد Firestore العملية',
+    'firestore/permission-denied':'رفضت قواعد Firestore العملية',
     'unavailable':'الخدمة غير متاحة مؤقتاً'
   };
   return m[c] || (err&&err.message) || 'حدث خطأ غير متوقع';
@@ -1197,10 +1211,10 @@ function registrationErrorMessage(err,stage){
   const code=String(err&&err.code||'unknown');
   if(err&&err.message==='store_name_exists')return 'اسم المتجر مستخدم بالفعل. اختر اسمًا آخر.';
   if(err&&err.message==='pending_registration_draft_missing')return 'تم تأكيد الحساب، لكن مسودة بيانات المتجر غير موجودة على هذا الجهاز. ارجع إلى الجهاز والمتصفح اللذين بدأت منهما التسجيل.';
-  if(code==='permission-denied'||code==='PERMISSION_DENIED'){
-    return 'رفضت صلاحيات قاعدة البيانات العملية في مرحلة «'+stage+'» (الرمز: '+code+'). لم تُحفظ دفعة المتجر. تحقّق من تطابق بيانات التواصل المباشر وowner_uid/owner_email وأن البريد مؤكد.';
+  if(code==='permission-denied'||code==='PERMISSION_DENIED'||code==='firestore/permission-denied'){
+    return 'رفضت قواعد Firestore العملية في مرحلة «'+stage+'» (الرمز: '+code+'). لم تُحفظ دفعة المتجر. تحقّق من نشر firestore.rules وتطابق بيانات التواصل المباشر، وowner_uid/owner_email، وأن رمز المستخدم يحمل email_verified=true.';
   }
-  return mapAuthError(err)+' — المرحلة: '+stage+' — رمز الخطأ: '+code;
+  return mapFbError(err)+' — المرحلة: '+stage+' — رمز Firebase: '+code;
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -1366,6 +1380,8 @@ function saveManualCode() {
 // ═══════════════════════════════════════════════════════════
 // 🖼️ Image Upload
 // ═══════════════════════════════════════════════════════════
+function compressImage(file,maxW,quality){return new Promise((res,rej)=>{const reader=new FileReader();reader.onload=e=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');let w=img.width,h=img.height;if(w>maxW){h=Math.round(maxW/w*h);w=maxW;}c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#FFFFFF';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);c.toBlob(b=>b?res(b):rej(new Error('compress_failed')),'image/jpeg',quality);};img.onerror=rej;img.src=e.target.result;};reader.onerror=rej;reader.readAsDataURL(file);});}
+async function uploadToCloudinary(blob){const fd=new FormData();fd.append('file',blob);fd.append('upload_preset',CLOUDINARY_UPLOAD_PRESET);fd.append('folder','branzar/stores');const r=await fetch('https://api.cloudinary.com/v1_1/'+CLOUDINARY_CLOUD_NAME+'/image/upload',{method:'POST',body:fd});if(!r.ok)throw new Error('upload_failed');const d=await r.json();if(!d.secure_url)throw new Error('no_url');return d.secure_url;}
 function setupImageUpload(zoneEl,inputEl,previewEl,progressEl,onLoaded,isLogo){
   if(!zoneEl||!inputEl)return;
   zoneEl.addEventListener('click',()=>inputEl.click());
@@ -1376,7 +1392,7 @@ function setupImageUpload(zoneEl,inputEl,previewEl,progressEl,onLoaded,isLogo){
     if(file.size>8*1024*1024){showToast('الحجم أكبر من 8 ميجا','error');return;}
     if(progressEl)progressEl.classList.add('active');
     haptic('light');
-    try{const url=await BZR.images.upload(file,{kind:isLogo?'logo':'cover'});previewEl.src=url;previewEl.onload=()=>previewEl.classList.add('loaded');onLoaded(url);showToast('✅ تم رفع الصورة','success');}
+    try{const blob=await compressImage(file,isLogo?800:1600,isLogo?0.88:0.85);const url=await uploadToCloudinary(blob);previewEl.src=url;previewEl.onload=()=>previewEl.classList.add('loaded');onLoaded(url);showToast('✅ تم رفع الصورة','success');}
     catch(err){showToast('تعذر رفع الصورة','error');}
     finally{if(progressEl)progressEl.classList.remove('active');}
   }
@@ -1414,7 +1430,7 @@ function normalizeCategories(list) {
     .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
 }
 
-async function loadCategories() {
+async function loadCategoriesFromFirestore() {
   try {
     const snap = await db.collection(CATEGORIES).get();
     const cats = normalizeCategories(snap.docs.map(d => ({ id: d.id, ...d.data() })));
@@ -1449,7 +1465,7 @@ function subscribeCategoriesRealtime() {
 
 async function initCategories() {
   await ensureCategoriesSeeded();
-  await loadCategories();
+  await loadCategoriesFromFirestore();
   subscribeCategoriesRealtime();
   renderCategories();
 }
@@ -1772,12 +1788,12 @@ async function finishVerifiedRegistration(user,draft,options){
     await user.reload();
     if(!user.emailVerified){
       const steps=$('waitingSteps');
-      if(steps)steps.textContent='لم يُؤكَّد البريد بعد؛ لم يُنشأ أي متجر.';
+      if(steps)steps.textContent='لم يؤكد Firebase البريد بعد؛ لم يُنشأ أي متجر.';
       showGate('gateWaiting');
       return false;
     }
 
-    stage='تحديث رمز الجلسة بعد تأكيد البريد';
+    stage='تحديث رمز Firebase بعد تأكيد البريد';
     await user.getIdToken(true);
 
     if(!draft.store_id){draft.store_id=db.collection(STORES).doc().id;savePendingRegistrationDraft(user.uid,draft);}
@@ -1825,14 +1841,14 @@ async function finishVerifiedRegistration(user,draft,options){
       storeId:storeId, deviceId:storeId,
       owner_uid:user.uid, owner_email:user.email||state.pendingEmail,
       fingerprint:fingerprint,
-      registeredAt:BZR.database.FieldValue.serverTimestamp()
+      registeredAt:firebase.firestore.FieldValue.serverTimestamp()
     };
     const batch=db.batch();
     batch.set(db.collection(DEVICES).doc(storeId),deviceData);
     batch.set(storeRef,storeData);
     if(remoteDraftExists)batch.delete(pendingDraftRef);
 
-    stage='حفظ المتجر ورقم التواصل المباشر في قاعدة البيانات';
+    stage='حفظ المتجر ورقم التواصل المباشر في Firestore';
     await batch.commit();
     state.pendingStoreId=storeId;
     clearPendingRegistrationDraft(user.uid);
@@ -1907,7 +1923,7 @@ async function onGoogleSignIn(){
   showGoogleError('');
   setGoogleBusy(true);
   try{
-    const provider=new BZR.auth.GoogleAuthProvider();
+    const provider=new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({prompt:'select_account'});
     const cred=await auth.signInWithPopup(provider);
     const user=cred.user;
@@ -2063,7 +2079,7 @@ $('submitBtn').addEventListener('click', async()=>{
     const nameCheck=await db.collection(STORES).where('name','==',storeName).limit(1).get();
     if(!nameCheck.empty)throw Object.assign(new Error('store_name_exists'),{code:'registration/store-name-exists'});
 
-    registerStage='إنشاء حساب المستخدم';
+    registerStage='إنشاء حساب Firebase';
     setButtonLoading(btn,true,'جارٍ إنشاء الحساب...','<i class="fas fa-rocket"></i><span>إنشاء المتجر الآن</span>');
     const cred=await auth.createUserWithEmailAndPassword(email,password);
     createdUser=cred.user;
@@ -2101,7 +2117,7 @@ $('submitBtn').addEventListener('click', async()=>{
     console.error('[Register]',{stage:registerStage,code:err&&err.code,message:err&&err.message,name:err&&err.name});
     outcome='error';
     outcomeData=Object.assign(err||new Error('registration_failed'),{registrationStage:registerStage});
-    // Keep a successfully created Auth user: the user may need to resend verification or retry saving.
+    // Keep a successfully created Auth user: the user may need to resend verification or retry Firestore.
   }
 
   // ═══ WAIT FOR ANIMATION TO COMPLETE ═══
@@ -2138,8 +2154,8 @@ $('submitBtn').addEventListener('click', async()=>{
   if (emEl) emEl.textContent = email;
   const waitingSteps=$('waitingSteps');
   if(waitingSteps)waitingSteps.textContent=sent
-    ?(actionUrlError?'أُرسل رابط التأكيد الاحتياطي لأن رابط العودة للموقع رُفض (رمز: '+String(actionUrlError.code||'unknown')+'). بعد تأكيد البريد ارجع إلى صفحة الدخول؛ وإذا لم ينتقل الرابط تلقائيًا فسجّل الدخول لإكمال التسجيل.':(remoteDraftSaved?'بانتظار تأكيد البريد؛ لا يوجد متجر في المنصة حتى الآن. بعد التأكيد سيُستكمل التسجيل تلقائيًا.':'تعذر حفظ نسخة استعادة سحابية (رمز: '+String(remoteDraftSaveError&&remoteDraftSaveError.code||'unknown')+'). أبقِ صفحة التسجيل على هذا المتصفح مفتوحة حتى يكتمل إنشاء المتجر بعد تأكيد البريد.'))
-    :('تعذر إرسال رابط التحقق — رمز الخطأ: '+String(sendError&&sendError.code||'unknown'));
+    ?(actionUrlError?'أرسل Firebase رابط التأكيد الاحتياطي لأن رابط العودة للموقع رُفض (رمز: '+String(actionUrlError.code||'unknown')+'). بعد تأكيد البريد ارجع إلى صفحة الدخول؛ وإذا لم ينتقل الرابط تلقائيًا فسجّل الدخول لإكمال التسجيل.':(remoteDraftSaved?'بانتظار تأكيد البريد؛ لا يوجد متجر في المنصة حتى الآن. بعد التأكيد سيُستكمل التسجيل تلقائيًا.':'تعذر حفظ نسخة استعادة سحابية (رمز: '+String(remoteDraftSaveError&&remoteDraftSaveError.code||'unknown')+'). أبقِ صفحة التسجيل على هذا المتصفح مفتوحة حتى يكتمل إنشاء المتجر بعد تأكيد البريد.'))
+    :('تعذر إرسال رابط التحقق — رمز Firebase: '+String(sendError&&sendError.code||'unknown'));
   showGate('gateWaiting');
   startVerifyPolling();
 });
@@ -2285,7 +2301,7 @@ async function bootstrap(){
         return;
       }
       if(sessionMode==='form'){
-        // A stale, unverified auth session without a registration draft must
+        // A stale, unverified Firebase session without a registration draft must
         // never lock the user on the email-verification gate. End this abandoned
         // session and start a fresh store registration.
         try{await auth.signOut();}catch(signOutError){console.warn('[Register] Could not clear stale auth session:',signOutError&&signOutError.code);}
