@@ -166,15 +166,40 @@
       }
     };
   }
-  function setUser(u) {
+  function setUser(u, notify) {
     currentUser = u;
+    if (notify === false) return;
     listeners.slice().forEach(function (cb) { try { cb(currentUser); } catch (e) {} });
+  }
+  /* Set the user, link their legacy store (claim_my_store) and only then
+     notify listeners, so dashboard routing never races the claim. */
+  async function setUserAndClaim(u) {
+    setUser(u, false);
+    await claimStore();
+    setUser(currentUser);
+    return currentUser;
   }
   async function refreshSession() {
     try {
-      var r = await fetch(AUTH_URL + '/get-session', { credentials: 'include' });
+      /* After Google sign-in Neon Auth redirects back with
+         ?neon_auth_session_verifier=… . It must be exchanged via
+         get-session (with the challenge cookie set by the sign-in POST)
+         or no session cookie is issued for this origin and the user
+         stays on the login card. */
+      var verifier = null;
+      try { verifier = new URLSearchParams(location.search).get('neon_auth_session_verifier'); } catch (e) {}
+      var url = AUTH_URL + '/get-session' +
+        (verifier ? '?neon_auth_session_verifier=' + encodeURIComponent(verifier) : '');
+      var r = await fetch(url, { credentials: 'include' });
       var d = await r.json();
-      if (d && d.user) { setUser(makeUser(d.user)); claimStore(); return currentUser; }
+      if (verifier) {
+        try {
+          var clean = new URL(location.href);
+          clean.searchParams.delete('neon_auth_session_verifier');
+          history.replaceState(null, '', clean.toString());
+        } catch (e) {}
+      }
+      if (d && d.user) { return setUserAndClaim(makeUser(d.user)); }
     } catch (e) {}
     if (!currentUser || !currentUser.isAnonymous) setUser(null);
     return currentUser;
@@ -211,16 +236,16 @@
     },
     signInWithEmailAndPassword: async function (email, password) {
       var d = await authFetch('/sign-in/email', { email: email, password: password });
-      jwt = null; setUser(makeUser(d.user)); claimStore();
+      jwt = null; await setUserAndClaim(makeUser(d.user));
       return { user: currentUser };
     },
     createUserWithEmailAndPassword: async function (email, password) {
       var d = await authFetch('/sign-up/email', { email: email, password: password, name: email.split('@')[0] });
-      jwt = null; setUser(makeUser(d.user)); claimStore();
+      jwt = null; await setUserAndClaim(makeUser(d.user));
       return { user: currentUser };
     },
     signInWithPopup: async function (provider) {
-      var d = await authFetch('/sign-in/social', { provider: 'google', callbackURL: location.href });
+      var d = await authFetch('/sign-in/social', { provider: 'google', callbackURL: (function () { var u = new URL(location.href); u.searchParams.delete('neon_auth_session_verifier'); u.searchParams.delete('error'); return u.toString(); })() });
       if (d && d.url) {
         location.href = d.url;
         return new Promise(function () {}); // page redirects to Google

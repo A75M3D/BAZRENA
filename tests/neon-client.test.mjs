@@ -9,7 +9,9 @@ function loadClient(fetchImpl) {
   const code = fs.readFileSync(new URL('../js/neon-client.js', import.meta.url), 'utf8');
   const sandbox = {
     console,
-    location: { origin: 'https://branzar.com', href: 'https://branzar.com/reset-password.html' },
+    location: { origin: 'https://branzar.com', href: 'https://branzar.com/a.html?neon_auth_session_verifier=ver123', search: '?neon_auth_session_verifier=ver123' },
+    URL, URLSearchParams,
+    history: { replaceState: (s, ti, url) => { sandbox.location.href = url; } },
     localStorage: { getItem: () => null, setItem: () => {} },
     document: { hidden: false },
     setInterval: () => 0,
@@ -91,4 +93,24 @@ test('fromRow strips sensitive fields on read', async () => {
   for (const f of ['login_password', 'password', 'password_hash', 'google_sub', 'legacy_uid', 'owner_email']) {
     assert.equal(f in data, false, f + ' must be stripped');
   }
+});
+
+test('Google return exchanges neon_auth_session_verifier and claims store before notifying', async () => {
+  const calls = [];
+  const BZR = loadClient(async (url, opts = {}) => {
+    const u = String(url);
+    calls.push(u);
+    if (u.includes('/get-session')) {
+      assert.match(u, /neon_auth_session_verifier=ver123/);
+      return jsonRes({ user: { id: 'u1', email: 'owner@example.com', emailVerified: true } });
+    }
+    if (u.includes('/token')) return jsonRes({ token: 'x.' + Buffer.from(JSON.stringify({ exp: 9999999999 })).toString('base64url') + '.y' });
+    if (u.includes('/rpc/claim_my_store')) return jsonRes('store1');
+    return jsonRes({});
+  });
+  const seen = [];
+  BZR.auth().onAuthStateChanged((user) => { if (user) seen.push(calls.some((c) => c.includes('claim_my_store'))); });
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(BZR.auth().currentUser.email, 'owner@example.com');
+  assert.ok(seen.length >= 1 && seen.every(Boolean));
 });
